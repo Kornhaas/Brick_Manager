@@ -2,6 +2,22 @@
 
 Die Suite nutzt pytest, eine temporäre SQLite-Datenbank, Flask-Testclients und gemockte externe HTTP-Grenzen. Die Konfiguration steht in `pytest.ini`, gemeinsame Fixtures in `brick_manager/tests/conftest.py`.
 
+## Fehlteilfilter nach Boxnummern
+
+`test_missing_parts_filter.py` prüft 38 Fälle mit synthetischen Boxen innerhalb
+und außerhalb von `390-401`: beide Grenzen, Einzelnummern, führende Nullen,
+Listen, kopierte Bereichsstriche, Minifigurenteile, Ersatzteile sowie leere und
+ungültige Auswahlen. Menü, Seitentitel und Hauptüberschrift müssen übereinstimmen.
+`tests/browser/missing_parts_filter_smoke.py` übermittelt das echte GET-Formular
+per Knopf und Enter, prüft Kategorien-/Listenwechsel, AJAX-Ersatzteilauswahl,
+Korrektur leerer/ungültiger Treffer und Zurücksetzen bei 1440/390 Pixeln. Externe
+Ressourcen sind dabei blockiert; dies ist ein Funktionstest, kein visueller Audit.
+
+```powershell
+poetry run pytest --no-cov -q brick_manager/tests/test_missing_parts_filter.py
+poetry run python tests/browser/missing_parts_filter_smoke.py
+```
+
 ## Gemeinsamer Seitenrahmen
 
 `test_app_shell.py` prüft 24 reale HTML-Wege sowie Ergebnis-/Fehleransichten:

@@ -20,7 +20,7 @@
     </div>
 
     <div class="bm-workspace">
-        {{ page_header('Missing Items', 'Parts', 'Review what is still missing and work through your collection.', 'bricks') }}
+        {{ page_header('Missing Parts', 'Parts', 'Review what is still missing and work through your collection.', 'bricks') }}
 
         <!-- Statistics Section -->
         {% if statistics %}
@@ -288,11 +288,16 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <div class="alert alert-warning text-center">
-                    <h4><i class="fas fa-search" aria-hidden="true"></i> No Missing Items Found</h4>
+                    {% if filter_error %}
+                    <h4>Boxnummernfilter prüfen</h4>
+                    <p class="mb-0" role="alert">{{ filter_error }}</p>
+                    {% else %}
+                    <h4><i class="fas fa-search" aria-hidden="true"></i> No Missing Parts Found</h4>
                     {% if set_filter %}
                     <p class="mb-3">No missing parts found for the specified internal ID filter: <strong>{{ set_filter }}</strong></p>
                     {% else %}
                     <p class="mb-3">Great news! You don't have any missing parts.</p>
+                    {% endif %}
                     {% endif %}
                 </div>
 
@@ -850,7 +855,8 @@
             // Fetch updated categories
             fetch(url)
                 .then(response => response.json())
-                .then(categories => {
+                .then(result => {
+                    const categories = result.categories;
                     // Re-render the category grid
                     let categoryHtml = '';
                     categories.forEach(category => {

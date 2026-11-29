@@ -1,5 +1,27 @@
 # Projektlogbuch
 
+## 2026-11-29 – Boxnummernfilter der Fehlteile
+
+**Ergebnis und Grund:** Nur leere Eingaben bedeuten noch „alle Sets“. Ungültige
+oder absteigende Angaben liefern HTTP 400 mit Korrekturhinweis. Kopierte Striche,
+führende Nullen, Listen und inklusive Bereiche wie `390-401` werden einheitlich
+normalisiert; höchstens 10.000 Nummern verhindern unbegrenztes Aufweiten.
+Kategorien, Liste und Minifigurenteile verwenden dieselbe exakte Auswahl. Das
+AJAX-Nachladen der Kategorien verarbeitet wieder das tatsächliche Antwortobjekt.
+Menü, Seitentitel und Überschrift werden auf gleiche Benennung geprüft; im
+separaten main-Fix lautet diese entsprechend der dortigen Sprache „Missing Parts“.
+Die bereits vorbereitete deutsche Gesamtoberfläche bleibt separat erhalten.
+
+**Verifikation:** 6 echte Filter-Regressionen zunächst rot nachgewiesen, danach
+38 neue Fälle grün. Im isolierten main-Arbeitsbaum bestanden 72 Python-Tests
+einschließlich benachbarter Routen-/UI-Verträge. Echte Edge-Browserabläufe bei
+1440/390 Pixeln bestanden: GET-Knopf/Enter, Kategorien/Liste, Minifigurenteile,
+Ersatzteilumschaltung, leere/ungültige Auswahl, Korrektur und Zurücksetzen.
+Externe Browserressourcen waren blockiert; kein visueller Audit. Keine
+Produktivdatenbank geöffnet oder verändert, keine Migration. Benutzeranleitung,
+Softwaredesign und Testanleitung beschreiben den Vertrag. GitHub-/Build-Ergebnis
+wird nach der Integration gesondert überprüft.
+
 Das Logbuch dokumentiert abgeschlossene Arbeitsaufträge ab seiner Einführung. Frühere Berichte bleiben unter [Historie](history/README.md); historische Ergebnisse werden nicht nachträglich erfunden. Neuere Einträge stehen oben. Datum, Ergebnis, Grund, betroffene Dokumente, ausgeführte Prüfungen und offene Grenzen festhalten. Bei reinen Detailänderungen ohne Designauswirkung dies kurz begründen.
 
 ## 2026-11-22 – UI-Paket zur Integration auf main freigegeben

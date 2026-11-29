@@ -2,7 +2,6 @@
 This module handles the display of all missing parts and missing minifigure parts across all sets.
 """
 
-import re
 import time
 import urllib.parse
 
@@ -19,6 +18,7 @@ from models import (
     UserMinifigurePart,
     db,
 )
+from services.missing_parts_filter_service import FILTER_ERROR, parse_box_filter
 from services.part_lookup_service import load_part_lookup
 
 # pylint: disable=C0301
@@ -30,60 +30,36 @@ _image_url_cache = {}
 
 
 def parse_internal_id_filter(id_filter):
-    """
-    Parse internal ID filter string and return a list of internal IDs to filter by.
+    """Keep the existing helper contract for valid box selections."""
+    return parse_box_filter(id_filter or "")
 
-    Supports formats:
-    - Single ID: "229"
-    - Range: "200-220"
-    - List: "200;204;205" or "200,204,205"
-    - Mixed: "200-210;229;250-260"
 
-    Returns empty list if no filter or if filter is invalid.
-    """
-    if not id_filter or not id_filter.strip():
-        return []
-
-    internal_ids = []
-
+@missing_parts_bp.before_request
+def validate_box_filter():
+    """Reject invalid selections before any view can display unfiltered results."""
+    if request.endpoint not in {
+        "missing_parts.missing_parts",
+        "missing_parts.missing_parts_all",
+        "missing_parts.missing_parts_category",
+        "missing_parts.missing_parts_categories_api",
+    }:
+        return None
+    expression = request.args.get("set_filter", "").strip()
     try:
-        # Split by semicolon or comma
-        parts = re.split("[;,]", id_filter.strip())
-
-        for part in parts:
-            part = part.strip()
-            if not part:
-                continue
-
-            # Check if it's a range (contains dash)
-            if "-" in part:
-                try:
-                    start, end = part.split("-", 1)
-                    start_num = int(start.strip())
-                    end_num = int(end.strip())
-                    internal_ids.extend(str(i) for i in range(start_num, end_num + 1))
-                except ValueError:
-                    current_app.logger.warning(
-                        f"Invalid range format in internal ID filter: {part}"
-                    )
-                    continue
-            else:
-                # Single internal ID
-                try:
-                    int(part)  # Validate it's a number
-                    internal_ids.append(part)
-                except ValueError:
-                    current_app.logger.warning(f"Invalid internal ID in filter: {part}")
-                    continue
-
-        current_app.logger.info(
-            f"Parsed internal ID filter '{id_filter}' to {len(internal_ids)} IDs: {internal_ids[:10]}{'...' if len(internal_ids) > 10 else ''}"
-        )
-        return internal_ids
-
-    except Exception as e:
-        current_app.logger.error(f"Error parsing internal ID filter '{id_filter}': {e}")
-        return []
+        parse_box_filter(expression)
+    except ValueError:
+        if request.endpoint == "missing_parts.missing_parts":
+            return render_template(
+                "missing_parts.html",
+                categories=[],
+                statistics=None,
+                set_filter=expression,
+                filter_error=FILTER_ERROR,
+                include_spare=request.args.get("include_spare", "true").lower()
+                == "true",
+            ), 400
+        return jsonify(error=FILTER_ERROR), 400
+    return None
 
 
 def should_include_set(user_set, allowed_internal_ids):
@@ -100,28 +76,7 @@ def should_include_set(user_set, allowed_internal_ids):
     if not allowed_internal_ids:  # No filter applied
         return True
 
-    # Filter by internal ID (user_set.id)
-    internal_id_str = str(user_set.id)
-
-    # Check for exact match first
-    if internal_id_str in allowed_internal_ids:
-        current_app.logger.debug(
-            f"Including user set {user_set.id} (internal ID match)"
-        )
-        return True
-
-    # Check if the internal ID starts with any of the allowed numbers (for range support)
-    for allowed_id in allowed_internal_ids:
-        if internal_id_str.startswith(allowed_id) and (
-            len(internal_id_str) == len(allowed_id)
-            or not internal_id_str[len(allowed_id)].isdigit()
-        ):
-            current_app.logger.debug(
-                f"Including user set {user_set.id} (partial internal ID match with {allowed_id})"
-            )
-            return True
-
-    return False
+    return user_set is not None and str(user_set.id) in allowed_internal_ids
 
 
 def get_cached_image_url(image_url):
