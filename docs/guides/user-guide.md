@@ -14,9 +14,10 @@ Diese Übersicht beschreibt die dauerhaft vorhandenen Bereiche der Webanwendung.
 | Konfiguration | `/token_management` | API-Tokens verwalten |
 | Bauanleitungen | `/building_instructions` | Lokale Anleitungsdateien bereitstellen |
 
-## Fehlteile nach Boxnummern eingrenzen
+## Gemeinsame Filter für Setpflege und Fehlteile
 
-Der Boxnummernfilter auf `/missing_parts` verwendet die Nummer der Setkopie,
+Setpflege und Fehlteile verwenden dieselbe Filterleiste. Der Boxnummernfilter
+auf `/set_maintain` und `/missing_parts` verwendet die Nummer der Setkopie,
 nicht die Katalog-Setnummer oder einen Lagerplatz. `390-401` schließt beide
 Grenzen ein; Listen (`390;395,401`) und Kombinationen sind möglich. Kopierte
 Bereichsstriche wie `390–401` werden ebenfalls erkannt. Nur ein leeres Feld
@@ -25,11 +26,33 @@ Hinweis; sie schalten den Filter nicht aus. Eine Auswahl ist auf 10.000
 Boxnummern begrenzt. Kategorien, Liste und Minifigurenteile verwenden denselben
 Filter; die Ersatzteilauswahl bleibt zusätzlich wirksam.
 
+Suche, Thema, Setstatus, Teilebestand und Etikett lassen sich kombinieren.
+**Filter anwenden** oder Enter übernimmt die Eingaben; **Zurücksetzen** entfernt
+sie. Die Setpflege sucht nach Setnummer, Setname und Thema, die Fehlteile-Suche
+zusätzlich nach Teil und Farbe. Die Suchergebnisse stehen in Seiten mit 25, 50
+oder 100 Positionen. In der Setpflege bleibt die Mehrbox-Auswahl beim Öffnen,
+Speichern und Zurückgehen aus einem Set erhalten.
+
+Die Setpflege gruppiert nach Thema. Fehlteile lassen sich außerdem nach
+Kategorie, Farbe oder Box ordnen; Gruppen sind einzeln oder gemeinsam
+auf-/zuklappbar. Mengenänderungen werden automatisch gespeichert. Bei einem
+Fehler bleibt deine Eingabe stehen und **Erneut versuchen** wiederholt das
+Speichern. Solange Änderungen offen sind, wird kein neuer Filterlauf gestartet.
+Vollständige Zeilen bleiben bis zum nächsten Filterlauf sichtbar; dabei werden
+auch die Trefferzahlen neu berechnet.
+
 ## Desktop-API
 
 Der Desktop-Client verwendet die versionierte API unter `/api/v1`. Sie stellt Teile, Setzuordnungen und Lagerorte bereit und erlaubt das Aktualisieren eigener Mengen und Lagerorte. Jeder Request verlangt einen konfigurierten Bearer-Key. Vertragsdetails und Sicherheitsvorgaben stehen in der [Referenzarchitektur](../architecture/reference-architecture.md) und in der [Konfiguration](../reference/configuration.md).
 
 ## Bedienungsgrundsätze
+
+Die Bedienoberfläche ist durchgängig deutsch, einschließlich Navigation,
+Setstatus, Dialogen, Tabellenbedienung sowie Import- und Speicherrückmeldungen.
+Unter **Übersicht** findest du die bisherigen Dashboard-Auswertungen;
+**Setpflege** führt zu deinen Setkopien. Technische Statuswerte bleiben intern
+erhalten. Namen aus dem externen Katalog, Farben, Themen und eigene Eingaben
+können weiterhin fremdsprachig sein und werden nicht verändert.
 
 Navigation und Arbeitsseiten nutzen ein gemeinsames Indigo-/Türkis-Farbschema,
 lokale Bricks-Symbole und gut erkennbare Hauptaktionen. Das Dashboard bleibt der

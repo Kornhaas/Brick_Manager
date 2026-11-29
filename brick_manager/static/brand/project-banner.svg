@@ -15,11 +15,11 @@
     <ellipse cx="51" cy="32" rx="6" ry="3" fill="#e4dcff"/>
   </g>
   <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
-    <text x="80" y="232" fill="#8eeee0" font-size="18" font-weight="700" letter-spacing="4">FIND. BUILD. ORGANISE.</text>
+    <text x="80" y="232" fill="#8eeee0" font-size="18" font-weight="700" letter-spacing="4">FINDEN. BAUEN. ORGANISIEREN.</text>
     <text x="76" y="329" fill="white" font-size="80" font-weight="750" letter-spacing="-3">Brick Manager</text>
-    <text x="80" y="390" fill="#d8e2f5" font-size="28">A home for your Bricks.</text>
-    <text x="80" y="433" fill="#d8e2f5" font-size="24">Your collection. Your space. Your next build.</text>
-    <text x="80" y="560" fill="#b9c9e4" font-size="19">Sets · Parts · Storage · Labels</text>
+    <text x="80" y="390" fill="#d8e2f5" font-size="28">Ein Zuhause für deine Bricks.</text>
+    <text x="80" y="433" fill="#d8e2f5" font-size="24">Deine Sammlung. Dein Platz. Dein nächstes Bauprojekt.</text>
+    <text x="80" y="560" fill="#b9c9e4" font-size="19">Sets · Teile · Lager · Etiketten</text>
   </g>
   <g transform="translate(850 150)">
     <path d="m0 155 125-65 140 71-127 67Z" fill="#95e9dd"/>

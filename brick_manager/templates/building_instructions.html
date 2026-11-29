@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Building Instructions{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Bauanleitungen{% endblock %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/building_instructions.css', v='2') }}">
 {% endblock %}
@@ -9,30 +9,30 @@
 
     <div class="bm-workspace">
         <!-- Header -->
-        {{ page_header('Building Instructions', 'Sets', 'Find the instructions for your next build.', 'book') }}
+        {{ page_header('Bauanleitungen', 'Sets', 'Finde die Anleitung für dein nächstes Bauprojekt.', 'book') }}
 
         <!-- Statistics -->
         <div class="bm-stat-card">
             <span class="feature-icon mb-0">{{ icon('sets', 26) }}</span>
-            <div><strong>{{ sets_with_instructions }} / {{ total_sets }}</strong><p>Sets with Instructions Available</p></div>
+            <div><strong>{{ sets_with_instructions }} / {{ total_sets }}</strong><p>Sets mit vorhandener Anleitung</p></div>
         </div>
 
         <!-- Search Box -->
         <div class="search-box bm-panel">
-            <label for="searchInput" class="form-label">Find instructions</label>
-            <input type="text" id="searchInput" class="form-control" placeholder="Search by set number or name...">
+            <label for="searchInput" class="form-label">Anleitungen suchen</label>
+            <input type="text" id="searchInput" class="form-control" placeholder="Nach Setnummer oder Name suchen …">
         </div>
 
         <!-- Error Message -->
         {% if error %}
         <div class="alert alert-danger" role="alert">
-            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Error loading instructions: {{ error }}
+            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Bauanleitungen konnten nicht geladen werden: {{ error | ui_text }}
         </div>
         {% endif %}
 
         <!-- No Sets Message -->
         {% if sets|length == 0 and not error %}
-        {{ empty_state('No building instructions found.', 'Add instruction files to data/instructions, in folders named SET_NUMBER-description.', 'sets') }}
+        {{ empty_state('Keine Bauanleitungen gefunden.', 'Lege Anleitungsdateien unter data/instructions in Ordnern nach dem Muster SETNUMMER-Beschreibung ab.', 'sets') }}
         {% endif %}
 
         <!-- Sets Grid -->
@@ -83,7 +83,7 @@
 
         <!-- No Results Message -->
         <div id="noResults" class="alert alert-warning text-center mt-4" style="display: none;">
-            <i class="fas fa-search" aria-hidden="true"></i> No sets found matching your search.
+            <i class="fas fa-search" aria-hidden="true"></i> Keine Sets zur Suche gefunden.
         </div>
     </div>
 {% endblock %}

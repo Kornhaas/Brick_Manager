@@ -1,74 +1,73 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Administration - Sync with Rebrickable{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Mit Rebrickable abgleichen{% endblock %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin_sync.css', v='2') }}">
 {% endblock %}
 {% block content %}
 
     <div class="bm-workspace">
-        {{ page_header('Rebrickable Synchronization', 'Administration', 'Review the connection and choose which collection data to synchronize.', 'reorganize') }}
+        {{ page_header('Mit Rebrickable abgleichen', 'Verwaltung', 'Prüfe die Verbindung und wähle die Daten aus, die du abgleichen möchtest.', 'reorganize') }}
 
-        <!-- Token Status Section -->
+        <!-- Tokenstatus Section -->
         {% if not tokens_configured %}
         <div class="token-status alert alert-danger">
-            <h5><i class="bi bi-exclamation-triangle-fill status-icon" aria-hidden="true"></i>Configuration Required</h5>
+            <h5><i class="bi bi-exclamation-triangle-fill status-icon" aria-hidden="true"></i>Einrichtung erforderlich</h5>
             <p class="mb-0">
-                Rebrickable synchronization is disabled because API credentials are not configured.
+                Der Abgleich mit Rebrickable ist deaktiviert, weil Zugangsdaten fehlen.
                 {% if not user_token_exists and not api_key_exists %}
-                Please configure both your Rebrickable User Token and API Key.
+                Bitte richte den Rebrickable-Benutzertoken und den API-Key ein.
                 {% elif not user_token_exists %}
-                Please configure your Rebrickable User Token.
+                Bitte richte den Rebrickable-Benutzertoken ein.
                 {% elif not api_key_exists %}
-                Please configure your Rebrickable API Key.
+                Bitte richte den Rebrickable-API-Key ein.
                 {% endif %}
             </p>
             <p class="mb-0 mt-2">
-                <small>Go to Settings to configure your Rebrickable credentials.</small>
+                <small>Richte unter Zugangsdaten zuerst die Verbindung zu Rebrickable ein.</small>
             </p>
         </div>
         {% else %}
         <div class="token-status alert alert-success">
-            <h5><i class="bi bi-check-circle-fill status-icon" aria-hidden="true"></i>Ready for Synchronization</h5>
-            <p class="mb-0">Rebrickable API credentials are configured and ready to use.</p>
+            <h5><i class="bi bi-check-circle-fill status-icon" aria-hidden="true"></i>Bereit zum Abgleichen</h5>
+            <p class="mb-0">Die Rebrickable-Zugangsdaten sind eingerichtet.</p>
         </div>
         {% endif %}
 
         <!-- Sync Options -->
         <div class="row">
-            <!-- Missing Parts Sync -->
+            <!-- Fehlteile Sync -->
             <div class="col-md-6 mb-4">
                 <div class="card sync-card h-100 {% if not tokens_configured %}disabled{% endif %}">
                     <div class="card-body">
                         <h5 class="card-title">
                             <i class="bi bi-arrow-repeat status-icon text-primary" aria-hidden="true"></i>
-                            Sync Missing Parts
+                            Fehlteile abgleichen
                         </h5>
                         <p class="card-text">
-                            Synchronize your missing parts with Rebrickable's Lost Parts feature.
-                            This will find and add missing parts to your Rebrickable account for easy tracking.
+                            Gleiche deine Fehlteile mit der Fehlteile-Funktion von Rebrickable ab. Fehlende Teile werden dort ergänzt und bleiben nachvollziehbar.
                         </p>
 
-                        <!-- Batch Size Selection -->
+                        <!-- Paketgröße Selection -->
                         <div class="mb-3">
-                            <label for="missing-parts-batch-size" class="form-label">Batch Size</label>
+                            <label for="missing-parts-batch-size" class="form-label">Paketgröße</label>
                             <select id="missing-parts-batch-size" class="form-select">
-                                <option value="">Auto (Recommended)</option>
-                                <option value="100">100 parts</option>
-                                <option value="200">200 parts</option>
-                                <option value="500">500 parts</option>
-                                <option value="1000">1000 parts</option>
+                                <option value="">Automatisch (empfohlen)</option>
+                                <option value="100">100 Teile</option>
+                                <option value="200">200 Teile</option>
+                                <option value="500">500 Teile</option>
+                                <option value="1000">1000 Teile</option>
                             </select>
                             <div class="form-text">
-                                Auto mode selects optimal batch size based on your collection size.
+                                Die automatische Auswahl richtet sich nach der Größe deiner Sammlung.
                             </div>
                         </div>
 
                         <button id="sync-missing-parts-btn" class="btn btn-primary" onclick="syncMissingParts()"
                                 {% if not tokens_configured %}disabled{% endif %}>
                             <span id="missing-parts-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                            <span id="missing-parts-text">Start Sync</span>
+                            <span id="missing-parts-text">Abgleich starten</span>
                         </button>
 
                         <div id="missing-parts-result" class="sync-result"></div>
@@ -82,26 +81,22 @@
                     <div class="card-body">
                         <h5 class="card-title">
                             <i class="bi bi-collection status-icon text-success" aria-hidden="true"></i>
-                            Sync User Sets
+                            Sets abgleichen
                         </h5>
                         <p class="card-text">
-                            Synchronize your local set collection with a "Brick_Manager" list on Rebrickable.
-                            The list will be created if it doesn't exist, and kept in sync with your local collection.
-                            Quantities are automatically handled - if you have multiple copies of the same set locally,
-                            the correct quantity will be set on Rebrickable.
+                            Gleiche deine lokale Set-Sammlung mit der Liste „Brick_Manager“ bei Rebrickable ab. Die Liste wird bei Bedarf angelegt. Mehrere Kopien desselben Sets werden mit der passenden Anzahl übernommen.
                         </p>
 
                         <div class="mb-3">
                             <small class="text-muted">
                                 <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                This will create or update the "Brick_Manager" list on your Rebrickable account
-                                to match your local set collection, including proper quantities for duplicate sets.</small>
+                                Dabei wird die Liste „Brick_Manager“ in deinem Rebrickable-Konto angelegt oder aktualisiert – einschließlich der Anzahl mehrfach vorhandener Sets.</small>
                         </div>
 
                         <button id="sync-user-sets-btn" class="btn btn-primary" onclick="syncUserSets()"
                                 {% if not tokens_configured %}disabled{% endif %}>
                             <span id="user-sets-spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                            <span id="user-sets-text">Start Sync</span>
+                            <span id="user-sets-text">Abgleich starten</span>
                         </button>
 
                         <div id="user-sets-result" class="sync-result"></div>
@@ -117,28 +112,27 @@
                     <div class="card-body">
                         <h5 class="card-title">
                             <i class="bi bi-clock status-icon text-info" aria-hidden="true"></i>
-                            Automatic Synchronization
+                            Automatischer Abgleich
                         </h5>
                         <p class="card-text">
-                            Automatic synchronization runs every 6 hours to keep your Rebrickable account
-                            up to date with your local collection.
+                            Der automatische Abgleich läuft alle sechs Stunden und aktualisiert dein Rebrickable-Konto anhand der lokalen Sammlung.
                         </p>
 
                         <div class="row">
                             <div class="col-md-6">
-                                <strong>Missing Parts Sync:</strong>
-                                <span id="missing-parts-schedule-status" class="badge bg-info">Every 6 hours</span>
+                                <strong>Fehlteile-Abgleich:</strong>
+                                <span id="missing-parts-schedule-status" class="badge bg-info">Alle 6 Stunden</span>
                             </div>
                             <div class="col-md-6">
-                                <strong>User Sets Sync:</strong>
-                                <span id="user-sets-schedule-status" class="badge bg-info">Every 6 hours</span>
+                                <strong>Set-Abgleich:</strong>
+                                <span id="user-sets-schedule-status" class="badge bg-info">Alle 6 Stunden</span>
                             </div>
                         </div>
 
                         <div class="mt-3">
                             <small class="text-muted">
                                 <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                Scheduled tasks will only run when API credentials are properly configured.
+                                Geplante Aufgaben laufen nur mit korrekt eingerichteten Zugangsdaten.
                             </small>
                         </div>
                     </div>
@@ -170,21 +164,21 @@
             const userSetsStatus = document.getElementById('user-sets-schedule-status');
 
             if (tokensConfigured) {
-                missingPartsStatus.textContent = 'Active - Every 6 hours';
+                missingPartsStatus.textContent = 'Aktiv – alle 6 Stunden';
                 missingPartsStatus.className = 'badge bg-success';
-                userSetsStatus.textContent = 'Active - Every 6 hours';
+                userSetsStatus.textContent = 'Aktiv – alle 6 Stunden';
                 userSetsStatus.className = 'badge bg-success';
             } else {
-                missingPartsStatus.textContent = 'Disabled - No API credentials';
+                missingPartsStatus.textContent = 'Inaktiv – Zugangsdaten fehlen';
                 missingPartsStatus.className = 'badge bg-warning';
-                userSetsStatus.textContent = 'Disabled - No API credentials';
+                userSetsStatus.textContent = 'Inaktiv – Zugangsdaten fehlen';
                 userSetsStatus.className = 'badge bg-warning';
             }
         }
 
         function syncMissingParts() {
             if (!tokensConfigured) {
-                alert('Please configure Rebrickable API credentials first.');
+                alert('Bitte richte zuerst die Rebrickable-Zugangsdaten ein.');
                 return;
             }
 
@@ -197,7 +191,7 @@
             // Show loading state
             button.disabled = true;
             spinner.classList.remove('d-none');
-            text.textContent = 'Syncing...';
+            text.textContent = 'Wird abgeglichen …';
             result.style.display = 'none';
 
             // Get selected batch size
@@ -221,24 +215,24 @@
                 if (data.success) {
                     showSyncResult(result, 'success', formatMissingPartsResult(data));
                 } else {
-                    showSyncResult(result, 'danger', 'Sync failed: ' + (data.message || 'Unknown error'));
+                    showSyncResult(result, 'danger', 'Abgleich fehlgeschlagen: ' + (BrickUI.message(data.message) || 'Unbekannter Fehler'));
                 }
             })
             .catch(error => {
                 console.error('Error during missing parts sync:', error);
-                showSyncResult(result, 'danger', 'Error during sync: ' + error.message);
+                showSyncResult(result, 'danger', 'Fehler beim Abgleichen: ' + BrickUI.message(error.message));
             })
             .finally(() => {
                 // Reset button state
                 button.disabled = false;
                 spinner.classList.add('d-none');
-                text.textContent = 'Start Sync';
+                text.textContent = 'Abgleich starten';
             });
         }
 
         function syncUserSets() {
             if (!tokensConfigured) {
-                alert('Please configure Rebrickable API credentials first.');
+                alert('Bitte richte zuerst die Rebrickable-Zugangsdaten ein.');
                 return;
             }
 
@@ -250,7 +244,7 @@
             // Show loading state
             button.disabled = true;
             spinner.classList.remove('d-none');
-            text.textContent = 'Syncing...';
+            text.textContent = 'Wird abgeglichen …';
             result.style.display = 'none';
 
             fetch('/admin/sync/user_sets', {
@@ -264,18 +258,18 @@
                 if (data.success) {
                     showSyncResult(result, 'success', formatUserSetsResult(data));
                 } else {
-                    showSyncResult(result, 'danger', 'Sync failed: ' + (data.message || 'Unknown error'));
+                    showSyncResult(result, 'danger', 'Abgleich fehlgeschlagen: ' + (BrickUI.message(data.message) || 'Unbekannter Fehler'));
                 }
             })
             .catch(error => {
                 console.error('Error during user sets sync:', error);
-                showSyncResult(result, 'danger', 'Error during sync: ' + error.message);
+                showSyncResult(result, 'danger', 'Fehler beim Abgleichen: ' + BrickUI.message(error.message));
             })
             .finally(() => {
                 // Reset button state
                 button.disabled = false;
                 spinner.classList.add('d-none');
-                text.textContent = 'Start Sync';
+                text.textContent = 'Abgleich starten';
             });
         }
 
@@ -287,32 +281,32 @@
 
         function formatMissingPartsResult(data) {
             const summary = data.summary || {};
-            let html = `<h6>Missing Parts Sync Complete</h6>`;
+            let html = `<h6>Fehlteile-Abgleich abgeschlossen</h6>`;
 
             if (summary.message) {
-                html += `<p>${summary.message}</p>`;
+                html += `<p>${BrickUI.escape(BrickUI.message(summary.message, 'Abgleich verarbeitet. Einzelheiten stehen in der Zusammenfassung.'))}</p>`;
             }
 
             // Handle rate limiting feedback
             if (summary.rate_limited_count && summary.rate_limited_count > 0) {
                 html += `<div class="alert alert-warning mb-2">
-                    <small><i class="bi bi-clock"></i> <strong>Rate Limited:</strong>
-                    ${summary.rate_limited_count} parts were rate limited by Rebrickable's API.
-                    These will be automatically synced during the next scheduled run (every 6 hours).</small>
+                    <small><i class="bi bi-clock"></i> <strong>Abruflimit erreicht:</strong>
+                    ${summary.rate_limited_count} Teile wurden durch das Rebrickable-Abruflimit zurückgestellt.
+                    Sie werden beim nächsten geplanten Lauf erneut berücksichtigt (alle 6 Stunden).</small>
                 </div>`;
             }
 
             if (summary.total_local) {
                 html += `<ul class="mb-0">`;
-                html += `<li>Total missing parts found: ${summary.total_local}</li>`;
+                html += `<li>Gefundene Fehlteile insgesamt: ${summary.total_local}</li>`;
                 if (summary.sample_processed) {
-                    html += `<li>Parts processed in this batch: ${summary.sample_processed}</li>`;
+                    html += `<li>In diesem Paket verarbeitete Teile: ${summary.sample_processed}</li>`;
                 }
                 if (summary.to_add !== undefined) {
-                    html += `<li>Parts successfully added to Rebrickable: ${summary.to_add}</li>`;
+                    html += `<li>Bei Rebrickable ergänzte Teile: ${summary.to_add}</li>`;
                 }
                 if (summary.rate_limited_count !== undefined) {
-                    html += `<li>Rate limited parts: ${summary.rate_limited_count}</li>`;
+                    html += `<li>Durch das Abruflimit zurückgestellte Teile: ${summary.rate_limited_count}</li>`;
                 }
                 html += `</ul>`;
             }
@@ -322,47 +316,47 @@
 
         function formatUserSetsResult(data) {
             const summary = data.summary || {};
-            let html = `<h6>User Sets Sync Complete</h6>`;
+            let html = `<h6>Set-Abgleich abgeschlossen</h6>`;
 
             if (summary.message) {
-                html += `<p>${summary.message}</p>`;
+                html += `<p>${BrickUI.escape(BrickUI.message(summary.message, 'Abgleich verarbeitet. Einzelheiten stehen in der Zusammenfassung.'))}</p>`;
             }
 
             // Handle rate limiting feedback
             if (summary.rate_limited_count && summary.rate_limited_count > 0) {
                 html += `<div class="alert alert-warning mb-2">
-                    <small><i class="bi bi-clock"></i> <strong>Rate Limited:</strong>
-                    ${summary.rate_limited_count} operations were rate limited by Rebrickable's API.
-                    These will be automatically synced during the next scheduled run (every 6 hours).</small>
+                    <small><i class="bi bi-clock"></i> <strong>Abruflimit erreicht:</strong>
+                    ${summary.rate_limited_count} Vorgänge wurden durch das Rebrickable-Abruflimit zurückgestellt.
+                    Sie werden beim nächsten geplanten Lauf erneut berücksichtigt (alle 6 Stunden).</small>
                 </div>`;
             }
 
             if (summary.local_sets_count !== undefined) {
                 html += `<ul class="mb-0">`;
-                html += `<li>Local unique sets: ${summary.local_sets_count}`;
+                html += `<li>Verschiedene lokale Sets: ${summary.local_sets_count}`;
                 if (summary.local_total_quantity !== undefined) {
-                    html += ` (total quantity: ${summary.local_total_quantity})`;
+                    html += ` (Gesamtanzahl: ${summary.local_total_quantity})`;
                 }
                 html += `</li>`;
-                html += `<li>Sets on Rebrickable: ${summary.rebrickable_sets_count || 0}`;
+                html += `<li>Sets bei Rebrickable: ${summary.rebrickable_sets_count || 0}`;
                 if (summary.rebrickable_total_quantity !== undefined) {
-                    html += ` (total quantity: ${summary.rebrickable_total_quantity})`;
+                    html += ` (Gesamtanzahl: ${summary.rebrickable_total_quantity})`;
                 }
                 html += `</li>`;
                 if (summary.sets_added !== undefined) {
-                    html += `<li>Sets added: ${summary.sets_added}</li>`;
+                    html += `<li>Ergänzte Sets: ${summary.sets_added}</li>`;
                 }
                 if (summary.sets_updated !== undefined) {
-                    html += `<li>Quantities updated: ${summary.sets_updated}</li>`;
+                    html += `<li>Aktualisierte Anzahlen: ${summary.sets_updated}</li>`;
                 }
                 if (summary.sets_removed !== undefined) {
-                    html += `<li>Sets removed: ${summary.sets_removed}</li>`;
+                    html += `<li>Entfernte Sets: ${summary.sets_removed}</li>`;
                 }
                 if (summary.rate_limited_count !== undefined) {
-                    html += `<li>Rate limited operations: ${summary.rate_limited_count}</li>`;
+                    html += `<li>Durch das Abruflimit zurückgestellte Vorgänge: ${summary.rate_limited_count}</li>`;
                 }
                 if (summary.list_created) {
-                    html += `<li><strong>Created new "Brick_Manager" list</strong></li>`;
+                    html += `<li><strong>Liste „Brick_Manager“ angelegt</strong></li>`;
                 }
                 html += `</ul>`;
             }

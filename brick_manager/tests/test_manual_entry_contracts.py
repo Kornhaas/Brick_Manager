@@ -32,7 +32,7 @@ def test_manual_entry_preserves_locations_and_avoids_bulk_save(app, client):
         finally:
             event.remove(db.engine, "before_cursor_execute", record_sql)
         assert response.status_code == 200
-        assert b"1 part(s) added" in response.data
+        assert b"1 Teil zugeordnet" in response.data
         assert len(statements) <= 4
         assert not any("rebrickable_inventory_parts" in sql for sql in statements)
         assert not any(sql.startswith("UPDATE") for sql in statements)
@@ -46,6 +46,6 @@ def test_manual_entry_preserves_locations_and_avoids_bulk_save(app, client):
             "/manual_entry",
             data={"part_num": "3002", "schrank": "999", "fach": "1", "box": "1"},
         )
-        assert b"1 part(s) updated" in response.data
+        assert b"1 Teil aktualisiert" in response.data
         assert PartStorage.query.count() == 41
         part_lookup_service.invalidate_part_lookup_cache()

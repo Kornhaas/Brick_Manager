@@ -513,5 +513,5 @@ def test_return_to_now_filtered_out_copy_clamps_to_last_valid_page(client, copie
     assert first.id not in DetailMarkup(returned).rows
     assert len(DetailMarkup(returned).rows) == 25
     assert b'id="return-notice"' in returned.data
-    assert b"25 matching sets" in returned.data
+    assert b"25 passende Sets" in returned.data
     assert b'<option value="unknown" selected' in returned.data

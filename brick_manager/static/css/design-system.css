@@ -189,6 +189,7 @@ body.intelligence-page { --ink: #1c2944; --muted: #53627b; --blue: #3159c7; --vi
 .bm-app .section-kicker { color: #596782; }
 .bm-app .hero-kicker { color: #9bf0e2; }
 .bm-app .insight-strip .section-kicker { color: #b8c9e7; }
+.bm-app .insight-strip h2 { color: #fff; }
 .bm-app .source-badge { color: #7cf0cc; }
 .bm-app .hero-brick { border: 0; background: none; inset: 65px 85px; }
 .hero-brick img { width: 140px; height: 140px; }

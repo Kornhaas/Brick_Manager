@@ -178,7 +178,9 @@ def run():
                             page.locator('.bm-navbar [aria-current="page"]')
                         ).to_have_count(1)
                     if width == 390:
-                        toggle = page.get_by_role("button", name="Toggle navigation")
+                        toggle = page.get_by_role(
+                            "button", name="Navigation ein- oder ausklappen"
+                        )
                         toggle.click()
                         expect(toggle).to_have_attribute("aria-expanded", "true")
                         expect(page.locator("#navbarNav")).to_have_class(
@@ -186,7 +188,7 @@ def run():
                         )
                         page.locator("#setsDropdown").click()
                         expect(
-                            page.get_by_role("link", name="Set Maintenance", exact=True)
+                            page.get_by_role("link", name="Setpflege", exact=True)
                         ).to_be_visible()
                         toggle.click()
                         expect(toggle).to_have_attribute("aria-expanded", "false")

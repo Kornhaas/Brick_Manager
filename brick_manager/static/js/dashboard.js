@@ -6,10 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const statusMax = Math.max(...statuses.map(item => item.value), 1);
   statuses.forEach(item => {
     const row = document.createElement('div'); row.className = 'status-row';
-    const label = document.createElement('span'); label.textContent = item.label;
+    const label = document.createElement('span'); label.textContent = window.BrickUI.statusLabel(item.label);
     const track = document.createElement('span'); track.className = 'status-track';
     const bar = document.createElement('i'); bar.style.width = `${item.value / statusMax * 100}%`; track.appendChild(bar);
-    const count = document.createElement('span'); count.className = 'status-count'; count.textContent = item.value.toLocaleString();
+    const count = document.createElement('span'); count.className = 'status-count'; count.textContent = item.value.toLocaleString('de-DE');
     row.append(label, track, count); statusContainer?.appendChild(row);
   });
   const svg = document.getElementById('collectionTrend');

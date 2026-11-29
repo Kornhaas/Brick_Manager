@@ -64,6 +64,7 @@ def create_test_app():
     template_folder = os.path.join(basedir, "..", "templates")
     static_folder = os.path.join(basedir, "..", "static")
     app = Flask(__name__, template_folder=template_folder, static_folder=static_folder)
+    from services.ui_text_service import register_ui_language
 
     app.config.update(
         {
@@ -76,6 +77,7 @@ def create_test_app():
         }
     )
 
+    register_ui_language(app)
     db.init_app(app)
     from services.storage_service import guard_legacy_request
 

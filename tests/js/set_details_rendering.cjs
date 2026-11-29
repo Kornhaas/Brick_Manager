@@ -31,7 +31,7 @@ test('minifigure names and identifiers remain text in both row and nested headin
   const html = await render({ fig_num: '<figure & "1">', name: '<img src=x onerror="alert(1)">', quantity: 1,
     img_url: '', parts: [{ id: 1, part_num: 'p', name: 'Part', color: 'Red', color_rgb: 'FF0000', quantity: 1, have_quantity: 0 }] });
   assert.ok(html.includes('&lt;figure &amp; &quot;1&quot;&gt;'));
-  assert.ok(html.includes('Parts for &lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
+  assert.ok(html.includes('Teile für &lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
   assert.equal(html.includes('<img src=x onerror="alert(1)">'), false);
 });
 

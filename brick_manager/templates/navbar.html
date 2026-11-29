@@ -1,5 +1,5 @@
 {% from 'ui_macros.html' import icon %}
-<nav class="navbar navbar-expand-lg navbar-dark bm-navbar" aria-label="Main navigation">
+<nav class="navbar navbar-expand-lg navbar-dark bm-navbar" aria-label="Hauptnavigation">
     <div class="container-fluid">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">
         <img src="{{ url_for('static', filename='brick-icon.svg', v='2') }}" alt="" width="38" height="38">
@@ -12,7 +12,7 @@
         data-bs-target="#navbarNav"
         aria-controls="navbarNav"
         aria-expanded="false"
-        aria-label="Toggle navigation"
+        aria-label="Navigation ein- oder ausklappen"
       >
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -20,47 +20,47 @@
         <ul class="navbar-nav ms-auto">
           <li class="nav-item {% if request.endpoint == 'main.index' %}active{% endif %}">
             <a class="nav-link" href="{{ url_for('main.index') }}"{% if request.endpoint == 'main.index' %} aria-current="page"{% endif %}>
-              {{ icon('home') }} Home
+              {{ icon('home') }} Startseite
             </a>
           </li>
 
           <!-- Dashboard Link -->
           <li class="nav-item {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
             <a class="nav-link" href="{{ url_for('dashboard.dashboard') }}"{% if request.blueprint == 'dashboard' %} aria-current="page"{% endif %}>
-              {{ icon('dashboard') }} Dashboard
+              {{ icon('dashboard') }} Übersicht
             </a>
           </li>
 
           <!-- Parts Dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle{% if request.blueprint in ['part_lookup', 'manual_entry', 'part_location', 'missing_parts', 'box_maintenance', 'storage', 'upload'] or request.endpoint == 'main.ai_detection' %} active{% endif %}" href="#" id="partsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              {{ icon('bricks') }} Parts
+              {{ icon('bricks') }} Teile
             </a>
             <ul class="dropdown-menu" aria-labelledby="partsDropdown">
               <li>
                 <a class="dropdown-item" href="{{ url_for('part_lookup.lookup_part') }}">
-                  <i class="fas fa-search" aria-hidden="true"></i> Part Lookup
+                  <i class="fas fa-search" aria-hidden="true"></i> Teile suchen
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('manual_entry.manual_entry') }}">
-                  <i class="fas fa-keyboard" aria-hidden="true"></i> Manual Entry
+                  <i class="fas fa-keyboard" aria-hidden="true"></i> Manuelle Erfassung
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('part_location.part_location') }}">
-                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i> Part Location
+                  <i class="fas fa-map-marker-alt" aria-hidden="true"></i> Lagerorte pflegen
                 </a>
               </li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('missing_parts.missing_parts') }}">
-                  <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Missing Parts
+                  <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Fehlteile
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('box_maintenance.box_maintenance_page') }}">
-                  <i class="fas fa-box" aria-hidden="true"></i> Box Maintenance
+                  <i class="fas fa-box" aria-hidden="true"></i> Boxpflege
                 </a>
               </li>
             </ul>
@@ -78,17 +78,17 @@
             <ul class="dropdown-menu" aria-labelledby="setsDropdown">
               <li>
                 <a class="dropdown-item" href="{{ url_for('set_search.set_search') }}">
-                  <i class="fas fa-puzzle-piece" aria-hidden="true"></i> Set Search
+                  <i class="fas fa-puzzle-piece" aria-hidden="true"></i> Set-Suche
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('set_maintain.set_maintain') }}">
-                  <i class="fas fa-tools" aria-hidden="true"></i> Set Maintenance
+                  <i class="fas fa-tools" aria-hidden="true"></i> Setpflege
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('building_instructions.building_instructions') }}">
-                  <i class="fas fa-book" aria-hidden="true"></i> Building Instructions
+                  <i class="fas fa-book" aria-hidden="true"></i> Bauanleitungen
                 </a>
               </li>
             </ul>
@@ -97,22 +97,22 @@
           <!-- Administration Dropdown -->
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle{% if request.blueprint in ['import_rebrickable_data', 'token_management', 'admin_sync'] %} active{% endif %}" href="#" id="AdminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              {{ icon('settings') }} Admin
+              {{ icon('settings') }} Verwaltung
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="AdminDropdown">
               <li>
                 <a class="dropdown-item" href="{{ url_for('import_rebrickable_data.import_data') }}">
-                  <i class="fas fa-database" aria-hidden="true"></i> Load/Update Data
+                  <i class="fas fa-database" aria-hidden="true"></i> Katalog aktualisieren
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('token_management.token_management_page') }}">
-                  <i class="fas fa-key" aria-hidden="true"></i> Token Management
+                  <i class="fas fa-key" aria-hidden="true"></i> Zugangsdaten
                 </a>
               </li>
               <li>
                 <a class="dropdown-item" href="{{ url_for('admin_sync.admin_sync_page') }}">
-                  <i class="fas fa-sync-alt" aria-hidden="true"></i> Sync with Rebrickable
+                  <i class="fas fa-sync-alt" aria-hidden="true"></i> Mit Rebrickable abgleichen
                 </a>
               </li>
             </ul>

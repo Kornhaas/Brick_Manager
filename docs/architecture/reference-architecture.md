@@ -117,3 +117,13 @@ Blueprints und externe API-Verträge bleiben erhalten. Browseränderungen nutzen
 weiter Vanilla JavaScript und gekapselte Speicherwarteschlangen. Details und
 Grenzen stehen im [Softwaredesign](software-design.md#sammlungsstabilität-und-skalare-übersichten),
 weitere priorisierte Schritte im [Verbesserungsplan](../plans/architecture-usability-improvements.md).
+
+## Gemeinsame Sammlungsansichten
+
+Setpflege und Fehlteile verwenden einen gemeinsamen Jinja-Filterbaustein und
+`collection_filter_service.py` für Box-, Themen-, Status-, Bestands- und
+Etikettenauswahl. `missing_inventory_service.py` projiziert die beiden
+Mengenmodelle in gruppierte Ergebnisseiten. Die Oberfläche besitzt keine
+zweite Schreiblogik: Mengen verwenden den vorhandenen typisierten Batchweg,
+Warehouse-Bestände bleiben getrennt. Vertragsdetails im
+[Softwaredesign](software-design.md#gemeinsame-sammlungsfilter-und-fehlteilprojektion).

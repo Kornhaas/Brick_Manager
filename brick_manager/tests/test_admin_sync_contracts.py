@@ -23,8 +23,8 @@ def test_admin_page_reflects_credential_availability(client, monkeypatch):
     response = client.get("/admin/sync")
 
     assert response.status_code == 200
-    assert b"Please configure your Rebrickable User Token" in response.data
-    assert b"Start Sync" in response.data
+    assert b"Bitte richte den Rebrickable-Benutzertoken ein." in response.data
+    assert b"Abgleich starten" in response.data
 
 
 @pytest.mark.parametrize(

@@ -156,7 +156,7 @@ def test_import_page_renders(client):
     response = client.get("/import_data")
 
     assert response.status_code == 200
-    assert b"Import progress" in response.data
+    assert b"Importfortschritt" in response.data
     assert b"fileChecklist" in response.data
     assert b"/import_data/start" in response.data
 

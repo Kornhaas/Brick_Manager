@@ -41,8 +41,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
 
-      // Clear existing options except "All Themes"
-      themeFilter.innerHTML = '<option value="">All Themes</option>';
+      // Clear existing options except "Alle Themen"
+      themeFilter.innerHTML = '<option value="">Alle Themen</option>';
 
       // Add theme options alphabetically
       Array.from(themes).sort().forEach(theme => {
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
           completionPercentage = total > 0 ? (owned / total) * 100 : 0;
         }
 
-        // Apply filters
+        // Filter anwenden
         const matchesSearch = !searchTerm ||
           setNum.includes(searchTerm) ||
           setName.includes(searchTerm) ||
@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", function () {
           window.scrollTo({ top: setDetails.offsetTop, behavior: "smooth" });
           document.getElementById("user-set-id").value = User_SetId;
 
-          // Populate Parts Table (Split into Non-Spare and Spare Parts)
+          // Populate Parts Table (Split into Non-Spare and Ersatzteile)
           const nonSparePartsTableBody = document.getElementById(
             "non-spare-parts-table-body"
           );
@@ -239,15 +239,15 @@ document.addEventListener("DOMContentLoaded", function () {
               }" data-image-src="${escapeHtml(part.part_img_url)}" data-image-name="${escapeHtml(`${part.name} (${part.part_num})`)}" class="img-thumbnail set-image-clickable" width="50" style="cursor: pointer;" /></td>
                         <td>${escapeHtml(part.part_num)}</td>
                         <td>${escapeHtml(part.name)}</td>
-                        <td>${escapeHtml(part.category || "Unknown Category")}</td>
-                        <td style="background-color: #${colorRgb}; color: ${textColor};">${escapeHtml(part.color || "Not Specified")}</td>
+                        <td>${escapeHtml(part.category || "Unbekannte Kategorie")}</td>
+                        <td style="background-color: #${colorRgb}; color: ${textColor};">${escapeHtml(part.color || "Nicht angegeben")}</td>
                         <td>${escapeHtml(part.quantity)}</td>
                         <td>
                             <input type="number" name="part_id_${part.id
               }" value="${part.have_quantity}" min="0" max="${part.quantity
               }" class="form-control auto-save-quantity" data-required="${part.quantity}" data-part-id="${part.id}" data-part-type="regular" enterkeyhint="next">
                         </td>
-                        <td>${escapeHtml(part.location || "Not Specified")}</td>
+                        <td>${escapeHtml(window.BrickUI?.location(part.location) || part.location || "Nicht angegeben")}</td>
                     </tr>`;
 
             if (part.is_spare) {
@@ -272,7 +272,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <td>${minifig.quantity}</td>
                                 </tr>`;
 
-            // Minifigure parts row (nested table)
+            // Minifigurenteile row (nested table)
             if (minifig.parts && minifig.parts.length > 0) {
               const partsTableRows = minifig.parts.map(part => {
                 // Use table-danger for missing parts, table-success for complete parts
@@ -286,29 +286,29 @@ document.addEventListener("DOMContentLoaded", function () {
                         <td><img src="${escapeHtml(part.part_img_url)}" alt="${escapeHtml(part.name)}" data-image-src="${escapeHtml(part.part_img_url)}" data-image-name="${escapeHtml(`${part.name} (${part.part_num})`)}" class="img-thumbnail set-image-clickable" width="30" style="cursor: pointer;" /></td>
                         <td>${escapeHtml(part.part_num)}</td>
                         <td>${escapeHtml(part.name)}</td>
-                        <td style="background-color: #${colorRgb}; color: ${textColor};">${escapeHtml(part.color || "Not Specified")}</td>
+                        <td style="background-color: #${colorRgb}; color: ${textColor};">${escapeHtml(part.color || "Nicht angegeben")}</td>
                         <td>${part.quantity}</td>
                         <td>
                             <input type="number" name="minifig_part_id_${part.id}" value="${part.have_quantity}" min="0" max="${part.quantity}" class="form-control auto-save-quantity" data-required="${part.quantity}" data-part-id="${part.id}" data-part-type="minifig" enterkeyhint="next">
                         </td>
-                        <td>${escapeHtml(part.location || "Not Specified")}</td>
+                        <td>${escapeHtml(window.BrickUI?.location(part.location) || part.location || "Nicht angegeben")}</td>
                     </tr>`;
               }).join('');
 
               minifigsTableBody.innerHTML += `
                                 <tr>
                                     <td colspan="4">
-                                        <h6>Parts for ${escapeHtml(minifig.name)} (${minifig.quantity} ${minifig.quantity > 1 ? 'minifigures' : 'minifigure'}) - Total quantities shown:</h6>
+                                        <h6>Teile für ${escapeHtml(minifig.name)} (${minifig.quantity} ${minifig.quantity > 1 ? 'Minifiguren' : 'Minifigur'}) - Angezeigt werden Gesamtmengen:</h6>
                                         <table class="table table-sm table-bordered">
                                             <thead>
                                                 <tr>
-                                                    <th>Image</th>
-                                                    <th>Part Number</th>
+                                                    <th>Bild</th>
+                                                    <th>Teilenummer</th>
                                                     <th>Name</th>
-                                                    <th>Color</th>
-                                                    <th>Total Quantity</th>
+                                                    <th>Farbe</th>
+                                                    <th>Gesamtmenge</th>
                                                     <th>Owned</th>
-                                                    <th>Location</th>
+                                                    <th>Ort</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".delete-form").forEach((form) => {
     form.addEventListener("submit", function (event) {
       const confirmDeletion = confirm(
-        "Are you sure you want to delete this set? This action cannot be undone."
+        "Möchtest du diese Setkopie wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
       );
       if (!confirmDeletion) {
         event.preventDefault();
@@ -382,17 +382,17 @@ document.addEventListener("DOMContentLoaded", function () {
       body: formData
     })
       .then((response) => {
-        if (!response.ok) throw new Error("Status update failed");
+        if (!response.ok) throw new Error("Der Setstatus konnte nicht gespeichert werden.");
         window.location.reload();
       })
       .catch((error) => {
-        statusError.textContent = error.message;
+        statusError.textContent = "Der Setstatus konnte nicht gespeichert werden. Bitte versuche es erneut.";
         statusError.classList.remove("d-none");
         confirmStatusButton.disabled = false;
       });
   });
 
-  // Handle Generate Label
+  // Handle Etikett erzeugen
   document.querySelectorAll(".generate-label").forEach((button) => {
     button.addEventListener("click", async () => {
       const User_SetId = button.getAttribute("data-user-set-id");
@@ -402,7 +402,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const feedback = row.querySelector(".set-label-feedback");
       buttons.forEach(item => { item.disabled = true; });
       feedback.classList.remove("text-danger", "text-success", "text-warning");
-      feedback.textContent = "Creating PDF…";
+      feedback.textContent = "PDF wird erzeugt …";
       try {
         const response = await fetch("/set_maintain/generate_label", {
           method: "POST",
@@ -411,7 +411,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         if (!response.ok) {
           const data = await response.json().catch(() => ({}));
-          throw new Error(data.error || "Could not create label. Please try again.");
+          throw new Error(BrickUI.message(data.error, "Das Etikett konnte nicht erzeugt werden. Bitte versuche es erneut."));
         }
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
@@ -427,16 +427,16 @@ document.addEventListener("DOMContentLoaded", function () {
         status.querySelector(".set-label-printed-checkbox").checked = true;
         const icon = status.querySelector("i");
         icon.className = "bi bi-check-circle-fill text-success";
-        icon.title = "Label Printed";
+        icon.title = "Etikett gedruckt";
         const description = status.querySelector("small");
         description.className = "text-success";
-        description.textContent = "Printed";
+        description.textContent = "Gedruckt";
         const warning = response.headers.get("X-Label-Warning");
         feedback.classList.add(warning ? "text-warning" : "text-success");
-        feedback.textContent = "PDF ready. Print at 100% / actual size." + (warning ? ` ${warning}` : "");
+        feedback.textContent = "PDF bereit. In tatsächlicher Größe (100 %) drucken." + (warning ? ` ${BrickUI.message(warning)}` : "");
       } catch (error) {
         feedback.classList.add("text-danger");
-        feedback.textContent = error.message || "Could not create label. Please try again.";
+        feedback.textContent = error.message || "Das Etikett konnte nicht erzeugt werden. Bitte versuche es erneut.";
       } finally {
         buttons.forEach(item => { item.disabled = false; });
       }
@@ -457,7 +457,7 @@ function showImageModal(imageSrc, imageName) {
   }
   document.getElementById('modalImage').src = safeImageSrc;
   document.getElementById('modalImageName').textContent = imageName;
-  document.getElementById('imageModalLabel').textContent = imageName + ' - Image';
+  document.getElementById('imageModalLabel').textContent = imageName + ' – Bild';
   var imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
   imageModal.show();
 }
@@ -501,7 +501,7 @@ setLabelCheckboxes.forEach(checkbox => {
         console.error('Error updating set label status:', error);
         // Revert the checkbox state on error
         this.checked = !isChecked;
-        alert('Failed to update label status. Please try again.');
+        alert('Failed to update label status. Bitte versuche es erneut.');
       });
   });
 });
@@ -541,9 +541,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const partName = partNameCell.textContent.trim();
         const currentLocation = this.textContent.trim();
 
-        // Parse current location (format: "Location Level-Box" or "Not Specified")
+        // Parse current location (format: "Location Level-Box" or "Nicht angegeben")
         let location = '', level = '', box = '';
-        if (currentLocation !== 'Not Specified') {
+        if (currentLocation !== 'Nicht angegeben') {
           const parts = currentLocation.split(' ');
           if (parts.length >= 1) location = parts[0];
           if (parts.length >= 2) {
@@ -606,12 +606,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (data.success) {
           // Update the cell text
           if (modal.currentCell) {
-            modal.currentCell.textContent = data.location || 'Not Specified';
+            modal.currentCell.textContent = data.location || 'Nicht angegeben';
           }
 
           // Show success message
           statusDiv.className = 'alert alert-success';
-          statusDiv.textContent = data.message;
+          statusDiv.textContent = BrickUI.message(data.message);
           statusDiv.style.display = 'block';
 
           // Close modal after short delay
@@ -622,14 +622,14 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
           // Show error message
           statusDiv.className = 'alert alert-danger';
-          statusDiv.textContent = data.message || 'Failed to update location';
+          statusDiv.textContent = BrickUI.message(data.message) || 'Failed to update location';
           statusDiv.style.display = 'block';
         }
       })
       .catch(error => {
         console.error('Error updating location:', error);
         statusDiv.className = 'alert alert-danger';
-        statusDiv.textContent = 'Network error. Please try again.';
+        statusDiv.textContent = 'Verbindungsfehler. Bitte versuche es erneut.';
         statusDiv.style.display = 'block';
       });
     });
@@ -836,7 +836,7 @@ document.addEventListener('keydown', handleQuantityEnter, true);
 document.addEventListener('keypress', handleQuantityEnter, true);
 
 // Final safeguard for iPadOS versions that submit the form without exposing a
-// usable Enter key event. An explicit click on "Save Changes" still works
+// usable Enter key event. An explicit click on "Änderungen speichern" still works
 // because the submit button, rather than a quantity input, is then active.
 function waitForQuantitySavesBeforeSubmit(event) {
   const form = event.target;

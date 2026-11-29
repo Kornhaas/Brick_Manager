@@ -1,5 +1,40 @@
 # Projektlogbuch
 
+## 2026-11-29 – Deutsche Oberfläche und gemeinsame Sammlungsfilter
+
+**Ergebnis und Grund:** Das bisher lokale Sprachpaket wird mit der gewünschten
+Angleichung der beiden Sammlungslisten integriert. Navigation, Seiten,
+Formulare, Statusanzeigen, Dialoge, dynamische Tabellen und Rückmeldungen sind
+deutsch; „Missing Parts“ heißt in Menü, Titel und Seite einheitlich **Fehlteile**.
+Originale Katalog-/Farb-/Themennamen und technische API-/Statuswerte bleiben
+unverändert. Community-Unterlagen und Quellenbibliothek sind nicht Teil dieses
+Pakets und bleiben im ursprünglichen Arbeitsverzeichnis erhalten.
+
+Setpflege und Fehlteile verwenden dieselbe Filterkomponente und gemeinsame
+SQL-Auswahl. Beide akzeptieren `390-401;405` einschließlich kopierter Striche,
+Listen und führender Nullen. Ungültige Eingaben zeigen HTTP 400 statt aller Sets.
+Die Setdetail-Rückkehr erhält auch Mehrbox-Auswahlen. Fehlteile sind nach Thema,
+Kategorie, Farbe und Box aufklappbar gruppiert und auf 25/50/100 Positionen pro
+Seite begrenzt. Die alte Inline-Tabellenlogik wurde durch serverseitige Projektion
+und den bestehenden typisierten Mengen-Batchweg ersetzt. Speichern, Fehler,
+Wiederholung und Schutz offener Änderungen wurden im Browser geprüft.
+
+**Verifikation:** Vier neue Mehrbox-Fälle zunächst rot nachgewiesen; alle
+22 neuen gemeinsamen Filterfälle und die vorhandenen 38 Boxfilterfälle grün.
+Vollständiger isolierter Windows-Lauf: **838 bestanden, 1 ausdrücklich
+übersprungener Symlink-Rechtetest**, 78,48 % Coverage. Alle **30 JavaScript-Tests**
+bestanden; BasedPyright meldet 0 Fehler/Warnungen. **58 Desktop-/Mobilansichten**
+mit deutscher Oberfläche, Formularen, Token-/Import-Simulation und DataTables
+bestanden. Zusätzlicher echter Browserlauf prüft gemeinsame Filter, Rückkehr,
+Gruppen, getrennte Minifigurenmengen, Fehler/Wiederholung, Enter und Zurücksetzen.
+Desktop- und Mobilansichten der Fehlteile wurden visuell nachgeprüft. Keine
+Produktivdatenbankoperation, Migration oder produktiver App-Neustart. Benutzer-,
+Sprach-, Architektur- und Testdokumentation sind im selben Paket aktualisiert.
+Setdetail mit Rückkehr-/Tastatur-/Speicherfehlerfällen, alle drei PDF-Formate,
+Lagerseiten und Lageretiketten bestanden ihre separaten Browserabläufe.
+Ruff/Format und 99 lokale Verweise/Anker in acht Markdown-Dateien geprüft.
+
+
 ## 2026-11-29 – Boxnummernfilter der Fehlteile
 
 **Ergebnis und Grund:** Nur leere Eingaben bedeuten noch „alle Sets“. Ungültige

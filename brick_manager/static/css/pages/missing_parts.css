@@ -1,64 +1,10 @@
-/* Page-specific layout and interaction states. Shared components: design-system.css. */
-th.sortable {
-            cursor: pointer;
-        }
-
-        th.sortable:hover {
-            background-color: #f1f1f1;
-        }
-
-        .category-card {
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .category-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-
-        .category-card.active {
-            border-color: var(--bm-primary);
-            background-color: #e7f3ff;
-        }
-
-        .loading-spinner {
-            display: none;
-        }
-
-        .parts-section {
-            display: none;
-        }
-
-        /* Page Loading Spinner */
-        .page-loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.95);
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .page-loading-spinner {
-            width: 3rem;
-            height: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .page-loading-text {
-            font-size: 1.1rem;
-            color: #6c757d;
-            text-align: center;
-        }
-
-        .loading-progress {
-            margin-top: 1rem;
-            color: #6c757d;
-            font-size: 0.9rem;
-        }
+/* Shared filters use design-system.css; these rules belong to missing inventory. */
+.missing-group { background: var(--bm-surface, #fff); border: 1px solid var(--bm-border, #d5deef); border-radius: 14px; margin-bottom: 1rem; overflow: hidden; }
+.missing-group > summary { padding: 1rem; font-weight: 700; cursor: pointer; background: #f1f4fa; }
+.missing-group > summary > span { margin-left: .75rem; font-size: .85rem; font-weight: 400; }
+.missing-row img { object-fit: contain; min-width: 48px; }
+.missing-row .update-quantity { width: 90px; }
+.missing-row .quantity-row-status { display: block; }
+.missing-row.is-complete > td { background: #eaf8f1; }
+.missing-color { display: inline-block; width: 1rem; height: 1rem; border: 1px solid #8592aa; border-radius: 4px; margin-right: .4rem; vertical-align: middle; }
+.missing-row .missing-count { font-weight: 700; }

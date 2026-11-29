@@ -52,7 +52,7 @@
                 <small id="error-{{ key }}" class="field-error">{{ errors.get(key, '') }}{% if key in errors %} (Eingabe „{{ drafts.get(key, '') }}“){% endif %}</small>
                 <small class="quantity-label" data-quantity-label>{{ 'Eingabe prüfen' if key in errors else '✓ Vollständig' if part.have_quantity == part.quantity else (part.quantity - part.have_quantity) | string ~ ' fehlen' }}</small>
             </td>
-            <td>{{ part.location }}</td>
+            <td>{{ part.location | ui_location }}</td>
         </tr>
         {% endfor %}
         </tbody>
@@ -81,7 +81,7 @@
             </div>
         </header>
         {% for message in get_flashed_messages() %}
-        <p role="status" class="alert alert-info">{{ message }}</p>
+        <p role="status" class="alert alert-info">{{ message | ui_text }}</p>
         {% endfor %}
         <form method="post" action="{{ detail_url }}" id="set-detail-form">
             <div class="save-bar">
@@ -93,7 +93,7 @@
                 <div>
                     <label for="detail-status">Setstatus</label>
                     <select id="detail-status" name="status" data-saved="{{ detail_data.status }}" aria-describedby="error-status" {% if 'status' in errors %}aria-invalid="true"{% endif %}>
-                    {% for value, label in [('unknown','Unbekannt'), ('konvolut','Konvolut'), ('assembled','Aufgebaut'), ('sealed','Versiegelt'), ('complete','Vollständig'), ('completenospareparts','Vollständig ohne Ersatzteile'), ('missingparts','Teile fehlen')] %}
+                    {% for value, label in ui_status_labels.items() %}
                         <option value="{{ value }}" {% if drafts.get('status', detail_data.status) == value %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                     </select>

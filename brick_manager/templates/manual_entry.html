@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Manual Entry - Add Part to Storage{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Bricks manuell erfassen{% endblock %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/manual_entry.css', v='2') }}">
 {% endblock %}
@@ -9,7 +9,7 @@
 
     <div class="bm-workspace">
         <!-- Hero Section -->
-        {{ page_header('Manual Part Entry', 'Parts', 'Identify Bricks, choose a location and add them to your storage.', 'intake') }}
+        {{ page_header('Bricks manuell erfassen', 'Teile', 'Teilenummern prüfen, einen Lagerort wählen und Bricks zuordnen.', 'intake') }}
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -19,8 +19,8 @@
             {% for category, message in messages %}
             <div class="alert alert-{{ 'success' if category == 'success' else 'warning' if category == 'warning' else 'danger' }} alert-dismissible fade show" role="alert">
                 <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'x-circle' }}" aria-hidden="true"></i>
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                {{ message | ui_text }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Schließen"></button>
             </div>
             {% endfor %}
         </div>
@@ -32,39 +32,39 @@
             <div class="col-md-6">
                 <div class="card shadow-sm">
                     <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-pencil-square" aria-hidden="true"></i> Part Information</h5>
+                        <h5 class="mb-0"><i class="bi bi-pencil-square" aria-hidden="true"></i> Angaben zum Teil</h5>
                     </div>
                     <div class="card-body">
                         <form method="post" id="manual-entry-form">
-                            <!-- Part Number(s) -->
+                            <!-- Teilenummern -->
                             <div class="mb-4 form-control-with-validation">
                                 <label for="part_num" class="form-label">
-                                    <i class="bi bi-hash" aria-hidden="true"></i> Part Number(s) <span class="text-danger">*</span>
+                                    <i class="bi bi-hash" aria-hidden="true"></i> Teilenummern <span class="text-danger">*</span>
                                 </label>
                                 <div class="position-relative">
                                     <input type="text"
                                            id="part_num"
                                            name="part_num"
                                            class="form-control form-control-lg"
-                                           placeholder="e.g., 3001 or 3001,3002,3003"
+                                           placeholder="z. B. 3001 oder 3001,3002,3003"
                                            value="{{ part_num }}"
                                            required
                                            autofocus>
                                     <div class="validation-spinner">
                                         <div class="spinner-border spinner-border-sm text-primary" role="status">
-                                            <span class="visually-hidden">Loading...</span>
+                                            <span class="visually-hidden">Wird geladen …</span>
                                         </div>
                                     </div>
                                     <i class="validation-icon text-success bi bi-check-circle-fill" aria-hidden="true" id="validIcon"></i>
                                     <i class="validation-icon text-danger bi bi-x-circle-fill" aria-hidden="true" id="invalidIcon"></i>
                                 </div>
-                                <small class="form-text text-muted">Enter one or multiple part numbers separated by commas</small>
+                                <small class="form-text text-muted">Eine oder mehrere Teilenummern durch Kommas getrennt eingeben</small>
                             </div>
 
                             <hr>
 
-                            <!-- Storage Location -->
-                            <h6 class="mb-3"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Storage Location</h6>
+                            <!-- Lagerort -->
+                            <h6 class="mb-3"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Lagerort</h6>
 
                             <div class="row">
                                 <div class="col-md-4 mb-3">
@@ -113,29 +113,29 @@
                             <!-- Optional: Color ID (for tracking specific color variants) -->
                             <div class="mb-3">
                                 <label for="color_id" class="form-label">
-                                    <i class="bi bi-palette" aria-hidden="true"></i> Color ID <small class="text-muted">(Optional)</small>
+                                    <i class="bi bi-palette" aria-hidden="true"></i> Farbnummer <small class="text-muted">(optional)</small>
                                 </label>
                                 <input type="number"
                                        id="color_id"
                                        name="color_id"
                                        class="form-control"
-                                       placeholder="e.g., 1 for White, 5 for Red"
+                                       placeholder="z. B. 1 für Weiß, 5 für Rot"
                                        min="0">
-                                <small class="form-text text-muted">Leave empty if color doesn't matter</small>
+                                <small class="form-text text-muted">Leer lassen, wenn die Farbe keine Rolle spielt</small>
                             </div>
 
                             <!-- Optional: Notes -->
                             <div class="mb-3">
                                 <label for="notes" class="form-label">
-                                    <i class="bi bi-sticky" aria-hidden="true"></i> Notes <small class="text-muted">(Optional)</small>
+                                    <i class="bi bi-sticky" aria-hidden="true"></i> Notiz <small class="text-muted">(optional)</small>
                                 </label>
                                 <input type="text"
                                        id="notes"
                                        name="notes"
                                        class="form-control"
-                                       placeholder="e.g., spare parts, red variant, extra stock"
+                                       placeholder="z. B. Ersatzteile, rote Variante, Zusatzbestand"
                                        maxlength="200">
-                                <small class="form-text text-muted">Helps distinguish multiple storage locations for same part</small>
+                                <small class="form-text text-muted">Hilft, mehrere Lagerorte desselben Teils zu unterscheiden</small>
                             </div>
 
                             <!-- Hidden confirmation field -->
@@ -146,9 +146,9 @@
                                 <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
                                     <i class="bi bi-save" aria-hidden="true" id="saveIcon"></i>
                                     <span class="spinner-border spinner-border-sm d-none" id="saveSpinner" role="status">
-                                        <span class="visually-hidden">Saving...</span>
+                                        <span class="visually-hidden">Wird gespeichert …</span>
                                     </span>
-                                    <span id="submitBtnText">Add to Storage</span>
+                                    <span id="submitBtnText">Lagerort zuordnen</span>
                                 </button>
                             </div>
                         </form>
@@ -156,48 +156,48 @@
                 </div>
             </div>
 
-            <!-- Part Preview Section -->
+            <!-- Teilevorschau Section -->
             <div class="col-md-6">
                 <div class="part-preview-card" id="partPreview">
-                    <h5 class="text-center mb-4"><i class="bi bi-eye" aria-hidden="true"></i> Part Preview</h5>
+                    <h5 class="text-center mb-4"><i class="bi bi-eye" aria-hidden="true"></i> Teilevorschau</h5>
 
                     <!-- Single Part View -->
                     <div id="singlePartView">
-                        <!-- Part Image -->
+                        <!-- Bild des Teils -->
                         <div class="part-image-container mb-4">
-                            <img id="partImage" src="" alt="Part Image" style="display: none;">
+                            <img id="partImage" src="" alt="Bild des Teils" style="display: none;">
                             <div id="noImagePlaceholder">
                                 <i class="bi bi-image" aria-hidden="true" style="font-size: 4rem; color: #ccc;"></i>
-                                <p class="text-muted mt-2">No image available</p>
+                                <p class="text-muted mt-2">Kein Bild vorhanden</p>
                             </div>
                         </div>
 
-                        <!-- Part Details -->
+                        <!-- Teiledetails -->
                         <div class="card">
                             <div class="card-body">
-                                <h6 class="card-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Part Details</h6>
+                                <h6 class="card-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Teiledetails</h6>
                                 <hr>
                                 <p class="mb-2"><strong>Name:</strong> <span id="partName">-</span></p>
-                                <p class="mb-2"><strong>Category:</strong> <span id="partCategory">-</span></p>
-                                <p class="mb-0"><strong>Part Number:</strong> <span id="partNumber">-</span></p>
+                                <p class="mb-2"><strong>Kategorie:</strong> <span id="partCategory">-</span></p>
+                                <p class="mb-0"><strong>Teilenummer:</strong> <span id="partNumber">-</span></p>
                             </div>
                         </div>
 
                         <!-- Storage Warning -->
                         <div class="alert storage-exists-warning mt-3" id="storageWarning" style="display: none;">
-                            <h6><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span id="storageWarningTitle">Existing Storage Location(s)</span></h6>
-                            <p class="mb-2" id="storageWarningText">This part is already stored at:</p>
+                            <h6><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span id="storageWarningTitle">Bereits zugeordnete Lagerorte</span></h6>
+                            <p class="mb-2" id="storageWarningText">Dieses Teil ist bereits hier zugeordnet:</p>
                             <div id="existingStorageList">
                                 <!-- Will be populated dynamically -->
                             </div>
-                            <p class="mb-0 mt-3"><small class="text-info"><i class="bi bi-info-circle" aria-hidden="true"></i> You can add this part to a different location. Use Color ID or Notes to distinguish variants.</small></p>
+                            <p class="mb-0 mt-3"><small class="text-info"><i class="bi bi-info-circle" aria-hidden="true"></i> Du kannst einen weiteren Lagerort zuordnen. Farbnummer und Notiz helfen, Varianten zu unterscheiden.</small></p>
                         </div>
                     </div>
 
                     <!-- Multiple Parts List View -->
                     <div id="multiplePartsView" style="display: none;">
                         <div class="alert alert-info mb-3">
-                            <i class="bi bi-info-circle" aria-hidden="true"></i> <strong><span id="validPartsCount">0</span> parts</strong> will be added to the same location
+                            <i class="bi bi-info-circle" aria-hidden="true"></i> <strong><span id="validPartsCount">0</span> Teile</strong> werden demselben Lagerort zugeordnet
                         </div>
                         <div id="partsListContainer" class="parts-list-scroll">
                             <!-- Parts will be dynamically added here -->
@@ -208,19 +208,19 @@
                 <!-- Instructions Card (shown when no part is entered) -->
                 <div class="card shadow-sm" id="instructionsCard">
                     <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> How to Use</h5>
+                        <h5 class="card-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> So funktioniert es</h5>
                         <hr>
                         <ol>
-                            <li class="mb-2">Enter <strong>one or multiple Part Numbers</strong> (e.g., 3001 or 3001,3002,3003)</li>
-                            <li class="mb-2">Wait for automatic validation - part info will appear</li>
-                            <li class="mb-2">Enter the <strong>Storage Location</strong> (Schrank, Fach, Box)</li>
-                            <li class="mb-2">Click <strong>Add to Storage</strong> to save all parts</li>
+                            <li class="mb-2">Gib <strong>eine oder mehrere Teilenummern</strong> ein (z. B. 3001 oder 3001,3002,3003)</li>
+                            <li class="mb-2">Warte auf die automatische Prüfung; danach erscheinen die Teiledetails</li>
+                            <li class="mb-2">Trage den <strong>Lagerort</strong> (Schrank, Fach, Box) ein</li>
+                            <li class="mb-2">Klicke auf <strong>Lagerort zuordnen</strong>, um alle Teile zuzuordnen</li>
                         </ol>
                         <div class="alert alert-info mt-3">
-                            <i class="bi bi-info-circle" aria-hidden="true"></i> <strong>Tip:</strong> You can add multiple parts to the same location by separating part numbers with commas!
+                            <i class="bi bi-info-circle" aria-hidden="true"></i> <strong>Tipp:</strong> Du kannst mehrere Teilenummern durch Kommas trennen und demselben Lagerort zuordnen.
                         </div>
                         <div class="alert alert-success mt-2">
-                            <i class="bi bi-check-circle" aria-hidden="true"></i> After saving, the box number will automatically increment for the next entry.
+                            <i class="bi bi-check-circle" aria-hidden="true"></i> Nach dem Speichern wird die Boxnummer für die nächste Eingabe automatisch erhöht.
                         </div>
                     </div>
                 </div>
@@ -279,7 +279,7 @@
                     // Single part
                     validateSinglePart(partNumbers[0]);
                 } else if (partNumbers.length > 1) {
-                    // Multiple parts
+                    // Mehrere Teile
                     validateMultipleParts(partNumbers);
                 }
             }, 1500);
@@ -315,7 +315,7 @@
             button.className = 'btn btn-sm btn-danger delete-storage-btn';
             button.dataset.storageId = storage.id;
             button.dataset.partNum = partNum;
-            button.title = 'Delete this storage location';
+            button.title = 'Diesen Lagerort löschen';
             const icon = document.createElement('i');
             icon.className = 'bi bi-trash';
             button.appendChild(icon);
@@ -376,9 +376,9 @@
                             // Update title based on count
                             const count = data.storage_count || 1;
                             document.getElementById('storageWarningTitle').textContent =
-                                count > 1 ? `${count} Existing Storage Locations` : 'Existing Storage Location';
+                                count > 1 ? `${count} Existing Lagerorts` : 'Existing Lagerort';
                             document.getElementById('storageWarningText').textContent =
-                                count > 1 ? 'This part is already stored at:' : 'This part is already stored at:';
+                                count > 1 ? 'Dieses Teil ist bereits hier zugeordnet:' : 'Dieses Teil ist bereits hier zugeordnet:';
 
                             // Build list of existing storage locations
                             const listContainer = document.getElementById('existingStorageList');
@@ -452,7 +452,7 @@
                                     <p><span class="badge bg-secondary part-list-badge">${result.data.part_info.category}</span></p>
                                 </div>
                                 <div>
-                                    <span class="badge bg-success">Valid</span>
+                                    <span class="badge bg-success">Gültig</span>
                                 </div>
                             `;
 
@@ -462,7 +462,7 @@
                                 const info = div.querySelector('.part-list-info');
                                 const hint = document.createElement('p');
                                 hint.className = 'text-warning mb-1';
-                                hint.innerHTML = '<small><i class="bi bi-exclamation-triangle"></i> Already stored at:</small>';
+                                hint.innerHTML = '<small><i class="bi bi-exclamation-triangle"></i> Bereits zugeordnet:</small>';
                                 info.appendChild(hint);
                                 storageList.forEach((storage, idx) => {
                                     info.appendChild(buildStorageLocationRow(storage, idx, result.partNum));
@@ -472,10 +472,10 @@
                             div.innerHTML = `
                                 <div class="part-list-info">
                                     <h6><strong>${result.partNum}</strong></h6>
-                                    <p class="text-danger"><i class="bi bi-x-circle"></i> Not found in database</p>
+                                    <p class="text-danger"><i class="bi bi-x-circle"></i> Nicht im Katalog gefunden</p>
                                 </div>
                                 <div>
-                                    <span class="badge bg-danger">Invalid</span>
+                                    <span class="badge bg-danger">Ungültig</span>
                                 </div>
                             `;
                         }
@@ -507,7 +507,7 @@
 
             if (!partValidated) {
                 e.preventDefault();
-                alert('Please wait for part validation to complete.');
+                alert('Bitte warte, bis die Teilenummern geprüft wurden.');
                 return false;
             }
 
@@ -527,7 +527,7 @@
             submitBtn.disabled = true;
             saveIcon.style.display = 'none';
             saveSpinner.classList.remove('d-none');
-            submitBtnText.textContent = 'Saving...';
+            submitBtnText.textContent = 'Wird gespeichert …';
 
             // Make form inputs readonly instead of disabled (disabled fields don't get submitted)
             const inputs = form.querySelectorAll('input:not([type="hidden"]):not([type="submit"])');
@@ -542,14 +542,14 @@
             partNumInput.focus();
         };
 
-        // Delete storage location handler (using event delegation)
+        // Lagerort löschen handler (using event delegation)
         document.addEventListener('click', function(e) {
             if (e.target.closest('.delete-storage-btn')) {
                 const btn = e.target.closest('.delete-storage-btn');
                 const storageId = btn.dataset.storageId;
                 const partNum = btn.dataset.partNum;
 
-                if (confirm(`Are you sure you want to delete this storage location?\n\nThis action cannot be undone.`)) {
+                if (confirm(`Möchtest du diese Lagerortzuordnung wirklich löschen?\n\nDiese Aktion kann nicht rückgängig gemacht werden.`)) {
                     // Disable button and show loading state
                     btn.disabled = true;
                     btn.innerHTML = '<i class="bi bi-hourglass-split"></i>';
@@ -571,16 +571,16 @@
                             }
 
                             // Show success message
-                            alert('Storage location deleted successfully!');
+                            alert('Lagerortzuordnung gelöscht.');
                         } else if (data.error) {
-                            alert('Error: ' + data.error);
+                            alert('Fehler: ' + BrickUI.message(data.error));
                             btn.disabled = false;
                             btn.innerHTML = '<i class="bi bi-trash"></i>';
                         }
                     })
                     .catch(error => {
                         console.error('Error deleting storage:', error);
-                        alert('An error occurred while deleting the storage location.');
+                        alert('Die Lagerortzuordnung konnte nicht gelöscht werden.');
                         btn.disabled = false;
                         btn.innerHTML = '<i class="bi bi-trash"></i>';
                     });

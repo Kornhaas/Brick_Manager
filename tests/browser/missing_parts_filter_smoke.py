@@ -1,7 +1,6 @@
 """Real GET form and AJAX filter checks using an isolated synthetic collection."""
 
 import os
-import re
 import sys
 from pathlib import Path
 from threading import Thread
@@ -45,69 +44,106 @@ def main():
             )
             for width in (1440, 390):
                 page.set_viewport_size({"width": width, "height": 1000})
-                page.goto(origin + "/missing_parts")
+                page.goto(origin + "/set_maintain")
+                field = page.locator("#box-id-filter")
+                field.fill("390-401;402")
+                page.locator("#group-filter").select_option("theme")
+                field.press("Enter")
+                expect(page.locator(".set-row")).to_have_count(4)
+                expect(page.locator(".theme-group-row")).to_have_count(1)
+                page.locator("#set-box-390 .set-detail-link").click()
+                page.locator("#set-back-link").click()
+                expect(field).to_have_value("390-401;402")
+                expect(page.locator(".set-row")).to_have_count(4)
+
+                page.goto(origin + "/missing_parts?box_id=390-401&group=box")
+                expect(page.locator("h1")).to_have_text("Fehlteile")
                 expect(
                     page.locator('.dropdown-item[href="/missing_parts"]')
-                ).to_have_text(page.locator("h1").inner_text())
+                ).to_have_text("Fehlteile")
+                expect(page.locator("[data-collection-filters]")).to_have_count(1)
                 field = page.locator("#set_filter_input")
-                field.fill("390-401")
-                page.locator('#set-filter-form button[type="submit"]').click()
-                expect(page).to_have_url(re.compile(r"set_filter=390-401"))
                 expect(field).to_have_value("390-401")
-                expect(page.locator(".text-info").first).to_have_text("3/6")
-                page.locator('label[for="listViewBtn"]').click()
-                rows = page.locator("#all-parts-table-body tr")
+                rows = page.locator(".missing-row")
                 expect(rows).to_have_count(9)
-                assert set(rows.locator("td:nth-child(4)").all_text_contents()) == {
-                    "390",
-                    "395",
-                    "401",
-                }
-                expect(
-                    rows.locator('input[data-part-type="Minifigure Part"]')
-                ).to_have_count(3)
-                page.locator('label[for="categoryViewBtn"]').click()
-                page.locator("#global-toggle-spare-parts").uncheck()
-                expect(page.locator("#category-grid .bg-primary")).to_have_text(
-                    re.compile(r"^6 ")
-                )
-                expect(page.locator("#category-grid .bg-warning")).to_have_text(
-                    re.compile(r"^12 ")
-                )
-                page.locator("#category-grid .category-card").click()
-                expect(page.locator("#parts-table-body tr")).to_have_count(6)
                 assert set(
-                    page.locator("#parts-table-body input[data-set-id]").evaluate_all(
-                        "inputs => inputs.map(input => input.dataset.setId)"
-                    )
+                    rows.evaluate_all("rows => rows.map(row => row.dataset.boxId)")
                 ) == {"390", "395", "401"}
-                # Keyboard submission also accepts typographic range separators.
+                expect(page.locator(".missing-group")).to_have_count(3)
+                page.locator('[data-group-action="close"]').click()
+                expect(page.locator(".missing-group[open]")).to_have_count(0)
+                page.locator(".missing-group summary").first.click()
+                expect(page.locator(".missing-group[open]")).to_have_count(1)
+                page.locator('[data-group-action="open"]').click()
+                expect(page.locator(".missing-group[open]")).to_have_count(3)
+                page.locator("#spare-filter").uncheck()
+                page.locator("#set-filter-form button[type=submit]").click()
+                expect(rows).to_have_count(6)
+                expect(page.locator("#spare-filter")).not_to_be_checked()
+                page.locator("#group-filter").select_option("color")
+                page.locator("#set-filter-form button[type=submit]").click()
+                expect(page.locator(".missing-group summary")).to_contain_text(["Red"])
+                # Actual typed minifigure save, retry and independent regular identity.
+                amount = page.locator(
+                    '.missing-row[data-box-id="390"] input[data-part-type="minifig"]'
+                )
+                regular = page.locator(
+                    '.missing-row[data-box-id="390"] input[data-part-type="regular"]'
+                )
+                original_regular = regular.input_value()
+                page.route(
+                    "**/update_quantity",
+                    lambda route: route.fulfill(
+                        status=503, json={"error": "temporarily unavailable"}
+                    ),
+                    times=1,
+                )
+                amount.fill("1")
+                expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "error"
+                )
+                page.locator("#set-filter-form button[type=submit]").click()
+                expect(amount).to_have_value("1")
+                expect(page.locator("#quantity-status")).to_contain_text(
+                    "offene Mengenänderungen"
+                )
+                page.locator("#quantity-retry").click()
+                expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "saved"
+                )
+                expect(amount).to_have_attribute("data-original", "1")
+                expect(regular).to_have_value(original_regular)
+                amount.fill("0")
+                expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "saved"
+                )
+                expect(amount).to_have_attribute("data-original", "0")
                 field.fill("390–401")
                 field.press("Enter")
                 expect(field).to_have_value("390–401")
-                expect(page.locator(".text-info").first).to_have_text("3/6")
+                expect(rows).to_have_count(6)
                 field.fill("999-1001")
                 field.press("Enter")
-                expect(page.locator(".alert-warning h4")).to_be_visible()
-                expect(page.locator("#category-grid")).to_have_count(0)
-                recovery = page.locator("#new_set_filter")
-                recovery.fill("wrong")
-                recovery.press("Enter")
+                expect(
+                    page.get_by_role("heading", name="Keine Fehlteile gefunden")
+                ).to_be_visible()
+                expect(field).to_have_value("999-1001")
+                field.fill("wrong")
+                field.press("Enter")
                 expect(page.get_by_role("alert")).to_contain_text(
                     "Boxnummernfilter ist ungültig"
                 )
-                expect(recovery).to_have_value("wrong")
-                recovery.fill("390-401")
-                recovery.press("Enter")
-                expect(page.locator("#set_filter_input")).to_have_value("390-401")
-                page.locator('#set-filter-form button[type="button"]').click()
-                expect(page.locator("#set_filter_input")).to_have_value("")
-                page.locator('label[for="listViewBtn"]').click()
+                expect(field).to_have_value("wrong")
+                field.fill("390-401")
+                field.press("Enter")
+                expect(rows).to_have_count(6)
+                page.locator("#clear-filters").click()
+                expect(field).to_have_value("")
                 expect(rows).to_have_count(18)
             assert not errors, errors
             browser.close()
             print(
-                "PASS: desktop/mobile box range, category/list/minifigures, spare toggle, Enter, empty/invalid recovery and reset"
+                "PASS: shared desktop/mobile filters, multibox detail return, groups, typed saves/retry, spare filter, Enter, invalid/empty recovery and reset"
             )
     finally:
         server.shutdown()

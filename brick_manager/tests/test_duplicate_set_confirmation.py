@@ -37,12 +37,12 @@ def test_search_shows_existing_copies_and_confirmation_contract(client):
 
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert "Already in your collection" in html
-    assert "You already have 2" in html
-    assert f"Box ID {first.id}" in html
-    assert f"Box ID {second.id}" in html
+    assert "Bereits in deiner Sammlung" in html
+    assert "Du hast bereits 2" in html
+    assert f"Boxnummer {first.id}" in html
+    assert f"Boxnummer {second.id}" in html
     assert 'data-existing-count="2"' in html
-    assert "Save another copy?" in html
+    assert "Eine weitere Kopie hinzufügen?" in html
     assert "button.disabled = true" in html
 
 

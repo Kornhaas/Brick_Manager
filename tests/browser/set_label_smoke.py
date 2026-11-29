@@ -75,7 +75,9 @@ def run():
                 )
                 big = row.get_by_role("button", name="MB-4 PDF")
                 big.click()
-                expect(feedback).to_have_text("Label service temporarily unavailable")
+                expect(feedback).to_have_text(
+                    "Das Etikett konnte nicht erzeugt werden. Bitte versuche es erneut."
+                )
                 expect(feedback).to_have_class("set-label-feedback text-danger")
                 expect(big).to_be_enabled()
                 expect(checkbox).not_to_be_checked()
@@ -100,12 +102,12 @@ def run():
                         artifact == (Path(directory) / f"187_{size}.pdf").read_bytes()
                     )
                     expect(feedback).to_contain_text(
-                        "PDF ready. Print at 100% / actual size."
+                        "PDF bereit. In tatsächlicher Größe (100 %) drucken."
                     )
-                    expect(feedback).to_contain_text("Set image unavailable")
+                    expect(feedback).to_contain_text("Das Setbild ist nicht verfügbar")
                     expect(checkbox).to_be_checked()
                     expect(row.locator(".set-label-status small")).to_have_text(
-                        "Printed"
+                        "Gedruckt"
                     )
                     expect(row.get_by_role("button", name=title)).to_be_enabled()
                     assert page.url == source

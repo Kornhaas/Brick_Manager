@@ -13,7 +13,8 @@ und außerhalb von `390-401`: beide Grenzen, Einzelnummern, führende Nullen,
 Listen, kopierte Bereichsstriche, Minifigurenteile, Ersatzteile sowie leere und
 ungültige Auswahlen. Menü, Seitentitel und Hauptüberschrift müssen übereinstimmen.
 `tests/browser/missing_parts_filter_smoke.py` übermittelt das echte GET-Formular
-per Knopf und Enter, prüft Kategorien-/Listenwechsel, AJAX-Ersatzteilauswahl,
+per Knopf und Enter, prüft Mehrbox-Rückkehr aus der Setdetailseite, Gruppen,
+Ersatzteilauswahl, typisierte Mengenspeicherung mit Fehler/Wiederholung,
 Korrektur leerer/ungültiger Treffer und Zurücksetzen bei 1440/390 Pixeln. Externe
 Ressourcen sind dabei blockiert; dies ist ein Funktionstest, kein visueller Audit.
 
@@ -21,6 +22,10 @@ Ressourcen sind dabei blockiert; dies ist ein Funktionstest, kein visueller Audi
 poetry run pytest --no-cov -q brick_manager/tests/test_missing_parts_filter.py
 poetry run python tests/browser/missing_parts_filter_smoke.py
 ```
+
+`test_collection_filters.py` ergänzt 22 Regressionen für beide gemeinsamen
+Filterleisten, kombinierte Boxbereiche/Listen, Rückkehrkontext, ungültige
+Eingaben, Gruppen, zusammengesetzte Filter und begrenzte Ergebnisseiten.
 
 ## Gemeinsamer Seitenrahmen
 
@@ -52,6 +57,36 @@ Playwright und ein Chromium-/Edge-Browser werden wie für die bestehenden
 Browserläufe benötigt. Die Setdetail-, Set-PDF-, Lagerseiten- und
 Lageretikettenläufe bleiben eigenständige Funktionsnachweise. Die Prüfung ist
 kein vollständiger WCAG-Audit, keine Nutzungsstudie und kein physischer Drucktest.
+
+## Deutsche Oberfläche
+
+`test_german_ui.py` sichert Sprache und Navigation für alle 24 realen Seitenwege,
+einheitliche Setstatus bei unveränderten Filterwerten und originale Katalognamen.
+Weitere Fälle prüfen dynamische Meldungen, unangetastete Adresswerte sowie die
+gemeinsame Übersetzung einer weiterhin englischen API-Antwort. Die anfänglichen
+25 Sprachfälle scheiterten am gemischten Stand und wurden anschließend grün.
+
+`tests/js/ui_text.cjs` prüft bekannte/unbekannte API-Meldungen, Parameter,
+HTML-Escaping, Statuscodes, Adresspräfixe und deutsche Zahlen-/Tabellenbedienung.
+Der breite Browserlauf prüft zusätzlich sichtbare Sprachreste und die deutsche
+DataTables-Ausgabe. Tokenfehler/-erfolg und abgeschlossener Import werden mit
+englischen API-Antworten an den konkreten Requests simuliert; es werden keine
+echten Zugangsdaten verwendet, Konten angesprochen oder Katalogimporte gestartet.
+Die separate alte Editor-Testseite liefert nun explizit UTF-8, damit ihr
+deutscher Knopftext korrekt im Browser ankommt.
+
+Der vollständige Windows-Lauf und die Linux-CI ergänzen einander. Nur der
+Backup-Symlinktest kann unter Windows beim oben beschriebenen fehlenden
+Betriebssystemrecht ausfallen beziehungsweise explizit übersprungen werden;
+die Linux-CI führt ihn vollständig aus. Die aktuellen Nachweise stehen im
+[Logbuch](../logbook.md); ältere Messungen gelten nur für ihren damaligen Stand.
+Die echten Browserläufe verwenden Windows/Edge und isolierte synthetische Daten.
+
+```powershell
+poetry run pytest brick_manager/tests/test_german_ui.py -q
+node --test tests/js/*.cjs
+poetry run python tests/browser/app_shell_smoke.py
+```
 
 ## Farbgruppen und visuelle Identität
 

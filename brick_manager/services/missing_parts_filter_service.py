@@ -25,7 +25,12 @@ def parse_box_filter(expression: str) -> list[str]:
             raise ValueError(FILTER_ERROR)
         start = int(match[1])
         end = int(match[2]) if match[2] else start
-        if start < 1 or end < start or end - start + 1 > MAX_FILTER_IDS:
+        if (
+            start < 1
+            or end > 2**63 - 1
+            or end < start
+            or end - start + 1 > MAX_FILTER_IDS
+        ):
             raise ValueError(FILTER_ERROR)
         result.update(range(start, end + 1))
         if len(result) > MAX_FILTER_IDS:

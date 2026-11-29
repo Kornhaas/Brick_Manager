@@ -12,13 +12,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // Batch label queue
     setupLabelQueue();
 
-    // Single Box View handlers
+    // Einzelne Box handlers
     setupSingleBoxView();
 
-    // Location Overview handlers
+    // Ortsübersicht handlers
     setupLocationOverview();
 
-    // Level Overview handlers
+    // Ebenenübersicht handlers
     setupLevelOverview();
 
     // Edit and Delete handlers
@@ -66,8 +66,8 @@ function setupSingleBoxView() {
     locationSelect.addEventListener('change', function() {
         levelSelect.disabled = true;
         boxSelect.disabled = true;
-        levelSelect.innerHTML = '<option value="">Select Level</option>';
-        boxSelect.innerHTML = '<option value="">Select Box</option>';
+        levelSelect.innerHTML = '<option value="">Ebene auswählen</option>';
+        boxSelect.innerHTML = '<option value="">Box auswählen</option>';
         generateLabelBtn.disabled = true;
 
         if (this.value) {
@@ -87,7 +87,7 @@ function setupSingleBoxView() {
 
     levelSelect.addEventListener('change', function() {
         boxSelect.disabled = true;
-        boxSelect.innerHTML = '<option value="">Select Box</option>';
+        boxSelect.innerHTML = '<option value="">Box auswählen</option>';
         generateLabelBtn.disabled = true;
 
         if (this.value && locationSelect.value) {
@@ -116,7 +116,7 @@ function setupSingleBoxView() {
         const box = boxSelect.value;
 
         const container = document.getElementById('singleBoxContents');
-        showLoadingSpinner(container, 'Loading box contents...');
+        showLoadingSpinner(container, 'Boxinhalt wird geladen …');
 
         fetch(`/box_maintenance/contents?location=${location}&level=${level}&box=${box}`)
             .then(response => response.json())
@@ -125,7 +125,7 @@ function setupSingleBoxView() {
             })
             .catch(error => {
                 console.error('Error loading box contents:', error);
-                container.innerHTML = '<div class="alert alert-danger">Error loading box contents. Please try again.</div>';
+                container.innerHTML = '<div class="alert alert-danger">Der Boxinhalt konnte nicht geladen werden. Bitte versuche es erneut.</div>';
             });
     });
 
@@ -160,7 +160,7 @@ function setupLocationOverview() {
         if (!location) return;
 
         const container = document.getElementById('locationOverviewContents');
-        showLoadingSpinner(container, 'Loading location overview...');
+        showLoadingSpinner(container, 'Ortsübersicht wird geladen …');
 
         fetch(`/box_maintenance/location_overview/${location}`)
             .then(response => response.json())
@@ -169,7 +169,7 @@ function setupLocationOverview() {
             })
             .catch(error => {
                 console.error('Error loading location overview:', error);
-                container.innerHTML = '<div class="alert alert-danger">Error loading location overview. Please try again.</div>';
+                container.innerHTML = '<div class="alert alert-danger">Die Ortsübersicht konnte nicht geladen werden. Bitte versuche es erneut.</div>';
             });
     });
 }
@@ -181,7 +181,7 @@ function setupLevelOverview() {
 
     locationSelect.addEventListener('change', function() {
         levelSelect.disabled = true;
-        levelSelect.innerHTML = '<option value="">Select Level</option>';
+        levelSelect.innerHTML = '<option value="">Ebene auswählen</option>';
         viewBtn.disabled = true;
 
         if (this.value) {
@@ -209,7 +209,7 @@ function setupLevelOverview() {
         if (!location || !level) return;
 
         const container = document.getElementById('levelOverviewContents');
-        showLoadingSpinner(container, 'Loading level overview...');
+        showLoadingSpinner(container, 'Ebenenübersicht wird geladen …');
 
         fetch(`/box_maintenance/level_overview/${location}/${level}`)
             .then(response => response.json())
@@ -218,7 +218,7 @@ function setupLevelOverview() {
             })
             .catch(error => {
                 console.error('Error loading level overview:', error);
-                container.innerHTML = '<div class="alert alert-danger">Error loading level overview. Please try again.</div>';
+                container.innerHTML = '<div class="alert alert-danger">Die Ebenenübersicht konnte nicht geladen werden. Bitte versuche es erneut.</div>';
             });
     });
 }
@@ -228,7 +228,7 @@ function displaySingleBoxContents(contents, location, level, box) {
     if (contents.length === 0) {
         const message = document.createElement('div');
         message.className = 'alert alert-info';
-        message.textContent = 'No parts found in this box.';
+        message.textContent = 'Diese Box enthält keine zugeordneten Teile.';
         container.replaceChildren(message);
         return;
     }
@@ -238,7 +238,7 @@ function displaySingleBoxContents(contents, location, level, box) {
     header.className = 'card-header';
     const heading = document.createElement('h5');
     heading.className = 'mb-0';
-    heading.textContent = `Box Contents: ${location} - ${level} - ${box}`;
+    heading.textContent = `Boxinhalt: ${location} - ${level} - ${box}`;
     header.appendChild(heading);
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -248,7 +248,7 @@ function displaySingleBoxContents(contents, location, level, box) {
     table.className = 'table table-hover';
     const tableHead = document.createElement('thead');
     const headerRow = document.createElement('tr');
-    ['Image', 'Part Number', 'Name', 'Category', 'Actions'].forEach(label => {
+    ['Bild', 'Teilenummer', 'Name', 'Kategorie', 'Aktionen'].forEach(label => {
         const cell = document.createElement('th');
         cell.textContent = label;
         headerRow.appendChild(cell);
@@ -270,12 +270,12 @@ function displaySingleBoxContents(contents, location, level, box) {
             row.appendChild(cell);
         });
         const actions = document.createElement('td');
-        [['btn-warning edit-btn', 'fas fa-edit', 'Edit'], ['btn-danger delete-btn', 'fas fa-trash', 'Delete']].forEach(([classes, iconClass, label]) => {
+        [['btn-warning edit-btn', 'fas fa-edit', 'Bearbeiten'], ['btn-danger delete-btn', 'fas fa-trash', 'Löschen']].forEach(([classes, iconClass, label]) => {
             const button = document.createElement('button');
             button.className = `btn btn-sm ${classes}`;
             button.dataset.id = part.storage_id;
             button.dataset.part = part.part_num;
-            if (label === 'Edit') Object.assign(button.dataset, { location, level, box });
+            if (label === 'Bearbeiten') Object.assign(button.dataset, { location, level, box });
             const icon = document.createElement('i');
             icon.className = iconClass;
             button.append(icon, document.createTextNode(` ${label}`));
@@ -297,14 +297,14 @@ function displaySingleBoxContents(contents, location, level, box) {
 function displayLocationOverview(boxes) {
     const container = document.getElementById('locationOverviewContents');
     if (boxes.length === 0) {
-        container.innerHTML = '<div class="alert alert-info">No boxes found in this location.</div>';
+        container.innerHTML = '<div class="alert alert-info">An diesem Ort wurden keine Boxen gefunden.</div>';
         return;
     }
 
     let html = `
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Boxes in Location: ${boxes[0].location}</h5>
+                <h5 class="mb-0">Boxen am Ort: ${boxes[0].location}</h5>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -312,26 +312,26 @@ function displayLocationOverview(boxes) {
 
     boxes.forEach(box => {
         const multiplePartsHtml = box.part_count > 1
-            ? `<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">+${box.part_count - 1} more</span>`
+            ? `<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">+${box.part_count - 1} weitere</span>`
             : '';
 
         html += `
             <div class="col-md-4 col-lg-3 mb-3">
                 <div class="card h-100 border-success box-card">
                     <div class="position-relative">
-                        <img src="${box.img_url}" class="card-img-top" alt="Part preview" style="height: 150px; object-fit: contain; padding: 10px;">
+                        <img src="${box.img_url}" class="card-img-top" alt="Teilevorschau" style="height: 150px; object-fit: contain; padding: 10px;">
                         ${multiplePartsHtml}
                     </div>
                     <div class="card-body">
-                        <h6 class="card-title"><i class="fas fa-box"></i> Level ${box.level} - Box ${box.box}</h6>
+                        <h6 class="card-title"><i class="fas fa-box"></i> Ebene ${box.level} - Box ${box.box}</h6>
                         <p class="card-text">
-                            <span class="badge bg-success">${box.part_count} ${box.part_count === 1 ? 'part' : 'parts'}</span>
+                            <span class="badge bg-success">${box.part_count} ${box.part_count === 1 ? 'Teil' : 'Teile'}</span>
                         </p>
                         <button class="btn btn-sm btn-primary view-box-btn"
                                 data-location="${box.location}"
                                 data-level="${box.level}"
                                 data-box="${box.box}">
-                            View Details
+                            Details ansehen
                         </button>
                     </div>
                 </div>
@@ -375,14 +375,14 @@ function displayLocationOverview(boxes) {
 function displayLevelOverview(boxes) {
     const container = document.getElementById('levelOverviewContents');
     if (boxes.length === 0) {
-        container.innerHTML = '<div class="alert alert-info">No boxes found in this level.</div>';
+        container.innerHTML = '<div class="alert alert-info">Auf dieser Ebene wurden keine Boxen gefunden.</div>';
         return;
     }
 
     let html = `
         <div class="card shadow-sm">
             <div class="card-header">
-                <h5 class="mb-0">Boxes in ${boxes[0].location} - Level ${boxes[0].level}</h5>
+                <h5 class="mb-0">Boxes in ${boxes[0].location} - Ebene ${boxes[0].level}</h5>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -390,26 +390,26 @@ function displayLevelOverview(boxes) {
 
     boxes.forEach(box => {
         const multiplePartsHtml = box.part_count > 1
-            ? `<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">+${box.part_count - 1} more</span>`
+            ? `<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">+${box.part_count - 1} weitere</span>`
             : '';
 
         html += `
             <div class="col-md-3 col-lg-2 mb-3">
                 <div class="card h-100 border-info box-card">
                     <div class="position-relative">
-                        <img src="${box.img_url}" class="card-img-top" alt="Part preview" style="height: 120px; object-fit: contain; padding: 10px;">
+                        <img src="${box.img_url}" class="card-img-top" alt="Teilevorschau" style="height: 120px; object-fit: contain; padding: 10px;">
                         ${multiplePartsHtml}
                     </div>
                     <div class="card-body text-center">
                         <h5 class="card-title"><i class="fas fa-box"></i> Box ${box.box}</h5>
                         <p class="card-text">
-                            <span class="badge bg-info">${box.part_count} ${box.part_count === 1 ? 'part' : 'parts'}</span>
+                            <span class="badge bg-info">${box.part_count} ${box.part_count === 1 ? 'Teil' : 'Teile'}</span>
                         </p>
                         <button class="btn btn-sm btn-primary view-box-btn"
                                 data-location="${box.location}"
                                 data-level="${box.level}"
                                 data-box="${box.box}">
-                            View Details
+                            Details ansehen
                         </button>
                     </div>
                 </div>
@@ -498,13 +498,13 @@ function setupEditAndDelete() {
         .then(response => response.json())
         .then(data => {
             editModal.hide();
-            alert('Location updated successfully!');
+            alert('Lagerort aktualisiert.');
             // Refresh current view
             document.getElementById('singleBoxForm').dispatchEvent(new Event('submit'));
         })
         .catch(error => {
             console.error('Error updating location:', error);
-            alert('Error updating location.');
+            alert('Der Lagerort konnte nicht aktualisiert werden.');
         });
     });
 
@@ -515,22 +515,22 @@ function setupEditAndDelete() {
         .then(response => response.json())
         .then(data => {
             deleteModal.hide();
-            alert('Part removed from storage successfully!');
+            alert('Lagerortzuordnung für das Teil entfernt.');
             // Refresh current view
             document.getElementById('singleBoxForm').dispatchEvent(new Event('submit'));
         })
         .catch(error => {
             console.error('Error deleting part:', error);
-            alert('Error deleting part.');
+            alert('Die Lagerortzuordnung konnte nicht entfernt werden.');
         });
     });
 }
 
-function showLoadingSpinner(container, message = 'Loading...') {
+function showLoadingSpinner(container, message = 'Wird geladen …') {
     container.innerHTML = `
         <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">Wird geladen …</span>
             </div>
             <p class="mt-3 text-muted">${message}</p>
         </div>
@@ -717,7 +717,7 @@ function setupLabelQueue() {
             })
             .catch(error => {
                 message.className = 'alert alert-danger mt-3 mb-0';
-                message.textContent = error.message;
+                message.textContent = BrickUI.message(error.message, error.message === 'Failed to fetch' ? 'Die Verbindung ist fehlgeschlagen. Bitte versuche es erneut.' : 'Der Etikettenvorgang konnte nicht abgeschlossen werden. Bitte prüfe die Auswahl und versuche es erneut.');
             });
     }
 
@@ -761,8 +761,8 @@ function setupLabelQueue() {
                     const contentType = response.headers.get('Content-Type') || '';
                     if (contentType.includes('application/json')) {
                         const data = await response.json();
-                        if (typeof data.error === 'string' && data.error) {
-                            throw new Error(data.error);
+                        if (typeof BrickUI.message(data.error) === 'string' && BrickUI.message(data.error)) {
+                            throw new Error(BrickUI.message(data.error));
                         }
                     }
                     throw new Error('Etikettenbogen konnte nicht erstellt werden.');
@@ -783,7 +783,7 @@ function setupLabelQueue() {
             })
             .catch(error => {
                 message.className = 'alert alert-danger mt-3 mb-0';
-                message.textContent = error.message;
+                message.textContent = BrickUI.message(error.message, error.message === 'Failed to fetch' ? 'Die Verbindung ist fehlgeschlagen. Bitte versuche es erneut.' : 'Der Etikettenvorgang konnte nicht abgeschlossen werden. Bitte prüfe die Auswahl und versuche es erneut.');
             })
             .finally(() => {
                 generateButton.disabled = selectedBoxes().length === 0;
@@ -804,7 +804,7 @@ function setupLabelQueue() {
             .then(loadQueue)
             .catch(error => {
                 message.className = 'alert alert-danger mt-3 mb-0';
-                message.textContent = error.message;
+                message.textContent = BrickUI.message(error.message, error.message === 'Failed to fetch' ? 'Die Verbindung ist fehlgeschlagen. Bitte versuche es erneut.' : 'Der Etikettenvorgang konnte nicht abgeschlossen werden. Bitte prüfe die Auswahl und versuche es erneut.');
             });
     });
 

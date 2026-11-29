@@ -61,12 +61,14 @@ Nicht von Routen verwendete historische Vorlagen (`index.html`,
 `index_backup.html`, `manual_entry_old.html`, `box_maintenance.html`,
 `update_set.html`) sind keine aktiven Arbeitsseiten. Sie bleiben in diesem
 Darstellungspaket unverändert; neue oder wieder aktivierte Seiten müssen den
-gemeinsamen Rahmen verwenden. Eine vollständige Vereinheitlichung der bereits
-gemischten deutschen/englischen Fachtexte ist eine gesonderte Sprachumstellung.
+gemeinsamen Rahmen verwenden. Die aktive Bedienoberfläche ist inzwischen
+einschließlich dynamischer Rückmeldungen deutsch. Originale Katalognamen,
+Statuscodes und Schnittstellenkennungen bleiben erhalten. Verbindliche Begriffe
+und Ausnahmen stehen in der [Sprachreferenz](../reference/terminology.md).
 
 ## Erweiterungsablauf
 
-1. `base.html` erweitern, Seitentitel und vorhandene Sprache festlegen.
+1. `base.html` erweitern und einen deutschen Seitentitel festlegen (`lang="de"`).
 2. `page_header` mit Bereich, kurzer Aufgabe und passendem lokalem SVG verwenden.
 3. Inhalte in gemeinsame Karten/Formulare/Tabellenregionen gliedern; fachliche
    IDs und Payloads beibehalten. Nebenaktionen erhalten neutrale Konturen.

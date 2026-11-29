@@ -82,7 +82,7 @@ def test_landing_page_exposes_core_collection_workflows(client):
 
     assert response.status_code == 200
     assert b"<h1>Brick Manager</h1>" in response.data
-    assert b"Start Scanning" in response.data
+    assert b"Bricks erkennen" in response.data
     assert b'href="/set_maintain"' in response.data
     assert b'href="/missing_parts"' in response.data
 
@@ -93,14 +93,14 @@ def test_dashboard_renders_owned_missing_and_spare_part_totals(
     response = client.get("/dashboard")
 
     assert response.status_code == 200
-    assert b"Collection intelligence" in response.data
-    assert b'Parts owned</div><div class="metric-value">5</div>' in response.data
+    assert "Deine Sammlung im Überblick".encode() in response.data
+    assert b'Vorhandene Teile</div><div class="metric-value">5</div>' in response.data
     assert (
-        b'Parts still missing</div><div class="metric-value">8</div>' in response.data
+        b'Noch fehlende Teile</div><div class="metric-value">8</div>' in response.data
     )
-    assert b"Missing spares</small>" in response.data
-    assert b"Konvolut parts owned</span><strong>1</strong>" in response.data
-    assert b"Missing Konvolut parts</span><strong>2</strong>" in response.data
+    assert b"Fehlende Ersatzteile</small>" in response.data
+    assert b"Vorhandene Konvolut-Teile</span><strong>1</strong>" in response.data
+    assert b"Fehlende Konvolut-Teile</span><strong>2</strong>" in response.data
     assert b'id="collectionTrend"' in response.data
     assert b'id="historyData"' in response.data
     assert b'id="statusData"' in response.data
@@ -143,7 +143,7 @@ def test_set_maintenance_renders_escaped_collection_data_and_ui_hooks(
     assert b'decoding="async"' in response.data
     assert b"document.addEventListener('DOMContentLoaded'" in response.data
     assert b"window.addEventListener('load'" not in response.data
-    assert b"Sets with missing parts" in response.data
+    assert b"Sets mit Fehlteilen" in response.data
 
 
 def test_set_maintenance_template_tolerates_legacy_route_context(app):
@@ -166,8 +166,8 @@ def test_set_maintenance_template_tolerates_legacy_route_context(app):
             },
         )
 
-    assert "Collection overview" in html
-    assert "0 matching sets" in html
+    assert "Sammlungsübersicht" in html
+    assert "0 passende Sets" in html
     assert "theme=42&amp;group=theme" in html
     assert '<option value="42" selected>Legacy Space</option>' in html
 
@@ -216,7 +216,7 @@ def test_set_maintenance_filters_by_box_and_missing_parts(client, collection_rec
     assert missing_response.status_code == 200
     assert b"Explorer &amp; Research" not in missing_response.data
     assert b"Loose Bricks" in missing_response.data
-    assert b"Only sets with missing parts" in missing_response.data
+    assert b"Nur Sets mit Fehlteilen" in missing_response.data
 
 
 def test_set_maintenance_deduplicates_theme_names_and_filters_all_matching_ids(
@@ -265,7 +265,7 @@ def test_set_maintenance_exposes_status_dialog_and_direct_detail_link(
         f'href="/set_maintain/{collection_records.id}/details?'.encode()
         in response.data
     )
-    assert b'aria-label="View Explorer &amp; Research, Box ' in response.data
+    assert b'aria-label="Explorer &amp; Research, Box ' in response.data
     assert b'id="set-details"' not in response.data
     assert 'fetch("/set_maintain/update", {' in script
     assert '"Content-Type": "application/x-www-form-urlencoded"' in script
@@ -297,8 +297,8 @@ def test_set_maintenance_paginates_large_collections(client, collection_records)
 
     assert response.status_code == 200
     assert response.data.count(b'class="set-row"') == 25
-    assert b'aria-label="Set result pages"' in response.data
-    assert b"32 matching sets" in response.data
+    assert b'aria-label="Seiten der Setliste"' in response.data
+    assert b"32 passende Sets" in response.data
 
 
 def test_dashboard_quantity_update_clamps_and_persists(client, collection_records):
@@ -370,9 +370,9 @@ def test_dashboard_missing_parts_detail_renders_enriched_collection_data(
         response = client.get("/details/missing_parts")
 
     assert response.status_code == 200
-    assert b"Missing Parts" in response.data
+    assert b"Fehlteile" in response.data
     assert b"Brick 2 x 4" in response.data
-    assert b"Location: A, Level: 1, Box: 7" in response.data
+    assert b"Ort: A, Ebene: 1, Box: 7" in response.data
 
 
 def test_dashboard_rejects_unknown_detail_category(client):

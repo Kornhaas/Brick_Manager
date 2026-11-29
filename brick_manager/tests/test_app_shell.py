@@ -96,7 +96,7 @@ def test_all_workspaces_use_one_frame(client, app, tmp_path, monkeypatch, path):
 @pytest.mark.parametrize(
     "template, context, message",
     [
-        ("results.html", {"result": {"items": []}}, "No results found."),
+        ("results.html", {"result": {"items": []}}, "Keine Ergebnisse gefunden."),
         (
             "error.html",
             {"message": "A recoverable test error"},

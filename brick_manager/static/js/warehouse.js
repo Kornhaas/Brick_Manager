@@ -24,7 +24,7 @@
     function status(message) { byId('warehouse-status').textContent = message; }
     function error(message) {
         byId('warehouse-error').hidden = !message;
-        byId('warehouse-error').textContent = message || '';
+        byId('warehouse-error').textContent = message ? window.BrickUI.message(message, message) : '';
     }
     async function api(path, method = 'GET', data) {
         const options = { method, headers: { Accept: 'application/json', 'X-CSRF-Token': token } };

@@ -5,7 +5,7 @@ This module handles the display of all missing parts and missing minifigure part
 import time
 import urllib.parse
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import Blueprint, current_app, jsonify, render_template, request, url_for
 from models import (
     PartStorage,
     RebrickableColors,
@@ -13,10 +13,17 @@ from models import (
     RebrickableInventoryParts,
     RebrickablePartCategories,
     RebrickableParts,
+    RebrickableSets,
     User_Parts,
     User_Set,
     UserMinifigurePart,
     db,
+)
+from services.collection_filter_service import collection_themes, filter_set_query
+from services.missing_inventory_service import (
+    group_title,
+    missing_filter_values,
+    missing_inventory_page,
 )
 from services.missing_parts_filter_service import FILTER_ERROR, parse_box_filter
 from services.part_lookup_service import load_part_lookup
@@ -44,22 +51,28 @@ def validate_box_filter():
         "missing_parts.missing_parts_categories_api",
     }:
         return None
-    expression = request.args.get("set_filter", "").strip()
+    if request.endpoint == "missing_parts.missing_parts":
+        return None
+    expression = requested_box_filter()
     try:
         parse_box_filter(expression)
     except ValueError:
-        if request.endpoint == "missing_parts.missing_parts":
-            return render_template(
-                "missing_parts.html",
-                categories=[],
-                statistics=None,
-                set_filter=expression,
-                filter_error=FILTER_ERROR,
-                include_spare=request.args.get("include_spare", "true").lower()
-                == "true",
-            ), 400
         return jsonify(error=FILTER_ERROR), 400
     return None
+
+
+def requested_box_filter():
+    return request.args.get("box_id", request.args.get("set_filter", "")).strip()
+
+
+def selected_copy_query(set_filter):
+    values = missing_filter_values({**request.args, "box_id": set_filter})
+    return filter_set_query(
+        User_Set.query.join(
+            RebrickableSets, User_Set.set_num == RebrickableSets.set_num
+        ),
+        values,
+    )
 
 
 def should_include_set(user_set, allowed_internal_ids):
@@ -217,6 +230,10 @@ def bulk_enrich_missing_parts(parts_list, master_lookup):
 
             result = {
                 "type": part_type,
+                "row_id": part_obj.id,
+                "quantity_type": "regular"
+                if part_type == "Regular Part"
+                else "minifig",
                 "set_id": (
                     user_set.template_set.set_num
                     if user_set.template_set
@@ -409,7 +426,8 @@ def get_missing_parts_categories(include_spare=True, set_filter=""):
     try:
         # Query all User_Sets to get missing regular parts by category
         query_start = time.time()
-        user_sets = User_Set.query.all()
+        user_sets = selected_copy_query(set_filter).all()
+        selected_copy_ids = {copy.id for copy in user_sets}
         query_time = time.time() - query_start
         current_app.logger.info(
             f"Queried {len(user_sets)} user sets in {query_time:.2f} seconds"
@@ -418,11 +436,9 @@ def get_missing_parts_categories(include_spare=True, set_filter=""):
         # Process regular parts
         regular_start = time.time()
         filtered_sets_count = 0
-        total_sets_checked = 0
+        total_sets_checked = User_Set.query.count()
 
         for user_set in user_sets:
-            total_sets_checked += 1
-
             # Apply internal ID filter
             if not should_include_set(user_set, allowed_internal_ids):
                 continue
@@ -494,6 +510,8 @@ def get_missing_parts_categories(include_spare=True, set_filter=""):
         user_minifigure_parts = UserMinifigurePart.query.all()
 
         for minifig_part in user_minifigure_parts:
+            if minifig_part.user_set_id not in selected_copy_ids:
+                continue
             # Apply internal ID filter for minifigure parts
             if (
                 hasattr(minifig_part, "user_set")
@@ -603,7 +621,7 @@ def missing_parts_category(category_name):
 
     missing_items = []
     include_spare = request.args.get("include_spare", "true").lower() == "true"
-    set_filter = request.args.get("set_filter", "").strip()
+    set_filter = requested_box_filter()
 
     # Parse internal ID filter
     allowed_internal_ids = parse_internal_id_filter(set_filter)
@@ -617,7 +635,8 @@ def missing_parts_category(category_name):
         parts_to_check = []
 
         # Collect regular parts
-        user_sets = User_Set.query.all()
+        user_sets = selected_copy_query(set_filter).all()
+        selected_copy_ids = {copy.id for copy in user_sets}
         for user_set in user_sets:
             # Apply internal ID filter
             if not should_include_set(user_set, allowed_internal_ids):
@@ -636,6 +655,8 @@ def missing_parts_category(category_name):
         # Collect minifigure parts
         user_minifigure_parts = UserMinifigurePart.query.all()
         for minifig_part in user_minifigure_parts:
+            if minifig_part.user_set_id not in selected_copy_ids:
+                continue
             # Apply internal ID filter for minifigure parts
             if (
                 hasattr(minifig_part, "user_set")
@@ -713,58 +734,49 @@ def missing_parts_category(category_name):
 
 @missing_parts_bp.route("/missing_parts", methods=["GET"])
 def missing_parts():
-    """
-    Displays category summary for missing parts and missing minifigure parts across all sets.
-    """
-    start_time = time.time()
-    current_app.logger.info("Starting missing parts category analysis")
-
+    """Use the shared filter bar and a grouped, paginated inventory projection."""
+    error = None
     try:
-        # Get spare parts parameter from query string
-        include_spare = request.args.get("include_spare", "true").lower() == "true"
+        filters = missing_filter_values(request.args)
+    except ValueError as invalid:
+        error = str(invalid)
+        filters = missing_filter_values(
+            {
+                key: value
+                for key, value in request.args.items()
+                if key not in {"box_id", "set_filter"}
+            }
+        )
+        filters["box_id"] = requested_box_filter()
+    groups = []
+    inventory = None
+    if not error:
+        inventory = missing_inventory_page(filters)
+        items = bulk_enrich_missing_parts(inventory.rows, load_part_lookup())
+        raw = {(kind, part.id): (part, copy) for part, copy, kind in inventory.rows}
+        for item in items:
+            part, copy = raw[(item["type"], item["row_id"])]
+            title = group_title(part, copy, filters["group"])
+            if not groups or groups[-1]["title"] != title:
+                groups.append({"title": title, "items": []})
+            groups[-1]["items"].append(item)
 
-        # Get set filtering parameters
-        set_filter = request.args.get("set_filter", "").strip()
-
-        _result = get_missing_parts_categories(
-            include_spare=include_spare, set_filter=set_filter
+    def page_url(number):
+        return url_for(
+            "missing_parts.missing_parts",
+            **{**filters, "page": number, "sort": None, "direction": None},
+            _anchor="missing-results",
         )
 
-        categories = _result["categories"]
-        statistics = _result["statistics"]
-
-        total_time = time.time() - start_time
-        current_app.logger.info(
-            f"Missing parts category analysis complete in {total_time:.2f} seconds"
-        )
-
-        return render_template(
-            "missing_parts.html",
-            categories=categories,
-            statistics=statistics,
-            include_spare=include_spare,
-            set_filter=set_filter,
-        )
-
-    except Exception as e:
-        current_app.logger.error(f"Error in missing_parts route: {str(e)}")
-        current_app.logger.exception("Full traceback:")
-        # Return empty categories and statistics to prevent crash
-        empty_statistics = {
-            "total_missing_parts": 0,
-            "total_missing_regular_parts": 0,
-            "total_missing_spare_parts": 0,
-            "total_sets_checked": 0,
-            "filtered_sets_count": 0,
-            "has_filter": False,
-        }
-        return render_template(
-            "missing_parts.html",
-            categories=[],
-            statistics=empty_statistics,
-            include_spare=True,
-            set_filter="",
-        )
+    return render_template(
+        "missing_parts.html",
+        filters=filters,
+        themes=collection_themes(),
+        filter_error=error,
+        inventory=inventory,
+        groups=groups,
+        page_url=page_url,
+    ), 400 if error else 200
 
 
 @missing_parts_bp.route("/missing_parts_categories", methods=["GET"])
@@ -774,7 +786,7 @@ def missing_parts_categories_api():
     """
     try:
         include_spare = request.args.get("include_spare", "true").lower() == "true"
-        set_filter = request.args.get("set_filter", "").strip()
+        set_filter = requested_box_filter()
         result = get_missing_parts_categories(
             include_spare=include_spare, set_filter=set_filter
         )
@@ -805,7 +817,7 @@ def missing_parts_all():
 
     missing_items = []
     include_spare = request.args.get("include_spare", "true").lower() == "true"
-    set_filter = request.args.get("set_filter", "").strip()
+    set_filter = requested_box_filter()
 
     # Parse internal ID filter
     allowed_internal_ids = parse_internal_id_filter(set_filter)
@@ -819,7 +831,8 @@ def missing_parts_all():
         parts_to_check = []
 
         # Collect regular parts
-        user_sets = User_Set.query.all()
+        user_sets = selected_copy_query(set_filter).all()
+        selected_copy_ids = {copy.id for copy in user_sets}
         for user_set in user_sets:
             # Apply internal ID filter
             if not should_include_set(user_set, allowed_internal_ids):
@@ -836,6 +849,8 @@ def missing_parts_all():
         # Collect minifigure parts
         user_minifigure_parts = UserMinifigurePart.query.all()
         for minifig_part in user_minifigure_parts:
+            if minifig_part.user_set_id not in selected_copy_ids:
+                continue
             # Apply internal ID filter for minifigure parts
             if (
                 hasattr(minifig_part, "user_set")

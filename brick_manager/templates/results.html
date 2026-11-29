@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Scan Results{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Erkennungsergebnisse{% endblock %}
 {% block content %}
 
-    {% call page_header('Scan Results', 'Parts', 'Review the matching Bricks and their storage locations.', 'bricks') %}
-    <a class="btn btn-outline-light" href="{{ url_for('main.ai_detection') }}">Scan Another Part</a>
+    {% call page_header('Erkennungsergebnisse', 'Teile', 'Prüfe die erkannten Bricks und ihre Lagerorte.', 'bricks') %}
+    <a class="btn btn-outline-light" href="{{ url_for('main.ai_detection') }}">Weiteres Teil erkennen</a>
     {% endcall %}
 
     {% if result and result['items'] %} {% for item in result['items'] %}
     <div class="card mb-4 shadow-sm">
       <div class="card-body">
         <div class="row">
-          <!-- Left Side: Part Information -->
+          <!-- Left Side: Angaben zum Teil -->
           <div class="col-md-6">
             <h5 class="card-title text-primary mb-3">
               <i class="bi bi-box-seam" aria-hidden="true"></i> {{ item['name'] }}
@@ -27,28 +27,28 @@
             </div>
             <div class="part-details">
               <p class="mb-2">
-                <strong><i class="bi bi-hash" aria-hidden="true"></i> Part ID:</strong>
+                <strong><i class="bi bi-hash" aria-hidden="true"></i> Teilenummer:</strong>
                 <span class="badge bg-secondary">{{ item['id'] }}</span>
               </p>
               <p class="mb-2">
-                <strong><i class="bi bi-tag" aria-hidden="true"></i> Category:</strong>
-                {{ item['category_name'] | default('Unknown Category') }}
+                <strong><i class="bi bi-tag" aria-hidden="true"></i> Kategorie:</strong>
+                {{ item['category_name'] | default('Unbekannte Kategorie') }}
               </p>
               <p class="mb-2">
-                <strong><i class="bi bi-graph-up" aria-hidden="true"></i> Match Score:</strong>
+                <strong><i class="bi bi-graph-up" aria-hidden="true"></i> Übereinstimmung:</strong>
                 <span class="badge bg-info">{{ "%.2f" % (item['score'] * 100) }}%</span>
               </p>
             </div>
           </div>
 
           <p><a href="{{ url_for('warehouse.warehouse_page', part_num=item['id']) }}">Alle Fundorte und Lagerortvorschläge für diese Bricks</a></p>
-          <!-- Right Side: Storage Location -->
+          <!-- Right Side: Lagerort -->
           <div class="col-md-6">
             <h5 class="card-title text-success mb-3">
-              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Storage Location
+              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Lagerort
               {% if item['lookup_info'] %}
               <button class="btn btn-sm btn-outline-primary float-end" onclick="toggleEditMode('{{ item['id'] }}')">
-                <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                <i class="bi bi-pencil" aria-hidden="true"></i> Bearbeiten
               </button>
               {% endif %}
             </h5>
@@ -79,7 +79,7 @@
 
             <!-- Edit/Add Mode -->
             <div id="storage-edit-{{ item['id'] }}" class="alert alert-info" role="alert" style="{% if item['lookup_info'] %}display: none;{% endif %}">
-              <h6><i class="bi bi-pencil-square" aria-hidden="true"></i> {% if item['lookup_info'] %}Edit{% else %}Add{% endif %} Storage Location</h6>
+              <h6><i class="bi bi-pencil-square" aria-hidden="true"></i> {% if item['lookup_info'] %}Bearbeiten{% else %}Add{% endif %} Lagerort</h6>
               <form id="storage-form-{{ item['id'] }}" onsubmit="saveStorage(event, '{{ item['id'] }}')">
                 <div class="row g-2">
                   <div class="col-4">
@@ -103,11 +103,11 @@
                 </div>
                 <div class="mt-3">
                   <button type="submit" class="btn btn-primary btn-sm">
-                    <i class="bi bi-save" aria-hidden="true"></i> Save Location
+                    <i class="bi bi-save" aria-hidden="true"></i> Lagerort speichern
                   </button>
                   {% if item['lookup_info'] %}
                   <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditMode('{{ item['id'] }}')">
-                    <i class="bi bi-x" aria-hidden="true"></i> Cancel
+                    <i class="bi bi-x" aria-hidden="true"></i> Abbrechen
                   </button>
                   {% endif %}
                 </div>
@@ -122,23 +122,23 @@
           <div class="col-12">
             <hr class="my-4">
             <h5 class="card-title mb-3">
-              <i class="bi bi-clipboard-check" aria-hidden="true"></i> Internal Sets Status
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i> Bedarf in deinen Sets
             </h5>
             {% if item['missing_sets'] and item['missing_sets']|length > 0 %}
             <div class="alert alert-danger" role="alert">
               <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
-              <strong>Missing in {{ item['missing_sets']|length }} set(s)</strong>
+              <strong>Fehlend in {{ item['missing_sets']|length }} Set(s)</strong>
             </div>
             <div class="table-responsive">
               <table class="table table-hover table-bordered" id="missing-sets-table-{{ item['id'] }}">
                 <thead class="table-dark">
                   <tr>
-                    <th><i class="bi bi-hash" aria-hidden="true"></i> Set ID</th>
-                    <th><i class="bi bi-box" aria-hidden="true"></i> Set Name</th>
-                    <th><i class="bi bi-palette" aria-hidden="true"></i> Color</th>
-                    <th><i class="bi bi-arrow-up-circle" aria-hidden="true"></i> Needed</th>
-                    <th><i class="bi bi-check-circle" aria-hidden="true"></i> Have</th>
-                    <th><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Missing</th>
+                    <th><i class="bi bi-hash" aria-hidden="true"></i> Setnummer</th>
+                    <th><i class="bi bi-box" aria-hidden="true"></i> Setname</th>
+                    <th><i class="bi bi-palette" aria-hidden="true"></i> Farbe</th>
+                    <th><i class="bi bi-arrow-up-circle" aria-hidden="true"></i> Benötigt</th>
+                    <th><i class="bi bi-check-circle" aria-hidden="true"></i> Vorhanden</th>
+                    <th><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Fehlend</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -171,7 +171,7 @@
             {% else %}
             <div class="alert alert-success" role="alert">
               <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-              <strong>Complete!</strong> This part is not missing in any of your sets.
+              <strong>Vollständig!</strong> Dieses Teil fehlt in keinem deiner Sets.
             </div>
             {% endif %}
           </div>
@@ -179,7 +179,7 @@
       </div>
     </div>
     {% endfor %} {% else %}
-    {{ empty_state('No results found.', 'Try another photo with good lighting and a plain background.', 'bricks') }}
+    {{ empty_state('Keine Ergebnisse gefunden.', 'Versuche es mit einem weiteren Foto bei guter Beleuchtung und auf einfarbigem Hintergrund.', 'bricks') }}
     {% endif %}
 {% endblock %}
 {% block page_scripts %}
@@ -219,7 +219,7 @@
         // Show spinner and disable button
         const originalButtonHTML = saveButton.innerHTML;
         saveButton.disabled = true;
-        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Saving...';
+        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Wird gespeichert …';
 
         // Save to backend
         fetch('/upload/save_storage_location', {
@@ -247,20 +247,20 @@
             // Restore button and show error
             saveButton.disabled = false;
             saveButton.innerHTML = originalButtonHTML;
-            alert('Error saving storage location: ' + data.error);
+            alert('Lagerort konnte nicht gespeichert werden: ' + BrickUI.message(data.error));
           }
         })
         .catch(error => {
-          console.error('Error:', error);
+          console.error('Fehler:', error);
           saveButton.disabled = false;
           saveButton.innerHTML = originalButtonHTML;
-          alert('Failed to save storage location');
+          alert('Der Lagerort konnte nicht gespeichert werden.');
         });
       }
 
       function generateLabel(location, level, box) {
         if (!location || !level || !box) {
-          alert("Please provide valid location, level, and box.");
+          alert("Bitte gib einen gültigen Ort, eine Ebene und eine Box an.");
           return;
         }
 
@@ -289,7 +289,7 @@
           })
           .catch((error) => {
             console.error("Error generating label:", error);
-            alert(`Failed to generate label: ${error.message}`);
+            alert(`Etikett konnte nicht erzeugt werden: ${BrickUI.escape(BrickUI.message(error.message))}`);
           });
       }
 
@@ -342,14 +342,14 @@
                   row.style.backgroundColor = '';
                 }
               } else {
-                alert('Error updating part: ' + data.error);
+                alert('Teil konnte nicht aktualisiert werden: ' + BrickUI.message(data.error));
                 // Revert input value
                 this.value = data.old_have || 0;
               }
             })
             .catch(error => {
-              console.error('Error:', error);
-              alert('Failed to update part quantity');
+              console.error('Fehler:', error);
+              alert('Die Teilemenge konnte nicht gespeichert werden.');
             });
           });
         });
