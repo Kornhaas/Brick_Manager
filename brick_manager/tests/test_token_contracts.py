@@ -77,7 +77,7 @@ def test_token_page_shows_configuration_without_rendering_secret(client):
     response = client.get("/token_management")
 
     assert response.status_code == 200
-    assert b"Token is configured" in response.data
+    assert b"Token ist eingerichtet" in response.data
     assert b"alice" in response.data
     assert b"encrypted-secret" not in response.data
 

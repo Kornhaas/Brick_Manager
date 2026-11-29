@@ -166,5 +166,5 @@ def test_missing_parts_name_and_filter_are_consistent(client, missing_boxes):
     ].strip()
     assert heading == menu
     assert f"<title>{heading}" in html
-    assert 'name="set_filter"' in html
+    assert 'name="box_id"' in html
     assert 'value="390-401"' in html

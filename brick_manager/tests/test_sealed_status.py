@@ -45,9 +45,9 @@ def test_set_maintenance_renders_and_filters_sealed_status(client):
 
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert '<option value="sealed">Sealed</option>' in html
+    assert '<option value="sealed">Originalverpackt</option>' in html
     assert "status-sealed" in html
-    assert "Sealed" in html
+    assert "Originalverpackt" in html
 
 
 def test_existing_set_can_be_updated_to_sealed(client):
@@ -69,7 +69,7 @@ def test_set_search_result_offers_save_as_sealed(client):
 
     assert response.status_code == 200
     html = response.get_data(as_text=True)
-    assert "Save Sealed" in html
+    assert "Originalverpackt hinzufügen" in html
     assert 'onclick="saveAsSealed(event)"' in html
     assert 'submitSet("sealed")' in html
 

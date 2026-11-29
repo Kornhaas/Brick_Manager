@@ -15,6 +15,7 @@ from models import (
 from sqlalchemy import func
 
 from services.collection_quantity_service import parse_integer
+from services.missing_parts_filter_service import parse_box_filter
 
 LIST_ENDPOINT = "set_maintain.set_maintain"
 SORT_KEYS = {
@@ -66,7 +67,12 @@ def list_parameters(args):
         value = args.get(name)
         if value in allowed:
             values[name] = value
-    for name in ("box_id", "page", "per_page"):
+    expression = args.get("box_id", "")
+    if expression not in (None, ""):
+        expression = str(expression).strip()
+        parse_box_filter(expression)
+        values["box_id"] = positive_number(expression) or expression
+    for name in ("page", "per_page"):
         number = positive_number(args.get(name))
         if number is None:
             continue

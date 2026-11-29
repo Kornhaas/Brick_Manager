@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Set Maintenance{% endblock %}
+{% from "collection_filters.html" import collection_filters with context %}
+{% block language %}de{% endblock %}
+{% block title %}Setpflege{% endblock %}
 {% block page_head %}
 <noscript><style>#pageLoadingOverlay { display: none; }</style></noscript>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/set_maintain.css', v='2') }}">
@@ -25,41 +26,41 @@
     <div id="pageLoadingOverlay" class="page-loading-overlay">
         <div class="spinner-border page-loading-spinner text-primary" role="status"></div>
         <div class="page-loading-text">
-            <strong>Loading Set Maintenance...</strong><br>
-            <small>Processing your sets and inventory data</small>
+            <strong>Setpflege wird geladen …</strong><br>
+            <small>Sets und Teilebestand werden verarbeitet</small>
         </div>
     </div>
 
     <div class="bm-workspace">
-        {{ page_header('Set Maintenance', 'Sets', 'Find your next set to work on. Check its parts, save your progress and pick up where you left off.', 'sets', true) }}
+        {{ page_header('Setpflege', 'Sets', 'Wähle dein nächstes Set, prüfe die Teile und speichere deinen Fortschritt. Mache dort weiter, wo du aufgehört hast.', 'sets', true) }}
 
         <details class="mb-4" id="collection-overview">
-            <summary class="h4">Collection overview · all sets</summary>
+            <summary class="h4">Sammlungsübersicht · alle Sets</summary>
             <div class="row g-3 mb-4">
                 <div class="col-sm-6 col-lg-3">
                     <a class="card h-100 text-decoration-none text-body shadow-sm" href="{{ url_for('set_maintain.set_maintain') }}">
-                        <div class="card-body"><div class="text-muted">All sets</div><div class="display-6">{{ total_sets }}</div></div>
+                        <div class="card-body"><div class="text-muted">Alle Sets</div><div class="display-6">{{ total_sets }}</div></div>
                     </a>
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <a class="card h-100 text-decoration-none text-body shadow-sm border-danger" href="{{ url_for('set_maintain.set_maintain', completion='incomplete') }}">
-                        <div class="card-body"><div class="text-danger">Sets with missing parts</div><div class="display-6">{{ missing_sets }}</div></div>
+                        <div class="card-body"><div class="text-danger">Sets mit Fehlteilen</div><div class="display-6">{{ missing_sets }}</div></div>
                     </a>
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <a class="card h-100 text-decoration-none text-body shadow-sm" href="{{ url_for('set_maintain.set_maintain', status='sealed') }}">
-                        <div class="card-body"><div class="text-muted">Sealed</div><div class="display-6">{{ status_summary.get('sealed', 0) }}</div></div>
+                        <div class="card-body"><div class="text-muted">Originalverpackt</div><div class="display-6">{{ status_summary.get('sealed', 0) }}</div></div>
                     </a>
                 </div>
                 <div class="col-sm-6 col-lg-3">
                     <a class="card h-100 text-decoration-none text-body shadow-sm" href="{{ url_for('set_maintain.set_maintain', status='assembled') }}">
-                        <div class="card-body"><div class="text-muted">Assembled</div><div class="display-6">{{ status_summary.get('assembled', 0) }}</div></div>
+                        <div class="card-body"><div class="text-muted">Aufgebaut</div><div class="display-6">{{ status_summary.get('assembled', 0) }}</div></div>
                     </a>
                 </div>
             </div>
 
             {% if theme_summary %}
-            <h3 class="h5">Explore by theme</h3>
+            <h3 class="h5">Nach Themen stöbern</h3>
             <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2">
                 {% for theme_entry in theme_summary %}
                 {% set theme_name = theme_entry[-2] %}
@@ -69,7 +70,7 @@
                     <a class="card h-100 text-decoration-none text-body" href="{{ url_for('set_maintain.set_maintain', theme=theme_filter_value, group='theme') }}">
                         <div class="card-body py-3">
                             <div class="fw-semibold text-truncate" title="{{ theme_name }}">{{ theme_name }}</div>
-                            <small class="text-muted">{{ set_count }} set{% if set_count != 1 %}s{% endif %}</small>
+                            <small class="text-muted">{{ set_count }} Set{% if set_count != 1 %}s{% endif %}</small>
                         </div>
                     </a>
                 </div>
@@ -84,8 +85,8 @@
         <div class="mt-3">
             {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                {{ message | ui_text }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Schließen"></button>
             </div>
             {% endfor %}
         </div>
@@ -94,105 +95,32 @@
 
         <!-- Sets Table -->
         <div id="sets-table" data-list-url="{{ list_context_url | default(url_for('set_maintain.set_maintain')) }}" data-return-box="{{ return_box_id | default('') or '' }}">
-            <h2 class="mt-4">Your User Sets</h2>
+            <h2 class="mt-4">Deine Sets</h2>
 
-            <form method="get" class="card card-body mb-3" id="set-filters">
-                <input type="hidden" name="sort" value="{{ sort }}">
-                <input type="hidden" name="direction" value="{{ direction }}">
-                <div class="row g-3">
-                    <div class="col-lg-4">
-                        <label for="search-input" class="form-label">Search</label>
-                        <input type="search" class="form-control" id="search-input" name="q"
-                               value="{{ filters.q }}"
-                               placeholder="Set number, name, or theme">
-                    </div>
-                    <div class="col-lg-2">
-                        <label for="box-id-filter" class="form-label">Box ID</label>
-                        <input type="number" min="1" class="form-control" id="box-id-filter" name="box_id"
-                               value="{{ filters.box_id or '' }}" placeholder="e.g. 42">
-                    </div>
-                    <div class="col-lg-3">
-                        <label for="theme-filter" class="form-label">Theme</label>
-                        <select class="form-select" id="theme-filter" name="theme">
-                            <option value="">All themes</option>
-                            {% for theme_entry in themes %}
-                            {% set theme_name = theme_entry.name if theme_entry.name is defined else theme_entry %}
-                            {% set theme_filter_value = theme_entry.id if theme_entry.id is defined else theme_name %}
-                            <option value="{{ theme_filter_value }}" {% if filters.theme == theme_filter_value %}selected{% endif %}>{{ theme_name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <label for="status-filter" class="form-label">Status</label>
-                        <select class="form-select" id="status-filter" name="status">
-                            <option value="">All statuses</option>
-                            {% for value, label in [('unknown', 'Unknown'), ('konvolut', 'Konvolut'), ('assembled', 'Assembled'), ('sealed', 'Sealed'), ('complete', 'Complete'), ('completenospareparts', 'Complete (no spares)'), ('missingparts', 'Missing parts')] %}
-                            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <label for="completion-filter" class="form-label">Inventory</label>
-                        <select class="form-select" id="completion-filter" name="completion">
-                            <option value="">All sets</option>
-                            <option value="incomplete" {% if filters.completion == 'incomplete' %}selected{% endif %}>Sets with missing parts</option>
-                            <option value="complete" {% if filters.completion == 'complete' %}selected{% endif %}>100% complete</option>
-                            <option value="no-parts" {% if filters.completion == 'no-parts' %}selected{% endif %}>Nothing collected</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-3">
-                        <label for="label-filter" class="form-label">Label</label>
-                        <select class="form-select" id="label-filter" name="label">
-                            <option value="">All labels</option>
-                            <option value="printed" {% if filters.label == 'printed' %}selected{% endif %}>Printed</option>
-                            <option value="not-printed" {% if filters.label == 'not-printed' %}selected{% endif %}>Not printed</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-3">
-                        <label for="group-filter" class="form-label">Organisation</label>
-                        <select class="form-select" id="group-filter" name="group">
-                            <option value="">No grouping</option>
-                            <option value="theme" {% if filters.group == 'theme' %}selected{% endif %}>Group by theme</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <label for="page-size" class="form-label">Per page</label>
-                        <select class="form-select" id="page-size" name="per_page">
-                            {% for size in [25, 50, 100] %}
-                            <option value="{{ size }}" {% if filters.per_page == size %}selected{% endif %}>{{ size }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-lg-4 d-flex align-items-end gap-2">
-                        <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Apply filters</button>
-                        <a class="btn btn-outline-secondary" id="clear-filters" href="{{ url_for('set_maintain.set_maintain') }}">Reset</a>
-                    </div>
-                </div>
-                <p class="mb-0 mt-2" id="filter-draft" role="status" hidden>Filters changed. Apply filters to update the results.</p>
-            </form>
+            {{ collection_filters(filters, themes, error=filter_error | default(none)) }}
 
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
-                <h3 class="h5 mb-0" id="set-results-heading" tabindex="-1" {% if return_notice %}aria-describedby="return-notice"{% endif %}>{{ pagination.total }} matching set{% if pagination.total != 1 %}s{% endif %}</h3>
+                <h3 class="h5 mb-0" id="set-results-heading" tabindex="-1" {% if return_notice %}aria-describedby="return-notice"{% endif %}>{{ pagination.total }} {% if pagination.total == 1 %}passendes Set{% else %}passende Sets{% endif %}</h3>
                 {% if filters.q or filters.box_id or filters.status or filters.theme or filters.label or filters.completion %}
-                <span>Filters applied</span>
+                <span>Filter aktiv</span>
                 {% endif %}
                 {% if filters.completion == 'incomplete' %}
-                <span class="badge bg-danger">Only sets with missing parts</span>
+                <span class="badge bg-danger">Nur Sets mit Fehlteilen</span>
                 {% endif %}
             </div>
-            {% if return_notice %}<p class="alert alert-info" id="return-notice" role="status">{{ return_notice }}</p>{% endif %}
+            {% if return_notice %}<p class="alert alert-info" id="return-notice" role="status">{{ return_notice | ui_text }}</p>{% endif %}
 
             <div class="table-responsive">
                 <table class="table table-bordered table-striped" id="sets-table-main">
                     <thead class="table-secondary">
                         <tr>
-                            <th scope="col">Image</th>
-                            {% for column, caption in [('set_num','Set Number'), ('set_name','Set Name'), ('theme','Theme'), ('box_id','Box ID'), ('parts','Parts'), ('status','Status & Progress'), ('label_printed','Label')] %}
+                            <th scope="col">Bild</th>
+                            {% for column, caption in [('set_num','Setnummer'), ('set_name','Setname'), ('theme','Thema'), ('box_id','Boxnummer'), ('parts','Teile'), ('status','Status und Fortschritt'), ('label_printed','Etikett')] %}
                             <th scope="col" {% if sort == column %}aria-sort="{{ 'ascending' if direction == 'asc' else 'descending' }}"{% endif %}>
                                 <a data-sort="{{ column }}" href="{{ results_url(1, column, 'desc' if sort == column and direction == 'asc' else 'asc') }}">{{ caption }} <span aria-hidden="true">{{ ('↑' if direction == 'asc' else '↓') if sort == column else '↕' }}</span></a>
                             </th>
                             {% endfor %}
-                            <th scope="col">Actions</th>
+                            <th scope="col">Aktionen</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -234,7 +162,7 @@
                             <td>
                                 <div class="text-center">
                                     <div class="fw-bold">{{ entry.parts_owned }}/{{ entry.total_parts }}</div>
-                                    <small class="text-muted">parts</small>
+                                    <small class="text-muted">Teile</small>
                                 </div>
                             </td>
                             <td>
@@ -242,22 +170,22 @@
                                         class="status-badge status-{{ entry.user_set.status }} border-0 w-100 mb-2 change-set-status"
                                         data-user-set-id="{{ entry.user_set.id }}"
                                         data-current-status="{{ entry.user_set.status }}"
-                                        title="Change set status"
-                                        aria-label="Change status for set {{ entry.set_num }}">
+                                        title="Setstatus ändern"
+                                        aria-label="Status für Set {{ entry.set_num }} ändern">
                                     {% if entry.user_set.status == "unknown" %}
-                                    <i class="bi bi-question-circle-fill" aria-hidden="true"></i> Unknown
+                                    <i class="bi bi-question-circle-fill" aria-hidden="true"></i> Unbekannt
                                     {% elif entry.user_set.status == "konvolut" %}
                                     <i class="bi bi-box-seam" aria-hidden="true"></i> Konvolut
                                     {% elif entry.user_set.status == "assembled" %}
-                                    <i class="bi bi-tools" aria-hidden="true"></i> Assembled
+                                    <i class="bi bi-tools" aria-hidden="true"></i> Aufgebaut
                                     {% elif entry.user_set.status == "sealed" %}
-                                    <i class="bi bi-box2-heart-fill" aria-hidden="true"></i> Sealed
+                                    <i class="bi bi-box2-heart-fill" aria-hidden="true"></i> Originalverpackt
                                     {% elif entry.user_set.status == "complete" %}
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Complete
+                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Vollständig
                                     {% elif entry.user_set.status == "completenospareparts" %}
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Complete (No Spare Parts)
+                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Vollständig (ohne Ersatzteile)
                                     {% elif entry.user_set.status == "missingparts" %}
-                                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Missing Parts
+                                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Fehlteile
                                     {% endif %}
                                 </button>
                                 <div class="progress" style="height: 20px;">
@@ -275,16 +203,16 @@
                             </td>
                             <td class="text-center set-label-status">
                                 {% if entry.user_set.label_printed %}
-                                    <i class="bi bi-check-circle-fill text-success" aria-hidden="true" title="Label Printed"></i>
-                                    <br><small class="text-success">Printed</small>
+                                    <i class="bi bi-check-circle-fill text-success" aria-hidden="true" title="Etikett gedruckt"></i>
+                                    <br><small class="text-success">Gedruckt</small>
                                 {% else %}
-                                    <i class="bi bi-x-circle-fill text-danger" aria-hidden="true" title="Label Not Printed"></i>
-                                    <br><small class="text-danger">Not Printed</small>
+                                    <i class="bi bi-x-circle-fill text-danger" aria-hidden="true" title="Etikett nicht gedruckt"></i>
+                                    <br><small class="text-danger">Nicht gedruckt</small>
                                 {% endif %}
                                 <div class="form-check mt-1">
                                     <input class="form-check-input set-label-printed-checkbox" type="checkbox"
                                            id="set-label-{{ entry.user_set.id }}" data-user-set-id="{{ entry.user_set.id }}"
-                                           aria-label="Label printed for box {{ entry.user_set.id }}"
+                                           aria-label="Etikett für Box {{ entry.user_set.id }} gedruckt"
                                            {{ 'checked' if entry.user_set.label_printed else '' }}>
                                 </div>
                             </td>
@@ -294,15 +222,15 @@
                                         class="btn btn-primary btn-sm set-detail-link"
                                         href="{{ url_for('set_maintain.set_details', user_set_id=entry.user_set.id, return_to=list_context_url | default(request.full_path)) }}"
                                         data-user-set-id="{{ entry.user_set.id }}"
-                                        aria-label="View {{ entry.set_name }}, Box {{ entry.user_set.id }}"
+                                        aria-label="{{ entry.set_name }}, Box {{ entry.user_set.id }} öffnen"
                                     >
-                                        <i class="bi bi-eye" aria-hidden="true"></i> View
+                                        <i class="bi bi-eye" aria-hidden="true"></i> Öffnen
                                     </a>
                                     <button
                                         class="btn btn-outline-secondary btn-sm generate-label"
                                         data-user-set-id="{{ entry.user_set.id }}"
                                         data-box-size="MB-1"
-                                        title="Download MB-1 PDF - print at 100% / actual size"
+                                        title="MB-1-PDF herunterladen – in tatsächlicher Größe (100 %) drucken"
                                     >
                                         <i class="bi bi-box" aria-hidden="true"></i> MB-1 PDF
                                     </button>
@@ -310,7 +238,7 @@
                                         class="btn btn-outline-secondary btn-sm generate-label"
                                         data-user-set-id="{{ entry.user_set.id }}"
                                         data-box-size="MB-4"
-                                        title="Download MB-4 PDF - print at 100% / actual size"
+                                        title="MB-4-PDF herunterladen – in tatsächlicher Größe (100 %) drucken"
                                     >
                                         <i class="bi bi-box-fill" aria-hidden="true"></i> MB-4 PDF
                                     </button>
@@ -318,7 +246,7 @@
                                         class="btn btn-outline-secondary btn-sm generate-label"
                                         data-user-set-id="{{ entry.user_set.id }}"
                                         data-box-size="BIG-BOX"
-                                        title="Download Big Box PDF - print at 100% / actual size"
+                                        title="Big-Box-PDF herunterladen – in tatsächlicher Größe (100 %) drucken"
                                     >
                                         <i class="bi bi-box-seam" aria-hidden="true"></i> Big Box PDF
                                     </button>
@@ -331,9 +259,9 @@
                                         <button
                                             class="btn btn-danger btn-sm w-100"
                                             type="submit"
-                                            title="Delete Set"
+                                            title="Set löschen"
                                         >
-                                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Löschen
                                         </button>
                                     </form>
                                 </div>
@@ -345,7 +273,7 @@
             </div>
 
             {% if pagination.pages > 1 %}
-            <nav aria-label="Set result pages">
+            <nav aria-label="Seiten der Setliste">
                 <ul class="pagination justify-content-center">
                     {% for page_number in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
                         {% if page_number %}
@@ -368,25 +296,25 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="statusModalLabel">Change set status</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title" id="statusModalLabel">Setstatus ändern</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
           </div>
           <div class="modal-body">
-            <label for="statusModalSelect" class="form-label">New status</label>
+            <label for="statusModalSelect" class="form-label">Neuer Status</label>
             <select id="statusModalSelect" class="form-select">
-              <option value="unknown">Unknown</option>
+              <option value="unknown">Unbekannt</option>
               <option value="konvolut">Konvolut</option>
-              <option value="assembled">Assembled</option>
-              <option value="sealed">Sealed</option>
-              <option value="complete">Complete</option>
-              <option value="completenospareparts">Complete (no spares)</option>
-              <option value="missingparts">Missing parts</option>
+              <option value="assembled">Aufgebaut</option>
+              <option value="sealed">Originalverpackt</option>
+              <option value="complete">Vollständig</option>
+              <option value="completenospareparts">Vollständig (ohne Ersatzteile)</option>
+              <option value="missingparts">Fehlteile</option>
             </select>
             <div class="alert alert-danger d-none mt-3 mb-0" id="statusUpdateError"></div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="button" class="btn btn-primary" id="confirmStatusChange">Confirm change</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+            <button type="button" class="btn btn-primary" id="confirmStatusChange">Änderung bestätigen</button>
           </div>
         </div>
       </div>
@@ -397,8 +325,8 @@
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="imageModalLabel">Part/Minifigure Image</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title" id="imageModalLabel">Bild des Teils oder der Minifigur</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
           </div>
           <div class="modal-body text-center">
             <img id="modalImage" src="" alt="" class="img-fluid" style="max-height: 70vh;" />
@@ -411,6 +339,7 @@
     <!-- Page Loading Control -->
 {% endblock %}
 {% block page_scripts %}
+<script src="{{ url_for('static', filename='js/collection_filters.js', v='1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/set_maintenance.js', v='set-label-pdf-1') }}"></script>
 <script src="{{ url_for('static', filename='js/set_list_context.js', v='1') }}"></script>
 <script>

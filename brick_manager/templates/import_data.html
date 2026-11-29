@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Import Brick Data{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Katalog aktualisieren{% endblock %}
 {% block content %}
 <div class="bm-workspace">
-        {{ page_header('Import Brick Data', 'Administration', 'Refresh your local catalog and follow the import progress.', 'intake') }}
+        {{ page_header('Katalog aktualisieren', 'Verwaltung', 'Aktualisiere deinen lokalen Katalog und verfolge den Importfortschritt.', 'intake') }}
         <form id="importDataForm" class="bm-panel" action="{{ url_for('import_rebrickable_data.start_import') }}">
-            <h2>Local parts catalog</h2>
-            <p class="text-muted">Import the latest catalog data from Rebrickable. Your progress and the result appear below.</p>
-            <button id="submitButton" type="submit" class="btn btn-primary">Import Data</button>
+            <h2>Lokaler Teilekatalog</h2>
+            <p class="text-muted">Importiere die aktuellen Katalogdaten von Rebrickable. Fortschritt und Ergebnis erscheinen darunter.</p>
+            <button id="submitButton" type="submit" class="btn btn-primary">Katalog importieren</button>
         </form>
 
         <section id="progressPanel" class="card mt-4 d-none" aria-live="polite">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 class="h5 mb-0">Import progress</h2>
+                    <h2 class="h5 mb-0">Importfortschritt</h2>
                     <span id="progressCount" class="text-muted">0 / 12</span>
                 </div>
-                <div class="progress mb-3" role="progressbar" aria-label="Catalog import progress"
+                <div class="progress mb-3" role="progressbar" aria-label="Fortschritt des Katalogimports"
                      aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                     <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%">0%</div>
                 </div>
-                <div id="currentMessage" class="alert alert-info mb-3">Preparing import…</div>
+                <div id="currentMessage" class="alert alert-info mb-3">Import wird vorbereitet …</div>
                 <div id="fileChecklist" class="list-group"></div>
             </div>
         </section>
@@ -41,11 +41,11 @@
         let pollTimer = null;
 
         const statusPresentation = {
-            pending: ['○', 'Pending', 'text-muted'],
-            downloading: ['↓', 'Downloading', 'text-primary'],
-            importing: ['↻', 'Importing', 'text-warning'],
-            completed: ['✓', 'Completed', 'text-success'],
-            error: ['!', 'Failed', 'text-danger']
+            pending: ['○', 'Ausstehend', 'text-muted'],
+            downloading: ['↓', 'Wird heruntergeladen', 'text-primary'],
+            importing: ['↻', 'Wird importiert', 'text-warning'],
+            completed: ['✓', 'Abgeschlossen', 'text-success'],
+            error: ['!', 'Fehlgeschlagen', 'text-danger']
         };
 
         function renderProgress(job) {
@@ -54,7 +54,7 @@
             progressBar.textContent = `${job.percent}%`;
             progressElement.setAttribute('aria-valuenow', job.percent);
             progressCount.textContent = `${job.completed} / ${job.total}`;
-            currentMessage.textContent = job.message;
+            currentMessage.textContent = BrickUI.message(job.message, 'Der Katalogimport wird verarbeitet.');
             currentMessage.className = `alert mb-3 ${job.status === 'error' ? 'alert-danger' : job.status === 'completed' ? 'alert-success' : 'alert-info'}`;
             progressBar.classList.toggle('progress-bar-animated', job.status === 'running' || job.status === 'queued');
 
@@ -63,11 +63,11 @@
                 const row = document.createElement('div');
                 row.className = 'list-group-item d-flex justify-content-between align-items-center';
                 const name = document.createElement('span');
-                name.textContent = `${icon} ${file.label}`;
+                name.textContent = `${icon} ${BrickUI.message(file.label, file.name)}`;
                 name.className = color;
                 const state = document.createElement('span');
                 state.className = `badge ${file.status === 'completed' ? 'bg-success' : file.status === 'error' ? 'bg-danger' : 'bg-secondary'}`;
-                state.textContent = file.records === null ? label : `${label} · ${file.records.toLocaleString()} records`;
+                state.textContent = file.records === null ? label : `${label} · ${file.records.toLocaleString('de-DE')} Datensätze`;
                 row.append(name, state);
                 return row;
             }));
@@ -75,7 +75,7 @@
 
         async function pollStatus(jobId) {
             const response = await fetch(statusUrlTemplate.replace('__JOB_ID__', jobId));
-            if (!response.ok) throw new Error('Import status is no longer available.');
+            if (!response.ok) throw new Error('Der Importstatus ist nicht mehr verfügbar.');
             const job = await response.json();
             renderProgress(job);
             if (job.status === 'completed' || job.status === 'error') {
@@ -87,7 +87,7 @@
         }
 
         function showPollingError(error) {
-            currentMessage.textContent = error.message;
+            currentMessage.textContent = 'Der Importstatus konnte nicht geladen werden. Bitte lade die Seite neu, um es erneut zu versuchen.';
             currentMessage.className = 'alert alert-warning mb-3';
             submitButton.disabled = false;
             localStorage.removeItem('brickManagerImportJob');
@@ -101,7 +101,7 @@
             try {
                 const response = await fetch(form.action, { method: 'POST' });
                 const data = await response.json();
-                if (!response.ok) throw new Error(data.message || 'Unable to start import.');
+                if (!response.ok) throw new Error(BrickUI.message(data.message) || 'Unable to start import.');
                 localStorage.setItem('brickManagerImportJob', data.job_id);
                 await pollStatus(data.job_id);
             } catch (error) {

@@ -280,15 +280,15 @@ def add_set():
 
         # Create descriptive success message based on status
         status_messages = {
-            "complete": "complete (all parts marked as owned)",
-            "assembled": "assembled (all parts marked as owned)",
-            "sealed": "sealed in the original packaging (all parts marked as owned)",
-            "unknown": "unknown (no parts marked as owned)",
+            "complete": "vollständig (alle Teile als vorhanden markiert)",
+            "assembled": "aufgebaut (alle Teile als vorhanden markiert)",
+            "sealed": "originalverpackt (alle Teile als vorhanden markiert)",
+            "unknown": "unbekannt (keine Teile als vorhanden markiert)",
         }
         status_description = status_messages.get(status, status)
 
         flash(
-            f"Set {template_set.name} added successfully as {status_description}!",
+            f"Set {template_set.name} hinzugefügt. Status: {status_description}.",
             category="success",
         )
     except Exception as error:

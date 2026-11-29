@@ -7,15 +7,41 @@ Dieses Dokument beschreibt Implementierungsgrenzen und Änderungsverträge des b
 ## Boxnummernfilter der Fehlteile
 
 `missing_parts_filter_service.parse_box_filter` normalisiert positive Boxnummern,
-führende Nullen und gängige Bereichsstriche. Nur leerer Text liefert die leere
-Auswahl mit der Bedeutung „alle“. Ungültige Teilangaben, absteigende Bereiche
-und Auswahlen über 10.000 Nummern werden vollständig abgewiesen. Die vier
-lesenden Fehlteilrouten validieren vor der Datenabfrage: HTTP 400 mit einer
-HTML-Korrekturmöglichkeit beziehungsweise JSON-`error`. `set_filter` und die
-Rückgabeformen gültiger Anfragen bleiben kompatibel. Die Auswahl bezieht sich
-exakt auf `User_Set.id`, einschließlich Minifigurenteilen. Das AJAX-Nachladen
-der Kategorien verarbeitet `result.categories` aus dem bestehenden Objektvertrag.
-Es gibt keine Datenmigration oder Änderung persistierter Werte.
+führende Nullen und gängige Bereichsstriche. Nur leerer Text bedeutet „alle“.
+Ungültige Teilangaben, absteigende Bereiche, IDs außerhalb des SQLite-Bereichs
+und Auswahlen über 10.000 Nummern liefern HTTP 400 mit Korrekturhinweis.
+`box_id` unterstützt jetzt in beiden Sammlungslisten Einzelnummern, Listen und
+inklusive Bereiche. Alte Fehlteil-URLs mit `set_filter` bleiben lesbar; bei
+explizitem `box_id` hat der neue Parameter Vorrang. Die JSON-Lesewege bleiben
+kompatibel und liefern zusätzlich die eindeutige Mengenzeilenkennung.
+
+## Gemeinsame Sammlungsfilter und Fehlteilprojektion
+
+`collection_filters.html` besitzt die gemeinsame GET-Filterleiste;
+`collection_filters.js` markiert Entwürfe und verhindert den Filterwechsel bei
+offenen Mengenänderungen. Suche, Boxnummern, Thema, Status, Teilebestand,
+Etikett, Organisation und Seitengröße haben dieselben Parameter und Kontrollen.
+`collection_filter_service.py` wendet die gemeinsamen SQL-Filter auf Setkopien
+an. Setpflege behält Sortierung, Themengruppen und gespeicherten Listenkontext;
+`set_navigation_service.py` erhält Bereichs-/Listenauswahlen auch beim Rückweg.
+
+`missing_inventory_service.py` liest fehlende reguläre und Minifigurenteile,
+wendet die Ersatzteilauswahl an und durchsucht zusätzlich Teilenummer, -name und
+Farbe. Gruppierung nach Thema, Kategorie, Farbe oder Box erfolgt stabil vor
+Pagination; Seitengrößen sind 25/50/100. Zur Sortierung über beide Mengenmodelle
+werden passende Fehlpositionen derzeit im Speicher zusammengeführt. Erst die
+aktuelle Seite erhält die bestehende Bild-/Lagerortanreicherung. Native
+`details`-Gruppen erhalten Mengenfelder beim Öffnen/Schließen. Die frühere
+umfangreiche Inline-Filter-/Tabellenlogik dieser Seite entfällt.
+
+`detail_quantities.js` verwendet für beide Mengenmodelle den vorhandenen
+`/update_quantity`-Batchvertrag mit explizitem `part_type` und Datenbankzeilen-ID.
+Gleiche Teilenummern oder gleiche IDs verschiedener Modelle bleiben unabhängig.
+Die bestätigte Menge löst `quantity:saved` aus; die Fehlteilansicht aktualisiert
+Zeilenstatus und Fehlmenge, ohne den Fokus zu verlieren. Abgeschlossene Zeilen
+bleiben bis zum nächsten Filterlauf sichtbar; die Zusammenfassung beschreibt
+diesen Filterlauf. Fehler behalten Eingaben und bieten Wiederholung. Weder
+Datenmodell, Warehouse-Bestand noch API-v1-Verträge werden geändert.
 
 ## Verantwortlichkeiten und Verträge
 
@@ -40,12 +66,27 @@ Farben, Abstände, Karten, Formulare, Tabellen und Rückmeldungen werden zentral
 über `design-system.css` definiert. Einzelheiten und Erweiterungsregeln stehen
 im [UI-Konzept](ui-design-system.md).
 
-Die Umstellung verändert keine Formularnamen, JSON-Verträge oder Datenmodelle.
+Der gemeinsame Seitenrahmen verändert keine Formularnamen, JSON-Verträge oder Datenmodelle.
 Tabellenregionen begrenzen horizontales Scrollen; vorhandene Mengenfarben,
 Speicherindikatoren, Filterrückkehr und direkte Mengennavigation bleiben
 fachliche Verträge. Leere Teilekategorien besitzen keinen Speichern-Knopf;
 der Controller bindet ihn deshalb nur, wenn er vorhanden ist. Mehrere
 Scanergebnisse haben je Teil eindeutig beschriftete Lagerfelder und Tabellen.
+
+## Deutsche Darstellung und unveränderte Fachwerte
+
+`register_ui_language()` aus `services/ui_text_service.py` registriert nach der
+App-Konfiguration gemeinsame Setstatus, Rückmeldungen und Adresspräfixe für
+Jinja. `base.html` serialisiert denselben Katalog mit `tojson` und lädt
+`ui_text.js` vor den Fachcontrollern. Browserdialoge, dynamische Tabellen,
+DataTables und unbekannte externe Fehler verwenden deutsche Darstellungstexte;
+HTML-Ausgaben benötigen weiterhin Escaping oder `textContent`.
+
+Die Oberfläche verwendet durchgängig Deutsch. Katalog-, Farb-, Themen- und
+Adresswerte bleiben original, ebenso persistierte Statuscodes, Formular- und
+JSON-Schlüssel sowie vorhandene API-Meldungen. Flash-Texte sind Darstellung.
+Es gibt keine Sprachumschaltung oder Datenmigration. Begriffe und Ausnahmen
+stehen in der [Sprachreferenz](../reference/terminology.md).
 
 ## Beispiel: Teile und Lagerorte
 

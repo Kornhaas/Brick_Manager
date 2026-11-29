@@ -71,12 +71,14 @@ from routes.upload import upload_bp
 from routes.warehouse import warehouse_bp
 from services.part_lookup_service import load_part_lookup
 from services.storage_service import guard_legacy_request
+from services.ui_text_service import register_ui_language
 
 # pylint: disable=W0718
 
 # Initialize the Flask application
 app = Flask(__name__)
 app.config.from_object(Config)
+register_ui_language(app)
 
 # Get base directory for local development
 basedir = os.path.abspath(os.path.dirname(__file__))

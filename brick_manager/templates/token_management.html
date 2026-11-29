@@ -1,28 +1,28 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Token Management{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Zugangsdaten{% endblock %}
 {% block content %}
 <div class="bm-workspace">
-        {{ page_header('Rebrickable API Token Management', 'Administration', 'Manage the connection to your Rebrickable account.', 'key') }}
+        {{ page_header('Rebrickable-Zugangsdaten', 'Verwaltung', 'Verwalte die Verbindung zu deinem Rebrickable-Konto.', 'key') }}
 
-        <!-- Token Status Card -->
+        <!-- Tokenstatus Card -->
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0">Token Status</h5>
+                <h5 class="mb-0">Tokenstatus</h5>
             </div>
             <div class="card-body">
                 <div id="tokenStatus">
                     {% if token_exists %}
                         <div class="alert alert-success" role="alert">
-                            <i class="bi bi-check-circle" aria-hidden="true"></i> Token is configured
+                            <i class="bi bi-check-circle" aria-hidden="true"></i> Token ist eingerichtet
                             {% if username %}
-                                for user: <strong>{{ username }}</strong>
+                                für das Konto: <strong>{{ username }}</strong>
                             {% endif %}
                         </div>
                     {% else %}
                         <div class="alert alert-warning" role="alert">
-                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> No token configured
+                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Kein Token eingerichtet
                         </div>
                     {% endif %}
                 </div>
@@ -30,45 +30,44 @@
                 {% if token_exists %}
                     <div class="btn-group" role="group">
                         <button type="button" class="btn btn-primary" onclick="testToken()">
-                            <i class="bi bi-check-circle" aria-hidden="true"></i> Test Token
+                            <i class="bi bi-check-circle" aria-hidden="true"></i> Token prüfen
                         </button>
                         <button type="button" class="btn btn-danger" onclick="deleteToken()">
-                            <i class="bi bi-trash" aria-hidden="true"></i> Delete Token
+                            <i class="bi bi-trash" aria-hidden="true"></i> Token löschen
                         </button>
                     </div>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Generate New Token Card -->
+        <!-- Neuen Token erzeugen Card -->
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Generate New Token</h5>
+                <h5 class="mb-0">Neuen Token erzeugen</h5>
             </div>
             <div class="card-body">
                 <p class="text-muted">
-                    Enter your Rebrickable username (or email) and password to generate a new user token.
-                    This token will be encrypted and stored securely in the database.
+                    Gib deinen Rebrickable-Benutzernamen oder deine E-Mail-Adresse und dein Passwort ein. Der erzeugte Token wird verschlüsselt in der Datenbank gespeichert.
                 </p>
 
                 <form id="tokenForm">
                     <div class="mb-3">
-                        <label for="username" class="form-label">Username/Email</label>
+                        <label for="username" class="form-label">Benutzername oder E-Mail-Adresse</label>
                         <input type="text" class="form-control" id="username" name="username"
-                               value="{{ username }}" placeholder="Enter your Rebrickable username or email" required>
+                               value="{{ username }}" placeholder="Rebrickable-Benutzernamen oder E-Mail-Adresse eingeben" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
+                        <label for="password" class="form-label">Passwort</label>
                         <input type="password" class="form-control" id="password" name="password"
-                               placeholder="Enter your Rebrickable password" required>
+                               placeholder="Rebrickable-Passwort eingeben" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="generateBtn">
-                        <i class="bi bi-key" aria-hidden="true"></i> Generate Token
+                        <i class="bi bi-key" aria-hidden="true"></i> Token erzeugen
                     </button>
                     <div class="spinner-border spinner-border-sm text-primary d-none" id="loadingSpinner" role="status">
-                        <span class="visually-hidden">Loading...</span>
+                        <span class="visually-hidden">Wird geladen …</span>
                     </div>
                 </form>
             </div>
@@ -77,17 +76,17 @@
         <!-- Information Card -->
         <div class="card mt-4">
             <div class="card-header">
-                <h5 class="mb-0">Information</h5>
+                <h5 class="mb-0">Hinweise</h5>
             </div>
             <div class="card-body">
-                <h6>What is a User Token?</h6>
-                <p>A user token allows the application to access your personal Rebrickable data, such as your sets, parts, and wishlists. This token is required for certain features that need to interact with your Rebrickable account.</p>
+                <h6>Was ist ein Benutzertoken?</h6>
+                <p>Ein Benutzertoken ermöglicht den Zugriff auf persönliche Rebrickable-Daten wie Sets, Teile und Wunschlisten. Er wird für Funktionen benötigt, die dein Rebrickable-Konto verwenden.</p>
 
-                <h6>Security</h6>
-                <p>Your password is never stored in the application. Only the generated token is encrypted and stored securely in the database. The token can be regenerated or deleted at any time.</p>
+                <h6>Sicherheit</h6>
+                <p>Dein Passwort wird nicht in der Anwendung gespeichert. Nur der erzeugte Token wird verschlüsselt in der Datenbank abgelegt. Du kannst ihn jederzeit neu erzeugen oder löschen.</p>
 
-                <h6>API Requirements</h6>
-                <p>To generate a token, you need a valid Rebrickable account. The application uses the official Rebrickable API to generate and validate tokens.</p>
+                <h6>Voraussetzungen</h6>
+                <p>Du benötigst ein gültiges Rebrickable-Konto. Die Anwendung erzeugt und prüft Tokens über die offizielle Rebrickable-API.</p>
             </div>
         </div>
     </div>
@@ -97,14 +96,14 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="messageModalLabel">Result</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="messageModalLabel">Ergebnis</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
                 </div>
                 <div class="modal-body" id="messageModalBody">
                     <!-- Message content will be inserted here -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Schließen</button>
                 </div>
             </div>
         </div>
@@ -122,7 +121,7 @@
             const password = document.getElementById('password').value;
 
             if (!username || !password) {
-                showMessage('Error', 'Please enter both username and password.', 'error');
+                showMessage('Fehler', 'Bitte gib Benutzername und Passwort ein.', 'error');
                 return;
             }
 
@@ -145,7 +144,7 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showMessage('Success', result.message, 'success');
+                    showMessage('Erfolg', result.message, 'success');
                     // Clear the password field
                     document.getElementById('password').value = '';
                     // Reload the page to update token status
@@ -153,10 +152,10 @@
                         window.location.reload();
                     }, 2000);
                 } else {
-                    showMessage('Error', result.message, 'error');
+                    showMessage('Fehler', result.message, 'error');
                 }
             } catch (error) {
-                showMessage('Error', 'Network error: ' + error.message, 'error');
+                showMessage('Fehler', 'Verbindungsfehler: ' + BrickUI.message(error.message), 'error');
             } finally {
                 // Hide loading state
                 generateBtn.disabled = false;
@@ -174,18 +173,18 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showMessage('Token Test Result', result.message, 'success');
+                    showMessage('Ergebnis der Tokenprüfung', result.message, 'success');
                 } else {
-                    showMessage('Token Test Result', result.message, 'error');
+                    showMessage('Ergebnis der Tokenprüfung', result.message, 'error');
                 }
             } catch (error) {
-                showMessage('Error', 'Network error: ' + error.message, 'error');
+                showMessage('Fehler', 'Verbindungsfehler: ' + BrickUI.message(error.message), 'error');
             }
         }
 
         // Delete token function
         async function deleteToken() {
-            if (!confirm('Are you sure you want to delete the stored token? You will need to generate a new one to access Rebrickable features.')) {
+            if (!confirm('Möchtest du den gespeicherten Token wirklich löschen? Für weitere Rebrickable-Zugriffe musst du danach einen neuen Token erzeugen.')) {
                 return;
             }
 
@@ -197,16 +196,16 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showMessage('Success', result.message, 'success');
+                    showMessage('Erfolg', result.message, 'success');
                     // Reload the page to update token status
                     setTimeout(() => {
                         window.location.reload();
                     }, 2000);
                 } else {
-                    showMessage('Error', result.message, 'error');
+                    showMessage('Fehler', result.message, 'error');
                 }
             } catch (error) {
-                showMessage('Error', 'Network error: ' + error.message, 'error');
+                showMessage('Fehler', 'Verbindungsfehler: ' + BrickUI.message(error.message), 'error');
             }
         }
 
@@ -219,7 +218,11 @@
             modalLabel.textContent = title;
 
             let alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-            modalBody.innerHTML = `<div class="alert ${alertClass}" role="alert">${message}</div>`;
+            const alert = document.createElement('div');
+            alert.className = `alert ${alertClass}`;
+            alert.setAttribute('role', 'alert');
+            alert.textContent = BrickUI.message(message, type === 'success' ? 'Vorgang erfolgreich abgeschlossen.' : 'Der Vorgang ist fehlgeschlagen. Bitte prüfe deine Zugangsdaten.');
+            modalBody.replaceChildren(alert);
 
             modal.show();
         }

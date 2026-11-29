@@ -1,0 +1,82 @@
+{% macro collection_filters(filters, themes, mode='sets', error=none) -%}
+{% set missing = mode == 'parts' %}
+<form method="get" class="card card-body mb-3 bm-collection-filters" id="{{ 'set-filter-form' if missing else 'set-filters' }}" data-collection-filters="{{ mode }}">
+    {% if not missing %}
+    <input type="hidden" name="sort" value="{{ filters.sort | default('box_id') }}">
+    <input type="hidden" name="direction" value="{{ filters.direction | default('desc') }}">
+    {% endif %}
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <label for="search-input" class="form-label">Suchen</label>
+            <input type="search" class="form-control" id="search-input" name="q" value="{{ filters.q }}" placeholder="{{ 'Teil, Farbe, Setnummer oder Setname' if missing else 'Setnummer, Name oder Thema' }}">
+        </div>
+        <div class="col-lg-3">
+            {% set box_field = 'set_filter_input' if missing else 'box-id-filter' %}
+            <label for="{{ box_field }}" class="form-label">Boxnummern</label>
+            <input type="text" class="form-control{% if error %} is-invalid{% endif %}" id="{{ box_field }}" name="box_id" value="{{ filters.box_id or '' }}" placeholder="z. B. 390-401;405" aria-describedby="box-filter-help{% if error %} filter-error{% endif %}" {% if error %}aria-invalid="true"{% endif %}>
+        </div>
+        <div class="col-lg-3">
+            <label for="theme-filter" class="form-label">Thema</label>
+            <select class="form-select" id="theme-filter" name="theme">
+                <option value="">Alle Themen</option>
+                {% for entry in themes %}
+                {% set name = entry.name if entry.name is defined else entry %}
+                {% set value = entry.id if entry.id is defined else name %}
+                <option value="{{ value }}" {% if filters.theme == value %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label for="status-filter" class="form-label">Status</label>
+            <select class="form-select" id="status-filter" name="status">
+                <option value="">Alle Status</option>
+                {% for value, label in ui_status_labels.items() %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-3">
+            <label for="completion-filter" class="form-label">Teilebestand</label>
+            <select class="form-select" id="completion-filter" name="completion">
+                <option value="">Alle Sets</option>
+                <option value="incomplete" {% if filters.completion == 'incomplete' %}selected{% endif %}>Sets mit Fehlteilen</option>
+                <option value="complete" {% if filters.completion == 'complete' %}selected{% endif %}>100 % vollständig</option>
+                <option value="no-parts" {% if filters.completion == 'no-parts' %}selected{% endif %}>Noch keine Teile erfasst</option>
+            </select>
+        </div>
+        <div class="col-lg-3">
+            <label for="label-filter" class="form-label">Etikett</label>
+            <select class="form-select" id="label-filter" name="label">
+                <option value="">Alle Etiketten</option>
+                <option value="printed" {% if filters.label == 'printed' %}selected{% endif %}>Gedruckt</option>
+                <option value="not-printed" {% if filters.label == 'not-printed' %}selected{% endif %}>Nicht gedruckt</option>
+            </select>
+        </div>
+        <div class="col-lg-4">
+            <label for="group-filter" class="form-label">Organisation</label>
+            <select class="form-select" id="group-filter" name="group">
+                <option value="" {% if not filters.group %}selected{% endif %}>Ohne Gruppierung</option>
+                <option value="theme" {% if filters.group == 'theme' %}selected{% endif %}>Nach Thema gruppieren</option>
+                {% if missing %}
+                {% for value, label in [('category', 'Nach Kategorie gruppieren'), ('color', 'Nach Farbe gruppieren'), ('box', 'Nach Box gruppieren')] %}<option value="{{ value }}" {% if filters.group == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                {% endif %}
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <label for="page-size" class="form-label">Pro Seite</label>
+            <select class="form-select" id="page-size" name="per_page">{% for size in [25, 50, 100] %}<option value="{{ size }}" {% if filters.per_page == size %}selected{% endif %}>{{ size }}</option>{% endfor %}</select>
+        </div>
+        {% if missing %}
+        <div class="col-lg-4 d-flex align-items-center">
+            <div class="form-check"><input type="checkbox" id="spare-filter" class="form-check-input" {% if filters.include_spare != 'false' %}checked{% endif %}><label class="form-check-label" for="spare-filter">Ersatzteile einbeziehen</label></div>
+            <input type="hidden" name="include_spare" id="spare-filter-value" value="{{ filters.include_spare }}">
+        </div>
+        {% endif %}
+        <div class="col-lg-6 d-flex align-items-end gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filter anwenden</button>
+            <a class="btn btn-outline-secondary" id="clear-filters" href="{{ url_for('missing_parts.missing_parts' if missing else 'set_maintain.set_maintain') }}">Zurücksetzen</a>
+        </div>
+    </div>
+    <p class="text-muted small mt-2 mb-0" id="box-filter-help">Einzelne Box, Liste oder Bereich: 390 · 390;401 · 390-401;405. Leer zeigt alle Boxen.</p>
+    {% if error %}<p class="alert alert-danger mt-2 mb-0" id="filter-error" role="alert">{{ error }}</p>{% endif %}
+    <p class="mb-0 mt-2" id="filter-draft" role="status" hidden>Filter geändert. Wende die Filter an, um die Treffer zu aktualisieren.</p>
+</form>
+{%- endmacro %}

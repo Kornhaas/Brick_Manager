@@ -70,7 +70,7 @@ def manual_entry():  # pylint: disable=too-many-locals,too-many-branches,too-man
 
             if invalid_parts:
                 flash(
-                    f"Invalid part numbers skipped: {', '.join(invalid_parts)}",
+                    f"Ungültige Teilenummern übersprungen: {', '.join(invalid_parts)}",
                     "warning",
                 )
 
@@ -122,11 +122,15 @@ def manual_entry():  # pylint: disable=too-many-locals,too-many-branches,too-man
                 # Build success message
                 messages = []
                 if added_count > 0:
-                    messages.append(f"{added_count} part(s) added")
+                    messages.append(
+                        f"{added_count} {'Teil' if added_count == 1 else 'Teile'} zugeordnet"
+                    )
                 if updated_count > 0:
-                    messages.append(f"{updated_count} part(s) updated")
+                    messages.append(
+                        f"{updated_count} {'Teil' if updated_count == 1 else 'Teile'} aktualisiert"
+                    )
 
-                flash(f"Successfully saved: {', '.join(messages)}.", "success")
+                flash(f"Gespeichert: {', '.join(messages)}.", "success")
 
             except Exception:
                 db.session.rollback()

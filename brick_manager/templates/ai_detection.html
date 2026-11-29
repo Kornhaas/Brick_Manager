@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
+{% block language %}de{% endblock %}
 {% block title %}Brick Manager{% endblock %}
 {% block page_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/ai_detection.css', v='2') }}">
@@ -8,12 +8,12 @@
 {% block content %}
 
     <div class="bm-workspace">
-        {{ page_header('Scan Bricks', 'Parts', 'Use your camera or choose an image to identify a part.', 'camera') }}
+        {{ page_header('Bricks erkennen', 'Teile', 'Erkenne Bricks mit der Kamera oder wähle ein Bild aus.', 'camera') }}
 
         <div class="camera-container bm-panel">
             <!-- Quick Camera Button for Mobile -->
             <button type="button" class="btn btn-primary btn-lg quick-scan-btn" id="quickScanBtn">
-                {{ icon('camera', 22) }} Quick Scan
+                {{ icon('camera', 22) }} Bricks erkennen
             </button>
 
             <!-- Hidden file input with camera attribute -->
@@ -27,10 +27,10 @@
             <!-- Traditional Upload (fallback) -->
             <div class="mt-3 d-flex gap-2 justify-content-center flex-wrap">
                 <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('fileInput').click()">
-                    {{ icon('intake', 18) }} Choose from Gallery
+                    {{ icon('intake', 18) }} Bild auswählen
                 </button>
                 <button type="button" class="btn btn-outline-primary" onclick="window.location.reload()">
-                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Scan Another Part
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Weiteres Teil erkennen
                 </button>
                 <input type="file"
                        id="fileInput"
@@ -43,17 +43,17 @@
         <!-- Loading Spinner -->
         <div class="loading-spinner" id="loadingSpinner">
             <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">Wird geladen …</span>
             </div>
-            <p class="mt-2">Analyzing image...</p>
+            <p class="mt-2">Bild wird ausgewertet …</p>
         </div>
 
         <!-- Results Panel -->
         <div class="results-panel" id="resultsPanel">
-            <h3>Scan Results</h3>
+            <h3>Erkennungsergebnisse</h3>
             <div id="resultsContent"></div>
             <button type="button" class="btn btn-outline-primary mt-3" id="scanAgainBtn">
-                📷 Scan Another Part
+                Weiteres Teil erkennen
             </button>
         </div>
     </div>
@@ -82,7 +82,7 @@
             });
         }
 
-        // Quick Scan functionality
+        // Bricks erkennen functionality
         const quickScanBtn = document.getElementById('quickScanBtn');
         const cameraInput = document.getElementById('cameraInput');
         const fileInput = document.getElementById('fileInput');
@@ -91,16 +91,16 @@
         const resultsContent = document.getElementById('resultsContent');
         const scanAgainBtn = document.getElementById('scanAgainBtn');
 
-        console.log('Quick Scan initialized', {
+        console.log('Bricks erkennen initialized', {
             quickScanBtn: !!quickScanBtn,
             cameraInput: !!cameraInput,
             fileInput: !!fileInput
         });
 
-        // Open camera when Quick Scan button is clicked
+        // Open camera when Bricks erkennen button is clicked
         if (quickScanBtn && cameraInput) {
             quickScanBtn.addEventListener('click', function() {
-                console.log('Quick Scan button clicked');
+                console.log('Bricks erkennen button clicked');
                 cameraInput.click();
             });
         }
@@ -182,17 +182,17 @@
                     setupIncrementButtons();
                     resultsPanel.classList.add('show');
                 } else {
-                    resultsContent.innerHTML = '<div class="alert alert-warning">No results found. Please try again.</div>';
+                    resultsContent.innerHTML = '<div class="alert alert-warning">Keine Ergebnisse gefunden. Bitte versuche es erneut.</div>';
                     resultsPanel.classList.add('show');
                     quickScanBtn.style.display = 'block';
                 }
             })
             .catch(error => {
                 loadingSpinner.classList.remove('show');
-                resultsContent.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+                resultsContent.innerHTML = `<div class="alert alert-danger">Fehler: ${BrickUI.escape(BrickUI.message(error.message))}</div>`;
                 resultsPanel.classList.add('show');
                 quickScanBtn.style.display = 'block';
-                console.error('Error:', error);
+                console.error('Fehler:', error);
             });
         }
 
@@ -252,14 +252,14 @@
                                 missingCell.classList.add('text-danger');
                             }
                         } else {
-                            alert('Error updating part: ' + data.error);
+                            alert('Teil konnte nicht aktualisiert werden: ' + BrickUI.message(data.error));
                             // Revert input value
                             this.value = data.old_have || 0;
                         }
                     })
                     .catch(error => {
-                        console.error('Error:', error);
-                        alert('Failed to update part quantity');
+                        console.error('Fehler:', error);
+                        alert('Die Teilemenge konnte nicht gespeichert werden.');
                     });
                 });
             });
@@ -295,14 +295,14 @@
 
         // Validate required fields
         if (!location || !level || !box) {
-            alert('Please fill in all fields (Location, Level, and Box)');
+            alert('Bitte fülle Ort, Ebene und Box aus.');
             return;
         }
 
         // Show spinner and disable button
         const originalButtonHTML = saveButton.innerHTML;
         saveButton.disabled = true;
-        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Saving...';
+        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Wird gespeichert …';
 
         const data = {
             part_num: partId,
@@ -353,14 +353,14 @@
                 // Restore button and show error
                 saveButton.disabled = false;
                 saveButton.innerHTML = originalButtonHTML;
-                alert('Error: ' + data.message);
+                alert('Fehler: ' + BrickUI.message(data.message));
             }
         })
         .catch(error => {
-            console.error('Error:', error);
+            console.error('Fehler:', error);
             saveButton.disabled = false;
             saveButton.innerHTML = originalButtonHTML;
-            alert('Failed to save storage location');
+            alert('Der Lagerort konnte nicht gespeichert werden.');
         });
     }
 </script>

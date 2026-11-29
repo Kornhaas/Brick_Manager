@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Error{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Fehler{% endblock %}
 {% block content %}
-{{ page_header('Something went wrong', 'Brick Manager', 'Please review the message and try again.', 'settings') }}
+{{ page_header('Ein Fehler ist aufgetreten', 'Brick Manager', 'Prüfe den Hinweis und versuche es erneut.', 'settings') }}
     <section class="bm-panel">
-      <div class="alert alert-danger" role="alert"><p class="mb-0">{{ message }}</p></div>
-      <a class="btn btn-primary" href="{{ url_for('main.index') }}">Return home</a>
+      <div class="alert alert-danger" role="alert"><p class="mb-0">{{ message | ui_text }}</p></div>
+      <a class="btn btn-primary" href="{{ url_for('main.index') }}">Zur Startseite</a>
     </section>
 {% endblock %}

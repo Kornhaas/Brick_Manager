@@ -200,6 +200,28 @@ def run():
                     for path in paths:
                         response = page.goto(origin + path)
                         assert response.status == 200, path
+                        assert page.locator("html").get_attribute("lang") == "de", path
+                        visible_text = page.locator("body").inner_text()
+                        if path == "/dashboard":
+                            expect(page.locator(".insight-strip h2")).to_have_css(
+                                "color", "rgb(255, 255, 255)"
+                            )
+                        for english in (
+                            "Set Maintenance",
+                            "All themes",
+                            "Not Printed",
+                            "Start Sync",
+                            "Have Quantity",
+                            "View on Rebrickable",
+                            "Please configure",
+                            "Add Item to Storage",
+                            "Your User Sets",
+                        ):
+                            assert english not in visible_text, (path, english)
+                        if path == "/details/missing_parts":
+                            expect(page.locator(".dataTables_info")).to_contain_text(
+                                "Einträge"
+                            )
                         expect(page.locator(".bm-page-header")).to_have_count(1)
                         expect(page.locator("h1")).to_have_count(1)
                         expect(page.locator("main")).to_have_count(1)
@@ -234,7 +256,7 @@ def run():
                     page.locator("#part_id").fill("3001")
                     page.locator("#lookup-button").click()
                     expect(
-                        page.get_by_role("heading", name="Part Details", exact=True)
+                        page.get_by_role("heading", name="Teiledetails", exact=True)
                     ).to_be_visible()
                     page.screenshot(
                         path=str(artifacts / f"lookup-filled-{width}.png"),
@@ -243,7 +265,7 @@ def run():
                     page.locator("#part_id").fill("unknown-part")
                     page.locator("#lookup-button").click()
                     expect(
-                        page.get_by_role("heading", name="No matching part found")
+                        page.get_by_role("heading", name="Kein passendes Teil gefunden")
                     ).to_be_visible()
                     page.goto(origin + "/")
                     page.keyboard.press("Tab")
@@ -251,14 +273,85 @@ def run():
                     page.keyboard.press("Enter")
                     expect(page.locator("#main-content")).to_be_focused()
                     if width == 390:
-                        toggle = page.get_by_role("button", name="Toggle navigation")
+                        toggle = page.get_by_role(
+                            "button", name="Navigation ein- oder ausklappen"
+                        )
                         toggle.click()
                         expect(toggle).to_have_attribute("aria-expanded", "true")
                         page.locator("#setsDropdown").click()
                         expect(
-                            page.get_by_role("link", name="Set Maintenance", exact=True)
+                            page.get_by_role("link", name="Setpflege", exact=True)
                         ).to_be_visible()
                         toggle.click()
+                # English API messages remain compatible; the modal translates once.
+                token_calls = []
+
+                def token_response(route):
+                    token_calls.append(route.request.method)
+                    route.fulfill(
+                        json={
+                            "success": len(token_calls) > 1,
+                            "message": "Rebrickable API error: 401"
+                            if len(token_calls) == 1
+                            else "Token generated and stored successfully!",
+                        }
+                    )
+
+                page.route("**/generate_token", token_response)
+                page.goto(origin + "/token_management")
+                page.locator("#username").fill("synthetic-user")
+                page.locator("#password").fill("synthetic-test-password")
+                page.locator("#generateBtn").click()
+                expect(page.locator("#messageModalBody")).to_contain_text(
+                    "Rebrickable meldet einen Fehler (HTTP 401)."
+                )
+                page.locator("#messageModal .modal-footer button").click()
+                page.locator("#generateBtn").click()
+                expect(page.locator("#messageModalBody")).to_contain_text(
+                    "Token erzeugt und gespeichert."
+                )
+                assert token_calls == ["POST", "POST"]
+
+                # Render a completed synthetic import, without starting a real job.
+                page.route(
+                    "**/import_data/start",
+                    lambda route: (
+                        route.fulfill(json={"job_id": "de-test"})
+                        if route.request.method == "POST"
+                        else route.continue_()
+                    ),
+                )
+                page.route(
+                    "**/import_data/status/de-test",
+                    lambda route: route.fulfill(
+                        json={
+                            "status": "completed",
+                            "percent": 100,
+                            "completed": 1,
+                            "total": 1,
+                            "message": "All catalog files imported successfully",
+                            "files": [
+                                {
+                                    "name": "part_categories.csv.gz",
+                                    "label": "Part Categories",
+                                    "status": "completed",
+                                    "records": 1234,
+                                }
+                            ],
+                        }
+                    ),
+                )
+                page.goto(origin + "/import_data")
+                page.locator("#submitButton").click()
+                expect(page.locator("#currentMessage")).to_have_text(
+                    "Alle Katalogdateien wurden importiert."
+                )
+                expect(page.locator("#fileChecklist")).to_contain_text(
+                    "Teilekategorien"
+                )
+                expect(page.locator("#fileChecklist")).to_contain_text(
+                    "1.234 Datensätze"
+                )
                 page.emulate_media(media="print")
                 page.goto(origin + "/manual_entry")
                 expect(page.locator(".bm-navbar")).to_be_hidden()

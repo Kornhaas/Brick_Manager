@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}{{ title }}{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}{{ title | ui_text }}{% endblock %}
 {% block page_head %}
 <link
         rel="stylesheet"
@@ -11,22 +11,22 @@
 {% block content %}
 
     <div class="bm-workspace">
-        <a href="/dashboard" class="btn btn-secondary mb-4">Back to Dashboard</a>
-        {{ page_header(title, 'Collection details', 'Review the inventory and maintain your quantities.', 'dashboard') }}
+        <a href="/dashboard" class="btn btn-secondary mb-4">Zur Übersicht</a>
+        {{ page_header(title | ui_text, 'Bestandsdetails', 'Prüfe den Bestand und pflege deine Mengen.', 'dashboard') }}
 
         <!-- Feedback Alert -->
         <div id="feedback" class="alert alert-info d-none" role="status" aria-live="polite">
             <span id="quantity-status"></span>
-            <button id="quantity-retry" type="button" class="btn btn-outline-primary" hidden>Retry save</button>
+            <button id="quantity-retry" type="button" class="btn btn-outline-primary" hidden>Erneut speichern</button>
         </div>
 
         <!-- Category Filter -->
         {% if categories %}
-        <section class="bm-panel" aria-label="Inventory filters">
+        <section class="bm-panel" aria-label="Bestandsfilter">
         <div class="mb-3">
-            <label for="categoryFilter" class="form-label">Filter by Category:</label>
-            <select id="categoryFilter" class="form-select" aria-label="Filter by Category">
-                <option value="">All Categories</option>
+            <label for="categoryFilter" class="form-label">Nach Kategorie filtern:</label>
+            <select id="categoryFilter" class="form-select" aria-label="Nach Kategorie filtern">
+                <option value="">Alle Kategorien</option>
                 {% for category in categories %}
                 <option value="{{ category }}">{{ category }}</option>
                 {% endfor %}
@@ -34,29 +34,29 @@
         </div>
 
         <div class="mb-3">
-            <label for="nameFilter" class="form-label">Filter by Name:</label>
-            <select id="nameFilter" class="form-select" aria-label="Filter by Name" disabled>
-                <option value="">All Names</option>
+            <label for="nameFilter" class="form-label">Nach Name filtern:</label>
+            <select id="nameFilter" class="form-select" aria-label="Nach Name filtern" disabled>
+                <option value="">Alle Namen</option>
                 <!-- Options will be dynamically populated -->
             </select>
         </div>
         </section>
         {% endif %}
 
-        <div class="bm-table-wrap" role="region" aria-label="Inventory details" tabindex="0">
+        <div class="bm-table-wrap" role="region" aria-label="Bestandsdetails" tabindex="0">
         <table id="detailsTable" class="table table-bordered">
             <thead>
                 <tr>
-                    <th>Set ID</th>
-                    <th>Internal ID</th>
-                    <th>Part Num</th>
+                    <th>Setnummer</th>
+                    <th>Boxnummer</th>
+                    <th>Teilenummer</th>
                     <th>Name</th>
-                    <th>Category</th>
-                    <th>Color</th>
-                    <th>Total Quantity</th>
-                    <th>Have Quantity</th>
-                    <th>Storage Location</th>
-                    <th>Image</th>
+                    <th>Kategorie</th>
+                    <th>Farbe</th>
+                    <th>Gesamtmenge</th>
+                    <th>Vorhandene Menge</th>
+                    <th>Lagerort</th>
+                    <th>Bild</th>
                 </tr>
             </thead>
             <tbody>
@@ -82,10 +82,10 @@
                             max="{{ item.total_quantity }}"
                             min="0"
                             class="form-control update-quantity"
-                            aria-label="Have quantity for part {{ item.name }}"
+                            aria-label="Vorhandene Menge für Teil {{ item.name }}"
                         />
                     </td>
-                    <td>{{ item.location }}</td>
+                    <td>{{ item.location | ui_location }}</td>
                     <td>
                         <img data-src="{{ item.image_url }}"
                              data-part="{{ item.part_num }}"
@@ -113,6 +113,7 @@
 
             // Initialize DataTable with default sorting
             const table = $("#detailsTable").DataTable({
+                language: BrickUI.tableLanguage,
                 paging: true,
                 searching: true,
                 ordering: true,
@@ -126,7 +127,7 @@
             // Populate name dropdown based on selected category
             function populateNameDropdown(selectedCategory) {
                 const nameDropdown = $("#nameFilter");
-                nameDropdown.empty().append('<option value="">All Names</option>');
+                nameDropdown.empty().append('<option value="">Alle Namen</option>');
 
                 if (selectedCategory) {
                     // Get unique names for the selected category

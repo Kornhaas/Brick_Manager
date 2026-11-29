@@ -1,25 +1,25 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Part Location Management{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Lagerorte pflegen Management{% endblock %}
 {% block content %}
 
     <div class="bm-workspace">
-        {{ page_header('Manage Part Locations', 'Parts', 'Choose a category, review its parts and maintain their locations.', 'warehouse') }}
+        {{ page_header('Lagerorte pflegen', 'Teile', 'Wähle eine Kategorie, prüfe ihre Teile und pflege die Lagerorte.', 'warehouse') }}
 
-        <!-- Collapsible Card for Select Category Form -->
+        <!-- Collapsible Card for Kategorie auswählen Form -->
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Select Category</span>
+                <span>Kategorie auswählen</span>
                 <button class="btn btn-sm btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#category-form-section" aria-expanded="{{ 'true' if card_state == 'expanded' else 'false' }}" aria-controls="category-form-section">
-                    Toggle
+                    Ein- oder ausklappen
                 </button>
             </div>
             <div class="collapse {{ 'show' if card_state == 'expanded' else '' }}" id="category-form-section">
                 <div class="card-body">
                     <form method="POST" action="/part_location" id="category-form">
                         <div class="mb-3">
-                            <label for="category" class="form-label">Select Category</label>
+                            <label for="category" class="form-label">Kategorie auswählen</label>
                             <select class="form-select" id="category" name="category_id" required>
                                 {% for category in categories %}
                                 <option value="{{ category[0] }}"
@@ -31,7 +31,7 @@
                         </div>
                         <input type="hidden" name="page" value="{{ page or 1 }}">
                         <input type="hidden" id="card-state" name="card_state" value="{{ card_state or 'expanded' }}">
-                        <button type="submit" class="btn btn-primary" id="fetch-parts-btn">Fetch Parts</button>
+                        <button type="submit" class="btn btn-primary" id="fetch-parts-btn">Teile anzeigen</button>
                     </form>
                 </div>
             </div>
@@ -40,31 +40,31 @@
         <!-- Parts Table -->
         {% if parts %}
         <h2 class="mt-4">
-            Parts in Selected Category: <strong>{{ selected_category_name }}</strong>
+            Teile der ausgewählten Kategorie: <strong>{{ selected_category_name }}</strong>
         </h2>
 
         <!-- Save notification -->
         <div id="save-notification" class="alert alert-success d-none" role="alert">
-            Changes saved successfully!
+            Änderungen gespeichert.
         </div>
 
         <div class="d-flex justify-content-end mb-3">
-            <button class="btn btn-primary" id="save-all-btn">Save All</button>
+            <button class="btn btn-primary" id="save-all-btn">Alle speichern</button>
         </div>
 
         <form id="locations-form">
-            <div class="bm-table-wrap" role="region" aria-label="Part locations" tabindex="0">
+            <div class="bm-table-wrap" role="region" aria-label="Lagerorte der Teile" tabindex="0">
             <table class="table table-bordered" id="parts-table">
                 <thead>
                     <tr>
-                        <th>Image</th>
-                        <th>Part Number</th>
+                        <th>Bild</th>
+                        <th>Teilenummer</th>
                         <th>Name</th>
-                        <th>Location</th>
-                        <th>Level</th>
+                        <th>Ort</th>
+                        <th>Ebene</th>
                         <th>Box</th>
-                        <th>Print Of</th>
-                        <th>Actions</th>
+                        <th>Druckstatus</th>
+                        <th>Aktionen</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,30 +81,30 @@
                         <td>{{ part.name }}</td>
                         <td>
                             <input type="number" class="form-control location-input" name="location_{{ part.part_num }}"
-                                   placeholder="Enter Location" value="{{ part.location }}" step="1" min="0"
+                                   placeholder="Ort eingeben" value="{{ part.location }}" step="1" min="0"
                                    data-part-num="{{ part.part_num }}">
                         </td>
                         <td>
                             <input type="number" class="form-control location-input" name="level_{{ part.part_num }}"
-                                   placeholder="Enter Level" value="{{ part.level }}" step="1" min="0"
+                                   placeholder="Ebene eingeben" value="{{ part.level }}" step="1" min="0"
                                    data-part-num="{{ part.part_num }}">
                         </td>
                         <td>
                             <input type="number" class="form-control location-input" name="box_{{ part.part_num }}"
-                                   placeholder="Enter Box" value="{{ part.box }}" step="1" min="0"
+                                   placeholder="Boxnummer eingeben" value="{{ part.box }}" step="1" min="0"
                                    data-part-num="{{ part.part_num }}">
                         </td>
-                        <td>{{ part.print_of if part.print_of else 'None' }}</td>
+                        <td>{{ part.print_of if part.print_of else 'Keine' }}</td>
                         <td>
                             {% if part.location or part.level or part.box %}
                             <button type="button" class="btn btn-sm btn-danger delete-location-btn"
                                     data-part-num="{{ part.part_num }}"
                                     data-part-name="{{ part.name }}"
-                                    title="Delete storage location">
-                                <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                    title="Lagerort löschen">
+                                <i class="bi bi-trash" aria-hidden="true"></i> Löschen
                             </button>
                             {% else %}
-                            <span class="text-muted">No location</span>
+                            <span class="text-muted">Kein Lagerort</span>
                             {% endif %}
                         </td>
                     </tr>
@@ -115,7 +115,7 @@
         </form>
 
         <!-- Pagination -->
-        <nav aria-label="Parts Pagination" class="mt-3">
+        <nav aria-label="Seiten der Teileliste" class="mt-3">
             <ul class="pagination">
                 {% if pagination.previous %}
                 <li class="page-item">
@@ -123,7 +123,7 @@
                         <input type="hidden" name="category_id" value="{{ selected_category_id }}">
                         <input type="hidden" name="page" value="{{ page - 1 }}">
                         <input type="hidden" name="card_state" value="{{ card_state or 'expanded' }}">
-                        <button type="submit" class="page-link">Previous</button>
+                        <button type="submit" class="page-link">Zurück</button>
                     </form>
                 </li>
                 {% endif %}
@@ -133,7 +133,7 @@
                         <input type="hidden" name="category_id" value="{{ selected_category_id }}">
                         <input type="hidden" name="page" value="{{ page + 1 }}">
                         <input type="hidden" name="card_state" value="{{ card_state or 'expanded' }}">
-                        <button type="submit" class="page-link">Next</button>
+                        <button type="submit" class="page-link">Weiter</button>
                     </form>
                 </li>
                 {% endif %}
@@ -147,8 +147,8 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="partImageModalLabel">Part Image</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title" id="partImageModalLabel">Bild des Teils</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
           </div>
           <div class="modal-body text-center">
             <img id="modalPartImg" src="" alt="" style="max-width:100%; max-height:400px;">
@@ -227,10 +227,10 @@
                     const partNum = this.dataset.partNum;
                     const partName = this.dataset.partName;
 
-                    if (confirm(`Are you sure you want to delete the storage location for:\n\nPart: ${partNum}\nName: ${partName}\n\nThis action cannot be undone.`)) {
+                    if (confirm(`Soll die folgende Lagerortzuordnung wirklich gelöscht werden:\n\nTeilenummer: ${partNum}\nName: ${partName}\n\nDiese Aktion kann nicht rückgängig gemacht werden.`)) {
                         // Disable button and show loading state
                         this.disabled = true;
-                        this.innerHTML = '<i class="bi bi-hourglass-split"></i> Deleting...';
+                        this.innerHTML = '<i class="bi bi-hourglass-split"></i> Wird gelöscht …';
 
                         fetch('/delete_location', {
                             method: 'POST',
@@ -247,21 +247,21 @@
                                 });
 
                                 // Update button state
-                                this.closest('td').innerHTML = '<span class="text-muted">No location</span>';
+                                this.closest('td').innerHTML = '<span class="text-muted">Kein Lagerort</span>';
 
                                 // Show success notification
                                 showNotification();
                             } else if (data.error) {
-                                alert('Error: ' + data.error);
+                                alert('Fehler: ' + BrickUI.message(data.error));
                                 this.disabled = false;
-                                this.innerHTML = '<i class="bi bi-trash"></i> Delete';
+                                this.innerHTML = '<i class="bi bi-trash"></i> Löschen';
                             }
                         })
                         .catch(error => {
                             console.error('Error deleting location:', error);
-                            alert('An error occurred while deleting the location.');
+                            alert('Der Lagerort konnte nicht gelöscht werden.');
                             this.disabled = false;
-                            this.innerHTML = '<i class="bi bi-trash"></i> Delete';
+                            this.innerHTML = '<i class="bi bi-trash"></i> Löschen';
                         });
                     }
                 });

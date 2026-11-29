@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Set Search{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Set-Suche{% endblock %}
 {% block content %}
 
     <!-- Bootstrap JS -->
 
     <div class="bm-workspace">
-      {{ page_header('Set Search', 'Sets', 'Find a catalog set, review existing copies and add it to your collection.', 'sets') }}
+      {{ page_header('Set-Suche', 'Sets', 'Finde ein Set im Katalog, prüfe vorhandene Kopien und ergänze deine Sammlung.', 'sets') }}
 
       <!-- Flash Messages -->
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -15,8 +15,8 @@
         <div class="mt-3">
           {% for category, message in messages %}
           <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            {{ message | ui_text }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Schließen"></button>
           </div>
           {% endfor %}
         </div>
@@ -26,27 +26,27 @@
       <!-- Search Form -->
       <form id="set-search-form" method="post" class="bm-panel" action="{{ url_for('set_search.set_search') }}">
         <div class="mb-3">
-          <label for="set-number" class="form-label">Enter Set Number:</label>
+          <label for="set-number" class="form-label">Setnummer eingeben:</label>
           <input
             type="text"
             id="set-number"
             name="set_number"
             class="form-control"
             value="{{ set_number or '' }}"
-            placeholder="e.g., 21322-1"
+            placeholder="z. B. 21322-1"
             required
             onblur="validateSetNumber()"
           />
         </div>
-        <button type="submit" class="btn btn-primary" id="search-button" aria-label="Search for Brick sets">
-          Search
+        <button type="submit" class="btn btn-primary" id="search-button" aria-label="Nach Sets suchen">
+          Suchen
         </button>
         <div
           id="loading-spinner"
           class="spinner-border visually-hidden"
           role="status"
         >
-          <span class="visually-hidden">Loading...</span>
+          <span class="visually-hidden">Wird geladen …</span>
         </div>
       </form>
 
@@ -62,16 +62,16 @@
         <div class="card-body">
           <h5 class="card-title">{{ set_info['name'] }}</h5>
           <p class="card-text">
-            <strong>Set Number:</strong> {{ set_info['set_num'] }}
+            <strong>Setnummer:</strong> {{ set_info['set_num'] }}
           </p>
-          <p class="card-text"><strong>Year:</strong> {{ set_info['year'] }}</p>
+          <p class="card-text"><strong>Jahr:</strong> {{ set_info['year'] }}</p>
           <a
             href="{{ set_info['set_url'] }}"
             target="_blank"
             class="btn btn-primary"
-            aria-label="View details of the set on Rebrickable"
+            aria-label="Setdetails bei Rebrickable ansehen"
           >
-            View on Rebrickable
+            Bei Rebrickable ansehen
           </a>
         </div>
       </div>
@@ -81,16 +81,16 @@
       <div class="alert alert-warning mt-4" role="alert" id="existing-set-warning">
         <h5 class="alert-heading">
           <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-          Already in your collection
+          Bereits in deiner Sammlung
         </h5>
         <p class="mb-2">
-          You already have {{ existing_sets|length }}
-          {% if existing_sets|length == 1 %}copy{% else %}copies{% endif %}
-          of set {{ set_info['set_num'] }}. You can still save another copy.
+          Du hast bereits {{ existing_sets|length }}
+          {% if existing_sets|length == 1 %}Kopie{% else %}Kopien{% endif %}
+          von Set {{ set_info['set_num'] }}. Du kannst eine weitere Kopie hinzufügen.
         </p>
         <ul class="mb-0">
           {% for existing_set in existing_sets %}
-          <li>Box ID {{ existing_set.id }} &mdash; {{ existing_set.status|replace('completenospareparts', 'complete (no spare parts)')|replace('missingparts', 'missing parts')|title }}</li>
+          <li>Boxnummer {{ existing_set.id }} &mdash; {{ ui_status_labels.get(existing_set.status, 'Unbekannt') }}</li>
           {% endfor %}
         </ul>
       </div>
@@ -106,38 +106,38 @@
         <input type="hidden" name="set_number" value="{{ set_info['set_num'] }}" />
         <input type="hidden" id="set-status" name="status" value="unknown" />
         <input type="hidden" id="confirm-duplicate" name="confirm_duplicate" value="no" />
-        <div class="btn-group" role="group" aria-label="Save options">
+        <div class="btn-group" role="group" aria-label="Set mit Status hinzufügen">
           <button
             type="button"
             class="btn btn-outline-primary"
             onclick="saveAsComplete(event)"
-            aria-label="Save complete set"
+            aria-label="Set als vollständig hinzufügen"
           >
-            Save Complete Set
+            Vollständig hinzufügen
           </button>
           <button
             type="button"
             class="btn btn-outline-primary"
             onclick="saveAsAssembled(event)"
-            aria-label="Save assembled set"
+            aria-label="Set als aufgebaut hinzufügen"
           >
-            Save Assembled
+            Aufgebaut hinzufügen
           </button>
           <button
             type="button"
             class="btn btn-outline-primary"
             onclick="saveAsSealed(event)"
-            aria-label="Save sealed set"
+            aria-label="Set als originalverpackt hinzufügen"
           >
-            Save Sealed
+            Originalverpackt hinzufügen
           </button>
           <button
             type="button"
             class="btn btn-outline-primary"
             onclick="saveAsUnknown(event)"
-            aria-label="Save set as unknown"
+            aria-label="Set mit unbekanntem Status hinzufügen"
           >
-            Save as Unknown
+            Mit unbekanntem Status hinzufügen
           </button>
         </div>
       </form>
@@ -145,25 +145,25 @@
 
       {% if parts_info %}
       <!-- Parts Information -->
-      <h2 class="mt-5">Parts in Set</h2>
+      <h2 class="mt-5">Teile im Set</h2>
 
-      <!-- Non-Spare Parts -->
-      <h3 class="mt-4">Non-Spare Parts</h3>
+      <!-- Reguläre Teile -->
+      <h3 class="mt-4">Reguläre Teile</h3>
       {% set non_spare_parts = parts_info | selectattr('is_spare', 'equalto', False) | list %}
       {% if non_spare_parts|length == 0 %}
-      <p class="text-muted">No non-spare parts found for this set.</p>
+      <p class="text-muted">Für dieses Set wurden keine regulären Teile gefunden.</p>
       {% else %}
-      <div class="bm-table-wrap" role="region" aria-label="Set inventory" tabindex="0">
+      <div class="bm-table-wrap" role="region" aria-label="Teilebestand des Sets" tabindex="0">
       <table class="table table-bordered">
         <thead>
           <tr>
-            <th>Image</th>
-            <th>Part Number</th>
+            <th>Bild</th>
+            <th>Teilenummer</th>
             <th>Name</th>
-            <th>Category</th>
-            <th>Color</th>
-            <th>Quantity Required</th>
-            <th>Location</th>
+            <th>Kategorie</th>
+            <th>Farbe</th>
+            <th>Benötigte Menge</th>
+            <th>Ort</th>
           </tr>
         </thead>
         <tbody>
@@ -177,7 +177,7 @@
               {{ part['color'] }}
             </td>
             <td>{{ part['quantity'] }}</td>
-            <td>{{ part['location'] or 'Not Specified' }}</td>
+            <td>{{ (part['location'] or 'Nicht angegeben') | ui_location }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -185,23 +185,23 @@
       </div>
       {% endif %}
 
-      <!-- Spare Parts -->
-      <h3 class="mt-4">Spare Parts</h3>
+      <!-- Ersatzteile -->
+      <h3 class="mt-4">Ersatzteile</h3>
       {% set spare_parts = parts_info | selectattr('is_spare', 'equalto', True) | list %}
       {% if spare_parts|length == 0 %}
-      <p class="text-muted">No spare parts found for this set.</p>
+      <p class="text-muted">Für dieses Set wurden keine Ersatzteile gefunden.</p>
       {% else %}
-      <div class="bm-table-wrap" role="region" aria-label="Set inventory" tabindex="0">
+      <div class="bm-table-wrap" role="region" aria-label="Teilebestand des Sets" tabindex="0">
       <table class="table table-bordered">
         <thead>
           <tr>
-            <th>Image</th>
-            <th>Part Number</th>
+            <th>Bild</th>
+            <th>Teilenummer</th>
             <th>Name</th>
-            <th>Category</th>
-            <th>Color</th>
-            <th>Quantity Required</th>
-            <th>Location</th>
+            <th>Kategorie</th>
+            <th>Farbe</th>
+            <th>Benötigte Menge</th>
+            <th>Ort</th>
           </tr>
         </thead>
         <tbody>
@@ -215,7 +215,7 @@
               {{ part['color'] }}
             </td>
             <td>{{ part['quantity'] }}</td>
-            <td>{{ part['location'] or 'Not Specified' }}</td>
+            <td>{{ (part['location'] or 'Nicht angegeben') | ui_location }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -226,19 +226,19 @@
 
       {% if minifigs_info %}
       <!-- Minifigures Information -->
-      <h2 class="mt-5">Minifigures in Set</h2>
+      <h2 class="mt-5">Minifiguren im Set</h2>
       {% if minifigs_info|length == 0 %}
-      <p class="text-muted">No minifigures found for this set.</p>
+      <p class="text-muted">Für dieses Set wurden keine Minifiguren gefunden.</p>
       {% else %}
-      <div class="bm-table-wrap" role="region" aria-label="Set inventory" tabindex="0">
+      <div class="bm-table-wrap" role="region" aria-label="Teilebestand des Sets" tabindex="0">
       <table class="table table-bordered">
         <thead>
           <tr>
-            <th>Image</th>
-            <th>Figure Number</th>
+            <th>Bild</th>
+            <th>Minifigurennummer</th>
             <th>Name</th>
-            <th>Quantity Required</th>
-            <th>Location</th>
+            <th>Benötigte Menge</th>
+            <th>Ort</th>
           </tr>
         </thead>
         <tbody>
@@ -248,24 +248,24 @@
             <td>{{ minifig['fig_num'] }}</td>
             <td>{{ minifig['name'] }}</td>
             <td>{{ minifig['quantity'] }}</td>
-            <td>{{ minifig['location'] or 'Not Specified' }}</td>
+            <td>{{ minifig['location'] or 'Nicht angegeben' }}</td>
           </tr>
           <!-- Minifigure Parts -->
           {% if minifig['parts'] %}
           <tr>
             <td colspan="5">
-              <h5>Parts for {{ minifig['name'] }} ({{ minifig['quantity'] }} {% if minifig['quantity'] > 1 %}minifigures{% else %}minifigure{% endif %}):</h5>
-              <div class="bm-table-wrap" role="region" aria-label="Minifigure parts" tabindex="0">
+              <h5>Teile für {{ minifig['name'] }} ({{ minifig['quantity'] }} {% if minifig['quantity'] > 1 %}Minifiguren{% else %}Minifigur{% endif %}):</h5>
+              <div class="bm-table-wrap" role="region" aria-label="Minifigurenteile" tabindex="0">
               <table class="table table-sm table-striped">
                 <thead>
                   <tr>
-                    <th>Image</th>
-                    <th>Part Number</th>
+                    <th>Bild</th>
+                    <th>Teilenummer</th>
                     <th>Name</th>
-                    <th>Color</th>
-                    <th>Quantity per Figure</th>
-                    <th>Total Quantity</th>
-                    <th>Location</th>
+                    <th>Farbe</th>
+                    <th>Menge je Minifigur</th>
+                    <th>Gesamtmenge</th>
+                    <th>Ort</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -279,7 +279,7 @@
                     </td>
                     <td>{{ part['quantity'] }}</td>
                     <td><strong>{{ part['quantity'] * minifig['quantity'] }}</strong></td>
-                    <td>{{ part['location'] or 'Not Specified' }}</td>
+                    <td>{{ (part['location'] or 'Nicht angegeben') | ui_location }}</td>
                   </tr>
                   {% endfor %}
                 </tbody>
@@ -301,8 +301,8 @@
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="imageModalLabel">Part/Minifigure Image</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title" id="imageModalLabel">Bild des Teils oder der Minifigur</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
           </div>
           <div class="modal-body text-center">
             <img id="modalImage" src="" alt="" class="img-fluid" style="max-height: 70vh;" />
@@ -354,9 +354,9 @@
 
         duplicateField.value = "no";
         if (existingCount > 0) {
-          const copyLabel = existingCount === 1 ? "copy" : "copies";
+          const copyLabel = existingCount === 1 ? "Kopie" : "Kopien";
           const confirmed = window.confirm(
-            `You already have ${existingCount} ${copyLabel} of this set. Save another copy?`
+            `Du hast bereits ${existingCount} ${copyLabel} dieses Sets. Eine weitere Kopie hinzufügen?`
           );
           if (!confirmed) {
             return;
@@ -389,7 +389,7 @@
       function showImageModal(imageSrc, imageName) {
         document.getElementById('modalImage').src = imageSrc;
         document.getElementById('modalImageName').textContent = imageName;
-        document.getElementById('imageModalLabel').textContent = imageName + ' - Image';
+        document.getElementById('imageModalLabel').textContent = imageName + ' – Bild';
         var imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
         imageModal.show();
       }

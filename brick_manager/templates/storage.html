@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "ui_macros.html" import page_header, empty_state, icon %}
-{% block language %}en{% endblock %}
-{% block title %}Add to Storage{% endblock %}
+{% block language %}de{% endblock %}
+{% block title %}Lagerort zuordnen{% endblock %}
 {% block content %}
 
-    {{ page_header('Add Item to Storage', 'Parts', 'Choose the storage location for this part.', 'warehouse') }}
+    {{ page_header('Lagerort zuordnen', 'Teile', 'Wähle den Lagerort für dieses Teil.', 'warehouse') }}
     <form class="bm-panel" action="{{ url_for('storage.add_to_storage', part_id=item_id) }}" method="post">
         <div class="mb-3">
             <label for="location" class="form-label">Schrank:</label>
@@ -18,7 +18,7 @@
             <label for="box" class="form-label">Box:</label>
             <input type="number" name="box" id="box" class="form-control" required>
         </div>
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Abbrechen</a>
     </form>
 {% endblock %}

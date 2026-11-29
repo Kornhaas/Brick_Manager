@@ -21,7 +21,6 @@ from flask import (
     url_for,
 )
 from models import (
-    USER_SET_STATUSES,
     PartStorage,
     RebrickableSets,
     RebrickableThemes,
@@ -29,6 +28,11 @@ from models import (
     User_Set,
     UserMinifigurePart,
     db,
+)
+from services.collection_filter_service import (
+    collection_themes,
+    filter_set_query,
+    quantity_predicates,
 )
 from services.collection_quantity_service import parse_integer
 from services.collection_summary_service import set_quantity_totals
@@ -47,7 +51,6 @@ from services.set_navigation_service import (
     order_sets,
     positive_number,
 )
-from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 
@@ -120,61 +123,27 @@ def set_maintain():
 
     Displays the list of user sets with enhanced information including theme data.
     """
-    context = list_parameters(request.args)
+    filter_error = None
+    try:
+        context = list_parameters(request.args)
+    except ValueError as error:
+        filter_error = str(error)
+        context = list_parameters(
+            {key: value for key, value in request.args.items() if key != "box_id"}
+        )
+        context["box_id"] = request.args.get("box_id", "")
     filters = {**DEFAULT_FILTERS, **context}
-    search, box_id, status = filters["q"], filters["box_id"], filters["status"]
-    theme_name, label, completion = (
-        filters["theme"],
-        filters["label"],
-        filters["completion"],
-    )
     page, per_page = filters["page"], filters["per_page"]
 
     query = User_Set.query.join(User_Set.template_set).options(
         joinedload(User_Set.template_set)
     )
 
-    if search:
-        search_pattern = f"%{search}%"
-        search_conditions = [
-            RebrickableSets.set_num.ilike(search_pattern),
-            RebrickableSets.name.ilike(search_pattern),
-            RebrickableSets.theme.has(RebrickableThemes.name.ilike(search_pattern)),
-        ]
-        search_id = positive_number(search) if search.isdecimal() else None
-        if search_id is not None:
-            search_conditions.append(User_Set.id == search_id)
-        query = query.filter(or_(*search_conditions))
-    if box_id is not None:
-        query = query.filter(User_Set.id == box_id)
-    if status in USER_SET_STATUSES:
-        query = query.filter(User_Set.status == status)
-    if theme_name:
-        query = query.filter(
-            RebrickableSets.theme.has(RebrickableThemes.name == theme_name)
-        )
-    if label == "printed":
-        query = query.filter(User_Set.label_printed.is_(True))
-    elif label == "not-printed":
-        query = query.filter(User_Set.label_printed.is_(False))
-
-    missing_parts = or_(
-        User_Set.parts_in_set.any(User_Parts.have_quantity < User_Parts.quantity),
-        User_Set.user_minifigure_parts.any(
-            UserMinifigurePart.have_quantity < UserMinifigurePart.quantity
-        ),
-    )
-    has_parts = or_(User_Set.parts_in_set.any(), User_Set.user_minifigure_parts.any())
-    has_owned_parts = or_(
-        User_Set.parts_in_set.any(User_Parts.have_quantity > 0),
-        User_Set.user_minifigure_parts.any(UserMinifigurePart.have_quantity > 0),
-    )
-    if completion == "incomplete":
-        query = query.filter(missing_parts)
-    elif completion == "complete":
-        query = query.filter(has_parts, ~missing_parts)
-    elif completion == "no-parts":
-        query = query.filter(~has_owned_parts)
+    missing_parts, _has_parts, _owned = quantity_predicates()
+    if filter_error:
+        query = query.filter(db.false())
+    else:
+        query = filter_set_query(query, filters)
 
     ordered = order_sets(query, filters["sort"], filters["direction"], filters["group"])
     pagination = ordered.paginate(page=page, per_page=per_page, error_out=False)
@@ -253,18 +222,13 @@ def set_maintain():
         missing_sets=User_Set.query.filter(missing_parts).count(),
         theme_summary=theme_summary,
         status_summary=status_summary,
-        themes=[
-            name
-            for (name,) in db.session.query(RebrickableThemes.name)
-            .distinct()
-            .order_by(RebrickableThemes.name)
-            .all()
-        ],
+        themes=collection_themes(),
+        filter_error=filter_error,
         filters=filters,
         list_context_url=url_for(LIST_ENDPOINT, **context),
         return_notice=return_notice,
         return_box_id=return_box,
-    )
+    ), 400 if filter_error else 200
 
 
 @set_maintain_bp.get("/set_maintain/<int:user_set_id>")

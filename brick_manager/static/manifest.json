@@ -1,7 +1,8 @@
 {
     "name": "Brick Manager",
     "short_name": "Brick Manager",
-    "description": "A comprehensive web application for managing brick collections, sets, and parts",
+    "description": "Bricks-Sammlung, Sets, Teile und Lagerorte lokal verwalten",
+    "lang": "de",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#f4f6fb",

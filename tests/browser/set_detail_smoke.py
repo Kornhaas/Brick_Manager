@@ -176,7 +176,7 @@ def verify_quantity_tab_navigation(page, origin, first):
 
 def detail_link(page, copy):
     return page.locator(f"#set-box-{copy.id}").get_by_role(
-        "link", name=f"View {BROWSER_SET_NAME}, Box {copy.id}"
+        "link", name=f"{BROWSER_SET_NAME}, Box {copy.id} öffnen"
     )
 
 
@@ -439,9 +439,9 @@ def verify_legacy_minifigure_wrapper(page, origin, first):
         "**/smoke-legacy-set-detail",
         lambda route: route.fulfill(
             status=200,
-            content_type="text/html",
+            content_type="text/html; charset=utf-8",
             body=f"""
-            <button class="view-details" data-user-set-id="{first.id}">View</button>
+            <button class="view-details" data-user-set-id="{first.id}">Öffnen</button>
             <button id="confirmStatusChange">Confirm</button>
             <div id="sets-table"></div>
             <section id="set-details">
@@ -456,7 +456,7 @@ def verify_legacy_minifigure_wrapper(page, origin, first):
         ),
     )
     page.goto(origin + "/smoke-legacy-set-detail")
-    page.get_by_role("button", name="View").click()
+    page.get_by_role("button", name="Öffnen").click()
     complete = field(page, COMPLETE_MINIFIG_PART_ID, "minifig_part_id")
     expect(complete).to_be_visible()
     expect(complete).to_have_value("1")
