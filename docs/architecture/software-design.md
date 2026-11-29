@@ -4,6 +4,19 @@
 
 Dieses Dokument beschreibt Implementierungsgrenzen und Änderungsverträge des bestehenden Systems. Für Systemkontext siehe [High-Level-Design](high-level-design.md), für Komponenten und Startverhalten die [Referenzarchitektur](reference-architecture.md). Verbindliche technische Entscheidungen stehen in [Architekturentscheidungen](decisions.md).
 
+## Boxnummernfilter der Fehlteile
+
+`missing_parts_filter_service.parse_box_filter` normalisiert positive Boxnummern,
+führende Nullen und gängige Bereichsstriche. Nur leerer Text liefert die leere
+Auswahl mit der Bedeutung „alle“. Ungültige Teilangaben, absteigende Bereiche
+und Auswahlen über 10.000 Nummern werden vollständig abgewiesen. Die vier
+lesenden Fehlteilrouten validieren vor der Datenabfrage: HTTP 400 mit einer
+HTML-Korrekturmöglichkeit beziehungsweise JSON-`error`. `set_filter` und die
+Rückgabeformen gültiger Anfragen bleiben kompatibel. Die Auswahl bezieht sich
+exakt auf `User_Set.id`, einschließlich Minifigurenteilen. Das AJAX-Nachladen
+der Kategorien verarbeitet `result.categories` aus dem bestehenden Objektvertrag.
+Es gibt keine Datenmigration oder Änderung persistierter Werte.
+
 ## Verantwortlichkeiten und Verträge
 
 | Bereich | Implementierung und Änderungsvertrag |

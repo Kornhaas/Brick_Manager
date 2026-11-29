@@ -14,6 +14,17 @@ Diese Übersicht beschreibt die dauerhaft vorhandenen Bereiche der Webanwendung.
 | Konfiguration | `/token_management` | API-Tokens verwalten |
 | Bauanleitungen | `/building_instructions` | Lokale Anleitungsdateien bereitstellen |
 
+## Fehlteile nach Boxnummern eingrenzen
+
+Der Boxnummernfilter auf `/missing_parts` verwendet die Nummer der Setkopie,
+nicht die Katalog-Setnummer oder einen Lagerplatz. `390-401` schließt beide
+Grenzen ein; Listen (`390;395,401`) und Kombinationen sind möglich. Kopierte
+Bereichsstriche wie `390–401` werden ebenfalls erkannt. Nur ein leeres Feld
+zeigt alle Sets. Ungültige oder absteigende Bereiche erhalten einen sichtbaren
+Hinweis; sie schalten den Filter nicht aus. Eine Auswahl ist auf 10.000
+Boxnummern begrenzt. Kategorien, Liste und Minifigurenteile verwenden denselben
+Filter; die Ersatzteilauswahl bleibt zusätzlich wirksam.
+
 ## Desktop-API
 
 Der Desktop-Client verwendet die versionierte API unter `/api/v1`. Sie stellt Teile, Setzuordnungen und Lagerorte bereit und erlaubt das Aktualisieren eigener Mengen und Lagerorte. Jeder Request verlangt einen konfigurierten Bearer-Key. Vertragsdetails und Sicherheitsvorgaben stehen in der [Referenzarchitektur](../architecture/reference-architecture.md) und in der [Konfiguration](../reference/configuration.md).
