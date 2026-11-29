@@ -122,6 +122,9 @@ jobs:
         # Test health endpoint
         docker exec test-container curl -f http://localhost:5000/health || exit 1
 
+        # Keep the source license notice in the published image.
+        docker exec test-container grep -Fq "MIT License" /app/LICENSE
+
         # Clean up
         docker stop test-container
 

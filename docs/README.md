@@ -32,6 +32,14 @@ Ist-Verhalten und Vorschläge klar kennzeichnen. Inhalte an genau einer fachlich
 - [Docker-Betrieb](guides/docker.md)
 - [Anwendungsfunktionen](guides/user-guide.md)
 
+## Mitwirken und Community
+
+- [Beiträge und Pull Requests](CONTRIBUTING.md)
+- [Verhaltenskodex](CODE_OF_CONDUCT.md)
+- [Barrierefreiheit und Rückmeldungen](ACCESSIBILITY.md)
+- [Sicherheitslücken privat melden](../SECURITY.md) und [Sicherheitsgrenzen](reference/security-policy.md)
+- [MIT-Lizenz des Quellcodes](../LICENSE)
+
 ## Planungsvorschläge
 
 - [GitHub-Qualität und visueller Auftritt](plans/github-quality-and-identity.md): überprüfte Einstellungen, priorisierte Schutzmaßnahmen, Browserprüfungen und Projektgestaltung; Empfehlungen klar vom umgesetzten Stand getrennt.

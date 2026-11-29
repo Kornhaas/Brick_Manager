@@ -1,4 +1,4 @@
-![Brick Manager – A home for your Bricks](brick_manager/static/brand/project-banner.svg)
+![Brick Manager – Ein Zuhause für deine Bricks](brick_manager/static/brand/project-banner.svg)
 
 # Brick Manager
 
@@ -6,9 +6,16 @@
 [![Python checks](https://github.com/Kornhaas/Brick_Manager/actions/workflows/python-app.yml/badge.svg?branch=main)](https://github.com/Kornhaas/Brick_Manager/actions/workflows/python-app.yml)
 [Dokumentation](docs/README.md) · [Benutzeranleitung](docs/guides/user-guide.md) · [Docker-Betrieb](docs/guides/docker.md)
 
-Brick Manager ist eine Flask-Anwendung zur Verwaltung einer Klemmbaustein-Sammlung: Sets, Teile, Minifiguren, Fehlteile, Lagerorte und Etiketten werden lokal in SQLite verwaltet. Rebrickable und Brickognize sind optionale externe Integrationen.
+Brick Manager ist eine Flask-Anwendung zur Verwaltung einer Bricks-Sammlung: Sets, Teile, Minifiguren, Fehlteile, Lagerorte und Etiketten werden lokal in SQLite verwaltet. Rebrickable und Brickognize sind optionale externe Integrationen.
 
 Die vollständige, gepflegte Dokumentation beginnt unter [docs/README.md](docs/README.md). Diese Datei bleibt bewusst im Repository-Root, weil Poetry sie als Paketbeschreibung verwendet.
+
+Beiträge sind willkommen: [Mitwirken](docs/CONTRIBUTING.md),
+[Verhaltenskodex](docs/CODE_OF_CONDUCT.md),
+[Barrierefreiheit](docs/ACCESSIBILITY.md) und
+[Sicherheitslücken privat melden](SECURITY.md).
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE); externe Katalogdaten,
+Bilder und Abhängigkeiten behalten ihre jeweiligen Nutzungsbedingungen.
 
 ## Schnellstart
 

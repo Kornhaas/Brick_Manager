@@ -1,0 +1,23 @@
+name: Verbesserung vorschlagen
+description: Eine Aufgabe oder einen Bedienablauf gezielt verbessern.
+title: "[Wunsch]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Aufgabe und bisheriges Problem
+      description: Was möchtest du erreichen und woran scheitert es aktuell?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Gewünschte Verbesserung
+      description: Beschreibe das gewünschte Ergebnis; ein fertiger Lösungsentwurf ist nicht nötig.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen und betroffene Bereiche
+      description: Optional; berücksichtige Tastatur, Mobilgeräte und vorhandene Sammlungsdaten.

@@ -2,6 +2,10 @@
 
 `docker-compose.yml` startet den Container `bricks-manager` mit persistenten Host-Verzeichnissen unter `data/`. Der Dienst veröffentlicht Port `5000` und verwendet einen Healthcheck auf `/health`.
 
+Das veröffentlichte Image enthält die Quellcode-Lizenz unter `/app/LICENSE`.
+Der Docker-Workflow prüft neben dem Gesundheitsendpunkt auch diesen
+MIT-Lizenzhinweis im gestarteten Testcontainer.
+
 ## Start
 
 ```powershell

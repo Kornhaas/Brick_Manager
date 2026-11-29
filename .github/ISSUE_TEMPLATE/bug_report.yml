@@ -1,0 +1,45 @@
+name: Fehler melden
+description: Einen reproduzierbaren Fehler in Brick Manager beschreiben.
+title: "[Fehler]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Bitte keine Tokens, Passwörter, .env-Dateien oder Sammlungssicherungen veröffentlichen. Sicherheitslücken privat über die Sicherheitsrichtlinie melden."
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Commit
+      description: Zum Beispiel die Image-Revision oder der Git-Commit.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Umgebung
+      description: Browser, Betriebssystem und Docker oder lokaler Start.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Schritte zum Reproduzieren
+      description: Welche Seite und welche Aktionen führen zum Fehler?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Tatsächliches Verhalten
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bereinigte Protokolle oder Screenshots
+      description: Optional; private Daten vor dem Hochladen entfernen.
