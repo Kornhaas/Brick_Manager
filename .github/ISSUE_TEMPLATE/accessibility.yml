@@ -1,0 +1,29 @@
+name: Barriere melden
+description: Probleme bei Tastatur-, Touch- oder assistiver Bedienung melden.
+title: "[Barriere]: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Betroffene Seite und Version
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Aufgabe, Schritte und Barriere
+      description: Was funktioniert nicht und wie sollte es funktionieren?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, Betriebssystem und Hilfsmittel
+      description: Zum Beispiel Tastatur, Screenreader, Zoomstufe oder Touchgerät.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Weitere Hinweise
+      description: Screenshots sind optional; keine privaten Sammlungs- oder Zugangsdaten hochladen.

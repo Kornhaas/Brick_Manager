@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Fragen und Austausch
+    url: https://github.com/Kornhaas/Brick_Manager/discussions
+    about: Für Fragen zur Anwendung und offene Ideen.
+  - name: Sicherheitslücke privat melden
+    url: https://github.com/Kornhaas/Brick_Manager/security/advisories/new
+    about: Sicherheitsdetails nicht in einem öffentlichen Issue veröffentlichen.

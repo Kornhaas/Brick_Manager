@@ -1,5 +1,37 @@
 # Projektlogbuch
 
+## 2026-11-29 – Community-Unterlagen und MIT-Lizenz
+
+**Ergebnis und Grund:** Die vorbereiteten deutschen Beitragsregeln,
+Verhaltens- und Barrierefreiheitshinweise werden zusammen mit drei Issue-
+Formularen und der PR-Vorlage integriert. `SECURITY.md` nennt den privaten
+Meldeweg und verweist auf die gepflegte Sicherheitsreferenz. Der API-Bearer-Key
+wird nicht als Schutz der gesamten Weboberfläche dargestellt; keine neuen
+pauschalen Ausschlüsse, akzeptierten Risiken oder Antwortfristen werden
+eingeführt. Die private Sicherheitsmeldung ist auf GitHub bereits aktiviert
+und wurde erneut geprüft. Der Policy-Resolver erkennt die Root-Richtlinie
+für `brick_manager/routes`.
+
+Die ausdrücklich gewählte MIT-Lizenz liegt im Repository und wird in Poetry
+angegeben. Docker kopiert den Lizenzhinweis nach `/app/LICENSE`; der vorhandene
+Container-Test prüft dessen Inhalt neben dem Gesundheitsendpunkt. README und
+zentraler Dokumentationsindex verlinken die Community-Einstiege. Bibliotheks-
+unterlagen und sonstige lokale Arbeiten bleiben separat erhalten.
+
+**Prüfgrenzen:** Kein neuer Sicherheits- oder WCAG-Audit, keine Änderung an
+Anwendungsrouten, Datenmodell oder Abhängigkeiten und keine Produktivdatenbank-
+operation. Sicherheitsreferenz, Docker-Anleitung und Qualitätsplan sind im
+selben Paket gepflegt; weitere Architektur-/Schemadokumente sind deshalb
+nicht betroffen. Vor der Integration meldete GitHub 28 % Community-Abdeckung;
+die Erkennung wird nach dem Merge erneut geprüft. Poetry bestätigt die
+Lockdatei und meldet weiterhin die vorhandene veraltete Metadatenstruktur.
+
+**Lokale Verifikation:** Vier Issue-/Kontakt-YAML-Dateien und das Docker-
+Workflow-YAML geprüft, Formulare auf eindeutige Feldkennungen und Pflichtfelder
+validiert. Elf Markdown-Dateien mit 133 lokalen Verweisen einschließlich
+Ankern sowie Lizenz- und Poetry-Metadaten geprüft. Der Resolver findet genau
+eine geltende Root-Sicherheitsrichtlinie; keine Richtlinie wurde abgewiesen.
+
 ## 2026-11-29 – Deutsche Oberfläche und gemeinsame Sammlungsfilter
 
 **Ergebnis und Grund:** Das bisher lokale Sprachpaket wird mit der gewünschten

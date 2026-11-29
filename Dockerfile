@@ -53,6 +53,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools \
 
 # Copy application code
 COPY brick_manager/ ./brick_manager/
+COPY LICENSE ./LICENSE
 COPY docker-entrypoint.sh ./
 
 # Create directories for mounted volumes with correct permissions

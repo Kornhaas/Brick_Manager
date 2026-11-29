@@ -14,6 +14,23 @@ umgestellten Repositoryeinstellungen.
 - Aktualisierte Containerpakete und fehlschlagender Trivy-Job bei Befunden;
   [Details und Grenzen](../guides/docker.md#sicherheitsupdates-des-images).
 
+## Community-Unterlagen
+
+Projektbeschreibung und Dokumentations-Homepage sind auf GitHub aktualisiert;
+die private Sicherheitsmeldung ist aktiviert und wurde am 29. November 2026
+erneut geprüft. Dieses Paket ergänzt
+[Beitragsregeln](../CONTRIBUTING.md), [Verhaltenskodex](../CODE_OF_CONDUCT.md),
+[Barrierefreiheitshinweise](../ACCESSIBILITY.md),
+[Sicherheitsrichtlinie](../../SECURITY.md), drei Issue-Formulare und eine
+PR-Vorlage. Die MIT-Lizenz wurde nach
+ausdrücklicher Auswahl des Projektinhabers aufgenommen und in Poetry angegeben.
+GitHub erkennt die neuen Dateien für die Community-Checkliste erst nach ihrer
+Übernahme auf den Standardbranch; die Erkennung wird nach dem Merge separat
+überprüft. Vor der Übernahme meldet die API 28 % Community-Abdeckung. Dies ist
+eine Messung des bisherigen Standardbranches, kein Zielwert. Die Sprache der aktiven
+Oberfläche ist gemäß [Sprachreferenz](../reference/terminology.md) deutsch.
+Die übrigen Empfehlungen bleiben getrennt von dieser Umsetzung.
+
 ## Priorität 1: vorhandene Schutzmaßnahmen wirksam machen
 
 | Beobachteter Stand | Empfehlung | Nutzen / Grenze |
