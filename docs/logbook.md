@@ -22,6 +22,13 @@ Produktivdatenbank geöffnet oder verändert, keine Migration. Benutzeranleitung
 Softwaredesign und Testanleitung beschreiben den Vertrag. GitHub-/Build-Ergebnis
 wird nach der Integration gesondert überprüft.
 
+**Umgebungsgrenze:** Der vollständige Windows-Lauf erreichte zunächst 782 grüne
+Tests und einen Symlink-Rechtefehler (WinError 1314). Nur dieser nachweislich
+fehlende Windows-Betriebssystemzugriff wird jetzt explizit als Skip ausgewiesen;
+andere Fehler bleiben Fehler. Die Linux-CI muss den Symlink-Test weiterhin
+vollständig ausführen. Ruff/Format, BasedPyright (0 Fehler) und 80 lokale
+Markdown-Verweise einschließlich Ankern sind geprüft.
+
 Das Logbuch dokumentiert abgeschlossene Arbeitsaufträge ab seiner Einführung. Frühere Berichte bleiben unter [Historie](history/README.md); historische Ergebnisse werden nicht nachträglich erfunden. Neuere Einträge stehen oben. Datum, Ergebnis, Grund, betroffene Dokumente, ausgeführte Prüfungen und offene Grenzen festhalten. Bei reinen Detailänderungen ohne Designauswirkung dies kurz begründen.
 
 ## 2026-11-22 – UI-Paket zur Integration auf main freigegeben

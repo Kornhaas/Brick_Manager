@@ -126,7 +126,12 @@ def test_rotation_preserves_unrelated_files_and_symlinks(tmp_path):
     for path in [old, unrelated, manual]:
         os.utime(path, (timestamp, timestamp))
     link = tmp_path / "brick_manager_20000101_010102.backup.db"
-    link.symlink_to(unrelated)
+    try:
+        link.symlink_to(unrelated)
+    except OSError as error:
+        if os.name == "nt" and error.winerror == 1314:
+            pytest.skip("Windows account lacks the symbolic-link privilege")
+        raise
     namespace = scheduler_functions(SimpleNamespace(logger=Mock()))
     namespace["cleanup_old_backups"](tmp_path)
     assert not old.exists()

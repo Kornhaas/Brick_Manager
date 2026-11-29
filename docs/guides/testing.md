@@ -2,6 +2,10 @@
 
 Die Suite nutzt pytest, eine temporäre SQLite-Datenbank, Flask-Testclients und gemockte externe HTTP-Grenzen. Die Konfiguration steht in `pytest.ini`, gemeinsame Fixtures in `brick_manager/tests/conftest.py`.
 
+Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
+Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
+dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
+
 ## Fehlteilfilter nach Boxnummern
 
 `test_missing_parts_filter.py` prüft 38 Fälle mit synthetischen Boxen innerhalb
