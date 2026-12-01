@@ -8,20 +8,27 @@ from models import (
     UserMinifigurePart,
     db,
 )
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 
 from services.missing_parts_filter_service import parse_box_filter
 
 
 def quantity_predicates():
-    missing = or_(
-        User_Set.parts_in_set.any(User_Parts.have_quantity < User_Parts.quantity),
-        User_Set.user_minifigure_parts.any(
-            UserMinifigurePart.have_quantity < UserMinifigurePart.quantity
+    sealed = User_Set.status == "sealed"
+    missing = and_(
+        User_Set.status.is_distinct_from("sealed"),
+        or_(
+            User_Set.parts_in_set.any(User_Parts.have_quantity < User_Parts.quantity),
+            User_Set.user_minifigure_parts.any(
+                UserMinifigurePart.have_quantity < UserMinifigurePart.quantity
+            ),
         ),
     )
-    has_parts = or_(User_Set.parts_in_set.any(), User_Set.user_minifigure_parts.any())
+    has_parts = or_(
+        sealed, User_Set.parts_in_set.any(), User_Set.user_minifigure_parts.any()
+    )
     owned = or_(
+        sealed,
         User_Set.parts_in_set.any(User_Parts.have_quantity > 0),
         User_Set.user_minifigure_parts.any(UserMinifigurePart.have_quantity > 0),
     )
@@ -62,6 +69,13 @@ def filter_set_query(query, filters, *, search=True):
     elif filters.get("completion") == "no-parts":
         query = query.filter(~owned)
     return query
+
+
+def filter_missing_set_query(query, filters, *, search=True):
+    """Share the sealed-copy exclusion across HTML and legacy JSON readers."""
+    return filter_set_query(query, filters, search=search).filter(
+        User_Set.status.is_distinct_from("sealed")
+    )
 
 
 def collection_themes():

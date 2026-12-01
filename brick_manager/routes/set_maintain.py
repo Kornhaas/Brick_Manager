@@ -200,7 +200,7 @@ def set_maintain():
             {
                 "user_set": user_set,
                 "completeness_percentage": completeness_percentage(
-                    total_have_quantity, total_quantity
+                    total_have_quantity, total_quantity, user_set.status
                 ),
                 "theme_name": row_theme_name,
                 "set_name": set_name,
@@ -288,7 +288,9 @@ def set_details(user_set_id):
             confirmed = apply_set_edits(user_set, drafts)
             if request.is_json:
                 totals = set_quantity_totals([user_set_id])[user_set_id]
-                progress = completeness_percentage(totals["owned"], totals["required"])
+                progress = completeness_percentage(
+                    totals["owned"], totals["required"], user_set.status
+                )
             db.session.commit()
         except InvalidSetField as error:
             db.session.rollback()

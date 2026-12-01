@@ -3,6 +3,7 @@
 {% set drafts = draft_values | default({}) %}
 {% set errors = field_errors | default({}) %}
 {% set catalog = user_set.template_set %}
+{% set sealed = detail_data.status == 'sealed' %}
 {% set set_name = catalog.name if catalog else user_set.set_num %}
 {% macro preview_image(url, name, width, height) %}
 <button type="button" class="image-preview" data-image-name="{{ name }}" aria-label="Bild vergrößern: {{ name }}">
@@ -26,19 +27,19 @@
 {% if parts %}
 {% for color_name, color_parts in parts | groupby('color', case_sensitive=True) %}
 {% set progress = namespace(complete=0) %}
-{% for part in color_parts %}{% if part.have_quantity == part.quantity %}{% set progress.complete = progress.complete + 1 %}{% endif %}{% endfor %}
+{% for part in color_parts %}{% if sealed or part.have_quantity == part.quantity %}{% set progress.complete = progress.complete + 1 %}{% endif %}{% endfor %}
 <details class="color-group" data-color-group="{{ kind }}:{{ scope }}:{{ color_name }}" data-color-name="{{ color_name }}" open>
 <summary>{{ swatch(color_parts[0]) }} <span class="color-group-name">{{ color_name }}</span>{% if color_parts[0].color_transparent %}<span class="color-property">transparent</span>{% endif %}
     <span class="color-group-progress" data-color-progress>{{ progress.complete }} von {{ color_parts | length }} vollständig</span>
 </summary>
 <div class="parts-scroll" role="region" tabindex="0" aria-label="{{ group_name }} · {{ color_name }}">
     <table class="detail-table">
-        <thead><tr><th scope="col">Teil</th><th scope="col">Farbe</th><th scope="col">Soll</th><th scope="col">Vorhanden</th><th scope="col">Lagerort</th></tr></thead>
+        <thead><tr><th scope="col">Teil</th><th scope="col">Farbe</th><th scope="col">Soll</th><th scope="col" data-owned-heading>{{ 'Einzeln erfasst' if sealed else 'Vorhanden' }}</th><th scope="col">Lagerort</th></tr></thead>
         <tbody>
         {% for part in color_parts %}
         {% set key = ('minifig_part_id_' if kind == 'minifig' else 'part_id_') ~ part.id %}
         {% set amount = drafts.get(key, part.have_quantity) %}
-        <tr data-part-row data-kind="{{ kind }}" data-quantity-state="{{ 'invalid' if key in errors else 'complete' if amount | string == part.quantity | string else 'missing' }}" data-search="{{ group_name }} {{ part.name }} {{ part.part_num }} {{ part.category }} {{ part.color }}">
+        <tr data-part-row data-kind="{{ kind }}" data-quantity-state="{{ 'invalid' if key in errors else 'complete' if sealed or amount | string == part.quantity | string else 'missing' }}" data-search="{{ group_name }} {{ part.name }} {{ part.part_num }} {{ part.category }} {{ part.color }}">
             <th scope="row"><div class="part-identity">
                 {% if part.part_img_url %}{{ preview_image(part.part_img_url, part.name ~ ' · ' ~ part.part_num, 48, 48) }}{% endif %}
                 <div>{{ part.name }} <small>{{ part.part_num }} · {{ part.category }}</small></div>
@@ -50,7 +51,7 @@
                        aria-label="{{ part.name }} ({{ part.part_num }}), {{ part.color }}, Soll {{ part.quantity }} – vorhanden"
                        aria-describedby="error-{{ key }}" {% if key in errors %}aria-invalid="true"{% endif %}>
                 <small id="error-{{ key }}" class="field-error">{{ errors.get(key, '') }}{% if key in errors %} (Eingabe „{{ drafts.get(key, '') }}“){% endif %}</small>
-                <small class="quantity-label" data-quantity-label>{{ 'Eingabe prüfen' if key in errors else '✓ Vollständig' if part.have_quantity == part.quantity else (part.quantity - part.have_quantity) | string ~ ' fehlen' }}</small>
+                <small class="quantity-label" data-quantity-label>{{ 'Eingabe prüfen' if key in errors else '✓ Originalverpackt' if sealed else '✓ Vollständig' if part.have_quantity == part.quantity else (part.quantity - part.have_quantity) | string ~ ' fehlen' }}</small>
             </td>
             <td>{{ part.location | ui_location }}</td>
         </tr>
@@ -99,8 +100,9 @@
                     </select>
                     <small id="error-status" class="field-error">{{ errors.get('status', '') }}</small>
                 </div>
-                <div><strong>Gespeicherter Teilefortschritt</strong><p id="detail-progress">{{ detail_data.completeness_percentage }} %</p></div>
+                <div><strong>Gespeicherte Vollständigkeit</strong><p id="detail-progress">{{ detail_data.completeness_percentage }} %</p></div>
             </div>
+            <p id="sealed-inventory-note" class="alert alert-info" {% if not sealed %}hidden{% endif %}>Originalverpackte Sets gelten als 100 % vollständig und erscheinen nicht unter Fehlteile. Die Mengenfelder zeigen weiterhin deine gespeicherten Einzelzählungen. Diese werden wieder für Fehlteile verwendet, wenn du den Setstatus änderst.</p>
             <section aria-labelledby="inventory-heading">
                 <h2 id="inventory-heading">Teilebestand</h2>
                 <p>Tab / Umschalt+Tab wechselt direkt zwischen Mengenfeldern. Enter speichert und führt zum nächsten Mengenfeld.</p>
@@ -175,5 +177,5 @@
     </div>
 {% endblock %}
 {% block page_scripts %}
-<script defer src="{{ url_for('static', filename='js/set_detail.js', v='quantity-tab-3') }}"></script>
+<script defer src="{{ url_for('static', filename='js/set_detail.js', v='sealed-1') }}"></script>
 {% endblock %}

@@ -16,6 +16,16 @@ Diese Übersicht beschreibt die dauerhaft vorhandenen Bereiche der Webanwendung.
 
 ## Gemeinsame Filter für Setpflege und Fehlteile
 
+**Originalverpackte Sets gelten als 100 % vollständig.** Sie erscheinen nicht
+unter Fehlteile, auch wenn ältere gespeicherte Einzelzählungen noch auf 0
+stehen. Das gilt für reguläre Teile, Ersatzteile und Minifigurenteile. Setpflege,
+Bestandsfilter und Dashboard berücksichtigen diesen Status ebenso.
+
+In der Setdetailseite heißen die Mengen bei diesem Status **Einzeln erfasst**;
+ein Hinweis erklärt den Unterschied zur Vollständigkeit des originalverpackten
+Sets. Die bisherigen Zählmengen werden nicht überschrieben. Nach einem Wechsel
+zu einem anderen Setstatus gelten diese Mengen wieder für die Fehlteilermittlung.
+
 Setpflege und Fehlteile verwenden dieselbe Filterleiste. Der Boxnummernfilter
 auf `/set_maintain` und `/missing_parts` verwendet die Nummer der Setkopie,
 nicht die Katalog-Setnummer oder einen Lagerplatz. `390-401` schließt beide

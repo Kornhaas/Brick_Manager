@@ -249,6 +249,8 @@ def get_local_missing_parts(include_spare=False, include_minifig=True):
         user_sets = User_Set.query.all()
 
         for user_set in user_sets:
+            if getattr(user_set, "status", None) == "sealed":
+                continue
             if not hasattr(user_set, "parts_in_set") or user_set.parts_in_set is None:
                 continue
 
@@ -274,6 +276,11 @@ def get_local_missing_parts(include_spare=False, include_minifig=True):
             user_minifigure_parts = UserMinifigurePart.query.all()
 
             for minifig_part in user_minifigure_parts:
+                if (
+                    getattr(getattr(minifig_part, "user_set", None), "status", None)
+                    == "sealed"
+                ):
+                    continue
                 if minifig_part.quantity > minifig_part.have_quantity:
                     # Skip spare parts if not requested
                     if not include_spare and getattr(minifig_part, "is_spare", False):
@@ -316,6 +323,11 @@ def get_local_missing_minifigure_parts(include_spare=False):
         user_minifigure_parts = UserMinifigurePart.query.all()
 
         for minifig_part in user_minifigure_parts:
+            if (
+                getattr(getattr(minifig_part, "user_set", None), "status", None)
+                == "sealed"
+            ):
+                continue
             if minifig_part.quantity > minifig_part.have_quantity:
                 # Skip spare parts if not requested
                 if not include_spare and getattr(minifig_part, "is_spare", False):

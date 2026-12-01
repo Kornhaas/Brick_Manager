@@ -64,13 +64,19 @@
 
   function quantityState(input) {
     if (!/^\d+$/.test(input.value) || !input.validity.valid) return 'invalid';
+    if (byId('detail-status').dataset.saved === 'sealed') return 'complete';
     return Number(input.value) === Number(input.dataset.required) ? 'complete' : 'missing';
   }
   function updateQuantityVisuals() {
+    const sealed = byId('detail-status').dataset.saved === 'sealed';
+    byId('sealed-inventory-note').hidden = !sealed;
+    for (const heading of form.querySelectorAll('[data-owned-heading]')) {
+      heading.textContent = sealed ? 'Einzeln erfasst' : 'Vorhanden';
+    }
     for (const { input, row } of rows) {
       const value = quantityState(input);
       row.dataset.quantityState = value;
-      row.querySelector('[data-quantity-label]').textContent = value === 'complete' ? '✓ Vollständig'
+      row.querySelector('[data-quantity-label]').textContent = value === 'complete' ? (sealed ? '✓ Originalverpackt' : '✓ Vollständig')
         : value === 'invalid' ? 'Eingabe prüfen'
         : Number(input.dataset.required) - Number(input.value) + ' fehlen';
     }
@@ -168,6 +174,7 @@
       const owned = quantities.reduce((sum, input) => sum + Number(input.dataset.saved), 0);
       const required = quantities.reduce((sum, input) => sum + Number(input.dataset.required), 0);
       percentage = required ? owned / required * 100 : 0;
+      if (byId('detail-status').dataset.saved === 'sealed') percentage = 100;
     }
     byId('detail-progress').textContent = percentage.toLocaleString('de', { maximumFractionDigits: 2 }) + ' %';
   }
