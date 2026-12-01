@@ -2,7 +2,7 @@
 {% from "ui_macros.html" import page_header, empty_state %}
 {% from "collection_filters.html" import collection_filters with context %}
 {% block title %}Fehlteile{% endblock %}
-{% block page_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/missing_parts.css', v='shared-filters-1') }}">{% endblock %}
+{% block page_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/missing_parts.css', v='group-switch-1') }}">{% endblock %}
 {% block content %}
 <div class="bm-workspace">
     {{ page_header('Fehlteile', 'Teile', 'Finde fehlende Teile, ordne die Liste nach deiner Arbeitsweise und zähle direkt weiter.', 'bricks') }}
@@ -11,7 +11,17 @@
     <section id="missing-results" data-quantity-workspace aria-label="Gefilterte Fehlteile">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div><h2 class="h5 mb-1">{{ inventory.total }} fehlende Positionen in {{ inventory.boxes }} Boxen</h2><p class="text-muted mb-0">{{ inventory.missing_quantity }} Teile fehlen insgesamt. Mengenänderungen werden automatisch gespeichert.</p></div>
-            {% if groups and filters.group %}<div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary btn-sm" data-group-action="open">Alle Gruppen öffnen</button><button type="button" class="btn btn-outline-secondary btn-sm" data-group-action="close">Alle Gruppen schließen</button></div>{% endif %}
+        </div>
+        <div class="missing-group-toolbar mb-3">
+            <nav class="missing-group-switch" aria-label="Teilegruppierung">
+                <span>Gruppieren nach</span>
+                <div class="btn-group">
+                    {% for mode, caption in [('category', 'Kategorie'), ('color', 'Farbe')] %}
+                    <a class="btn btn-outline-primary{% if filters.group == mode %} active{% endif %}" href="{{ page_url(1, group=mode) }}" data-missing-group="{{ mode }}" {% if filters.group == mode %}aria-current="true"{% endif %}>{{ caption }}</a>
+                    {% endfor %}
+                </div>
+            </nav>
+            {% if groups and filters.group %}<div class="missing-group-actions"><button type="button" class="btn btn-outline-secondary btn-sm" data-group-action="open">Alle Gruppen öffnen</button><button type="button" class="btn btn-outline-secondary btn-sm" data-group-action="close">Alle Gruppen schließen</button></div>{% endif %}
         </div>
         <div id="feedback" class="alert alert-info d-none" role="status" aria-live="polite"><span id="quantity-status"></span> <button type="button" id="quantity-retry" class="btn btn-outline-primary btn-sm" hidden>Erneut versuchen</button></div>
         {% for group in groups %}
@@ -54,6 +64,6 @@
 {% endblock %}
 {% block page_scripts %}
 <script src="{{ url_for('static', filename='js/collection_filters.js', v='1') }}" defer></script>
-<script src="{{ url_for('static', filename='js/detail_quantities.js', v='missing-groups-1') }}" defer></script>
-<script src="{{ url_for('static', filename='js/missing_parts.js', v='1') }}" defer></script>
+<script src="{{ url_for('static', filename='js/detail_quantities.js', v='quantity-guard-2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/missing_parts.js', v='group-switch-1') }}" defer></script>
 {% endblock %}

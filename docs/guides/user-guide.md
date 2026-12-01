@@ -45,7 +45,15 @@ Speichern und Zurückgehen aus einem Set erhalten.
 
 Die Setpflege gruppiert nach Thema. Fehlteile lassen sich außerdem nach
 Kategorie, Farbe oder Box ordnen; Gruppen sind einzeln oder gemeinsam
-auf-/zuklappbar. Mengenänderungen werden automatisch gespeichert. Bei einem
+auf-/zuklappbar. Direkt über der Teileliste wechselt **Gruppieren nach:
+Kategorie | Farbe** mit einem Klick die Ansicht; die aktive Auswahl ist markiert.
+Der Wechsel übernimmt die Filter und startet auf der ersten Ergebnisseite.
+Weitere Gruppierungen stehen oben im Feld **Gruppierung** zur Verfügung.
+Laufende, fehlgeschlagene oder ungültige Mengeneingaben blockieren den Wechsel,
+bis sie bestätigt oder korrigiert sind. Auch die Rückkehr zur vorher gespeicherten
+gültigen Menge gibt den Wechsel wieder frei.
+
+Mengenänderungen werden automatisch gespeichert. Bei einem
 Fehler bleibt deine Eingabe stehen und **Erneut versuchen** wiederholt das
 Speichern. Solange Änderungen offen sind, wird kein neuer Filterlauf gestartet.
 Vollständige Zeilen bleiben bis zum nächsten Filterlauf sichtbar; dabei werden

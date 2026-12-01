@@ -51,7 +51,7 @@
             </select>
         </div>
         <div class="col-lg-4">
-            <label for="group-filter" class="form-label">Organisation</label>
+            <label for="group-filter" class="form-label">{{ 'Gruppierung' if missing else 'Organisation' }}</label>
             <select class="form-select" id="group-filter" name="group">
                 <option value="" {% if not filters.group %}selected{% endif %}>Ohne Gruppierung</option>
                 <option value="theme" {% if filters.group == 'theme' %}selected{% endif %}>Nach Thema gruppieren</option>

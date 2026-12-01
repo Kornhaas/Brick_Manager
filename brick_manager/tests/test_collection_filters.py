@@ -1,10 +1,20 @@
 """One filter language and presentation for set copies and missing inventory."""
 
 import re
+from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from models import RebrickableSets, RebrickableThemes, User_Parts, User_Set, db
+from models import (
+    RebrickableColors,
+    RebrickablePartCategories,
+    RebrickableParts,
+    RebrickableSets,
+    RebrickableThemes,
+    User_Parts,
+    User_Set,
+    db,
+)
 
 from brick_manager.tests.test_missing_parts_filter import seed_missing_boxes
 from brick_manager.tests.test_set_detail import DetailMarkup
@@ -13,6 +23,80 @@ from brick_manager.tests.test_set_detail import DetailMarkup
 @pytest.fixture
 def boxes():
     seed_missing_boxes()
+
+
+class GroupingLinks(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.links = {}
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "a" and "data-missing-group" in attributes:
+            self.links[attributes["data-missing-group"]] = attributes
+
+
+@pytest.mark.parametrize("group", ["category", "color"])
+def test_missing_group_switches_keep_filters_and_reset_page(client, boxes, group):
+    filters = dict(
+        box_id="389;390-401",
+        q="Brick",
+        theme="Test theme",
+        status="unknown",
+        completion="incomplete",
+        label="not-printed",
+        include_spare="false",
+        per_page=25,
+        page=2,
+        group=group,
+    )
+    response = client.get("/missing_parts", query_string=filters)
+    links = GroupingLinks(response.text).links
+    assert set(links) == {"category", "color"}
+    assert links[group]["aria-current"] == "true"
+    alternate = "color" if group == "category" else "category"
+    assert "aria-current" not in links[alternate]
+    query = parse_qs(urlsplit(links[alternate]["href"]).query)
+    assert query == {
+        key: [str(value)]
+        for key, value in {**filters, "group": alternate, "page": 1}.items()
+    }
+    regrouped = client.get(links[alternate]["href"])
+    assert regrouped.status_code == 200
+    assert regrouped.text.count('class="missing-row"') == 8
+    assert GroupingLinks(regrouped.text).links[alternate]["aria-current"] == "true"
+
+
+@pytest.mark.parametrize(
+    "group,titles", [("category", {"Bricks", "Plates"}), ("color", {"Red", "Blue"})]
+)
+def test_missing_group_switch_organizes_the_same_positions(
+    client, boxes, group, titles
+):
+    db.session.add_all(
+        [
+            RebrickableColors(id=2, name="Blue", rgb="0055BF", is_trans=False),
+            RebrickablePartCategories(id=2, name="Plates"),
+        ]
+    )
+    db.session.flush()
+    db.session.add(RebrickableParts(part_num="3020", name="Plate", part_cat_id=2))
+    db.session.flush()
+    part = User_Parts.query.filter_by(user_set_id=389, is_spare=False).one()
+    part.color_id, part.part_num = 2, "3020"
+    db.session.commit()
+    response = client.get(
+        "/missing_parts",
+        query_string={"box_id": "389;390", "group": group, "include_spare": "false"},
+    )
+    assert response.status_code == 200
+    assert set(re.findall(r"<summary>(.*?) <span", response.text)) == titles
+    assert response.text.count('class="missing-row"') == 4
+    assert {int(box) for box in re.findall(r'data-box-id="(\d+)"', response.text)} == {
+        389,
+        390,
+    }
 
 
 @pytest.mark.parametrize(

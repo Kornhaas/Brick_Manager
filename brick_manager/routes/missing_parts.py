@@ -764,10 +764,16 @@ def missing_parts():
                 groups.append({"title": title, "items": []})
             groups[-1]["items"].append(item)
 
-    def page_url(number):
+    def page_url(number, *, group=None):
         return url_for(
             "missing_parts.missing_parts",
-            **{**filters, "page": number, "sort": None, "direction": None},
+            **{
+                **filters,
+                **({"group": group} if group is not None else {}),
+                "page": number,
+                "sort": None,
+                "direction": None,
+            },
             _anchor="missing-results",
         )
 

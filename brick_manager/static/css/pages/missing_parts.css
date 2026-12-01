@@ -1,4 +1,8 @@
 /* Shared filters use design-system.css; these rules belong to missing inventory. */
+.missing-group-toolbar, .missing-group-switch, .missing-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.missing-group-toolbar { justify-content: space-between; }
+.missing-group-switch > span { font-weight: 600; }
+.missing-group-switch .btn { min-height: 44px; display: inline-flex; align-items: center; }
 .missing-group { background: var(--bm-surface, #fff); border: 1px solid var(--bm-border, #d5deef); border-radius: 14px; margin-bottom: 1rem; overflow: hidden; }
 .missing-group > summary { padding: 1rem; font-weight: 700; cursor: pointer; background: #f1f4fa; }
 .missing-group > summary > span { margin-left: .75rem; font-size: .85rem; font-weight: 400; }

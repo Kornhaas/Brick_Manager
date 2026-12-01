@@ -59,7 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         invalid.delete(key); input.setAttribute('aria-invalid', 'false');
-        if (!busy && change.new_quantity === Number(input.dataset.original)) return;
+        if (!busy && change.new_quantity === Number(input.dataset.original)) {
+            if (!pending.size) report(invalid.size ? 'invalid' : 'saved', invalid.size ? 'Nicht gespeichert: Gib eine ganze Zahl ab 0 ein.' : 'Keine offenen Mengenänderungen.');
+            return;
+        }
         pending.set(key, {input, change}); save();
     });
     retry.addEventListener('click', save);

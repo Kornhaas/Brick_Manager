@@ -1021,3 +1021,26 @@ beschreiben die Regel und ihre Nachweise.
 Keine Migration, kein Zugriff auf die Produktivdatenbank, kein Live-Abgleich
 und kein Neustart des Servers. Bereits bestehende Remote-Fehlteile und historische
 Dashboard-Snapshots werden nicht rückwirkend geändert. Ein laufender Server benötigt die aktualisierte Codeversion.
+
+## 2026-12-01 – Direkter Wechsel zwischen Kategorie und Farbe
+
+Die bisher im Dropdown versteckte Farbgruppierung ist in den Fehlteilen nun
+zusätzlich über sichtbare Kategorie-/Farbe-Links direkt über der Liste erreichbar.
+Die aktive Auswahl ist markiert, weitere Optionen bleiben im Dropdown
+„Gruppierung“. Filter werden übernommen, die Ergebnisse beginnen beim Wechsel
+auf Seite 1. Mit JavaScript gilt auch der aktuelle Filterentwurf; native Links
+funktionieren ohne JavaScript mit den angewandten Filtern. Der bestehende Schutz
+vor Navigation bei unbestätigten Mengen wird weiter genutzt. Ein dabei gefundener
+Fehler wurde korrigiert: Das Zurücksetzen einer ungültigen Eingabe auf ihre
+bestätigte Menge gibt die Navigation wieder frei, ohne erneut schreiben zu müssen.
+
+Verifiziert: zunächst zwei fehlschlagende Link-Regressionen und ein roter
+JavaScript-Fall zur Wiederfreigabe; anschließend 152 fokussierte pytest-Tests
+und 30 JavaScript-Tests erfolgreich. Browserprüfungen bei 1440/390 Pixeln
+bestanden einschließlich Kategorie-/Farbe-Wechsel, Filterentwurf, Tastatur,
+Neuladen/Zurück, laufender Speicherung, 503/Wiederholung, ungültiger Menge und
+Korrektur. Native Gruppierungslinks zusätzlich ohne JavaScript geprüft.
+Ruff und BasedPyright ohne Befund. Benutzeranleitung, Softwaredesign und
+Testanleitung wurden aktualisiert; lokale Markdown-Ziele geprüft.
+Keine Migration, kein Zugriff auf die Produktivdatenbank und kein Live-Abgleich.
+Die Änderung ist auf Nutzerwunsch für den Merge auf main vorgesehen.
