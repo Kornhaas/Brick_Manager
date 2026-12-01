@@ -17,6 +17,27 @@ kompatibel und liefern zusätzlich die eindeutige Mengenzeilenkennung.
 
 ## Gemeinsame Sammlungsfilter und Fehlteilprojektion
 
+### Originalverpackte Setkopien
+
+`sealed` garantiert in der Leseauswertung vollständigen Besitz unabhängig von
+älteren Einzelzählungen. `collection_ownership_service.effective_owned_quantity`
+liefert dafür die Sollmenge im SQL-Aggregat; Setpflege und Dashboard verwenden
+diese Projektion. Gemeinsame Bestandsfilter behandeln auch originalverpackte
+Kopien ohne Inventarzeilen als vollständig. Fehlteil-HTML und die drei bisherigen
+JSON-Lesewege schließen sie über `filter_missing_set_query` aus. Die lokale
+Fehlteilermittlung für Rebrickable schließt sie ebenfalls aus beiden Mengenmodellen
+aus; bestehende Remote-Einträge werden durch diese Änderung nicht automatisch bereinigt.
+
+Detail-JSON und Mengenfelder behalten die gespeicherten Einzelzählungen.
+Der Setfortschritt ist bei `sealed` 100 %, die Detailansicht kennzeichnet Mengen
+als Einzelzählungen und zeigt keine Fehlmarkierungen für gültige Mengen.
+Nach bestätigtem Statuswechsel aktualisiert das JavaScript Hinweis, Spaltenkopf,
+Zeilenstatus und Fortschritt. Andere Statuswerte behalten ihre bisherige
+Zählmengenlogik. Statuswechsel füllen keine Mengen auf; weder Datenmigration
+noch Bestandskorrektur sind erforderlich.
+
+### Gemeinsame Darstellung und Abfragen
+
 `collection_filters.html` besitzt die gemeinsame GET-Filterleiste;
 `collection_filters.js` markiert Entwürfe und verhindert den Filterwechsel bei
 offenen Mengenänderungen. Suche, Boxnummern, Thema, Status, Teilebestand,

@@ -16,7 +16,7 @@ from models import (
 from sqlalchemy import or_
 from sqlalchemy.orm import QueryableAttribute, joinedload
 
-from services.collection_filter_service import filter_set_query
+from services.collection_filter_service import filter_missing_set_query
 from services.set_navigation_service import DEFAULT_FILTERS, list_parameters
 
 
@@ -72,7 +72,7 @@ def group_title(part, copy, group):
 
 def missing_inventory_page(filters):
     # Search may also match the part/color here; other filters retain set semantics.
-    selected_copies = filter_set_query(
+    selected_copies = filter_missing_set_query(
         User_Set.query.join(
             RebrickableSets, User_Set.set_num == RebrickableSets.set_num
         ),

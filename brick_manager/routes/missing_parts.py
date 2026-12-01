@@ -19,7 +19,10 @@ from models import (
     UserMinifigurePart,
     db,
 )
-from services.collection_filter_service import collection_themes, filter_set_query
+from services.collection_filter_service import (
+    collection_themes,
+    filter_missing_set_query,
+)
 from services.missing_inventory_service import (
     group_title,
     missing_filter_values,
@@ -67,7 +70,7 @@ def requested_box_filter():
 
 def selected_copy_query(set_filter):
     values = missing_filter_values({**request.args, "box_id": set_filter})
-    return filter_set_query(
+    return filter_missing_set_query(
         User_Set.query.join(
             RebrickableSets, User_Set.set_num == RebrickableSets.set_num
         ),

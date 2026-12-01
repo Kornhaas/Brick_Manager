@@ -105,7 +105,9 @@ def _sort_parts(parts):
     return parts
 
 
-def completeness_percentage(owned, required):
+def completeness_percentage(owned, required, status=None):
+    if status == "sealed":
+        return 100
     return round((owned / required) * 100, 2) if required else 0
 
 
@@ -169,7 +171,9 @@ def inventory_details(user_set, *, include_unassigned=False, include_visuals=Fal
         "set_img_url": (user_set.template_set and user_set.template_set.img_url)
         or "/static/default_image.png",
         "status": user_set.status,
-        "completeness_percentage": completeness_percentage(owned, required),
+        "completeness_percentage": completeness_percentage(
+            owned, required, user_set.status
+        ),
     }
     if include_unassigned:
         details["unassigned_minifig_parts"] = _sort_parts(

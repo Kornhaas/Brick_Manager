@@ -8,6 +8,24 @@ dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
 ## Fehlteilfilter nach Boxnummern
 
+`test_sealed_status.py` umfasst 25 Tests einschließlich 20 neuer Regressionen
+für originalverpackte Kopien mit alten Null-/Teilzählmengen: HTML und alle
+Fehlteil-JSON-Lesewege, reguläre/Ersatz-/Minifigurenteile, gemischte Boxauswahl,
+Bestandsfilter, Setfortschritt, Dashboard, lokale Sync-Lesewege sowie Statuswechsel
+ohne Überschreiben der Einzelzählungen. Elf der ersten zwölf neuen Fälle
+scheiterten am alten Code; der bereits korrekte Rückwechsel blieb grün.
+
+`tests/browser/sealed_inventory_smoke.py` prüft Box 389 in einer synthetischen
+Sammlung bei 1440/390 Pixeln: keine Fehlpositionen, volle Summen, erklärter
+Einzelzählstand, Abweichungsfilter und Speichern beider Statuswechsel ohne
+Neuladen der Detailseite. Externe Requests sind blockiert. Die Prüfung verwendet
+die Test-App und keine Produktivdaten; sie führt keinen Rebrickable-Abgleich aus.
+
+```powershell
+poetry run pytest --no-cov -q brick_manager/tests/test_sealed_status.py
+poetry run python tests/browser/sealed_inventory_smoke.py
+```
+
 `test_missing_parts_filter.py` prüft 38 Fälle mit synthetischen Boxen innerhalb
 und außerhalb von `390-401`: beide Grenzen, Einzelnummern, führende Nullen,
 Listen, kopierte Bereichsstriche, Minifigurenteile, Ersatzteile sowie leere und

@@ -1,7 +1,9 @@
 """Page-scoped scalar collection summaries without materializing inventories."""
 
-from models import User_Parts, UserMinifigurePart, db
+from models import User_Parts, User_Set, UserMinifigurePart, db
 from sqlalchemy import func
+
+from services.collection_ownership_service import effective_owned_quantity
 
 
 def set_quantity_totals(set_ids):
@@ -15,8 +17,9 @@ def set_quantity_totals(set_ids):
             db.session.query(
                 model.user_set_id,
                 func.coalesce(func.sum(model.quantity), 0),
-                func.coalesce(func.sum(model.have_quantity), 0),
+                func.coalesce(func.sum(effective_owned_quantity(model)), 0),
             )
+            .join(User_Set, model.user_set_id == User_Set.id)
             .filter(model.user_set_id.in_(identifiers))
             .group_by(model.user_set_id)
             .all()

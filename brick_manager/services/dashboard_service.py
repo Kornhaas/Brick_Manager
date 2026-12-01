@@ -15,7 +15,10 @@ from models import (
     UserMinifigurePart,
     db,
 )
-from sqlalchemy import case, func, or_
+from sqlalchemy import case, func
+
+from services.collection_filter_service import quantity_predicates
+from services.collection_ownership_service import effective_owned_quantity
 
 STATUS_LABELS = {
     "unknown": "Unknown",
@@ -29,15 +32,16 @@ STATUS_LABELS = {
 
 
 def _quantity_totals(model, *, exclude_non_loose=False):
+    owned_quantity = effective_owned_quantity(model)
     query = db.session.query(
-        func.coalesce(func.sum(model.have_quantity), 0),
+        func.coalesce(func.sum(owned_quantity), 0),
         func.coalesce(func.sum(model.quantity), 0),
         func.coalesce(
             func.sum(
                 case(
                     (
-                        model.quantity > model.have_quantity,
-                        model.quantity - model.have_quantity,
+                        model.quantity > owned_quantity,
+                        model.quantity - owned_quantity,
                     ),
                     else_=0,
                 )
@@ -64,12 +68,7 @@ def build_dashboard_data():
         _quantity_totals(UserMinifigurePart, exclude_non_loose=True)
     )
 
-    missing_set_condition = or_(
-        User_Set.parts_in_set.any(User_Parts.have_quantity < User_Parts.quantity),
-        User_Set.user_minifigure_parts.any(
-            UserMinifigurePart.have_quantity < UserMinifigurePart.quantity
-        ),
-    )
+    missing_set_condition, _, _ = quantity_predicates()
     total_sets = User_Set.query.count()
     incomplete_sets = User_Set.query.filter(missing_set_condition).count()
     complete_sets = max(total_sets - incomplete_sets, 0)

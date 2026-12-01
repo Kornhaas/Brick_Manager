@@ -994,3 +994,30 @@ Die zuvor ausdrücklich benannte Datei `brick_manager/instance/brick_manager.db`
 **Prüfung:** Alle sieben Skills wurden mit dem Skill-Validator erfolgreich geprüft. Die sieben Agentendateien wurden als TOML gelesen und ihre erforderlichen Felder und Skill-Verweise geprüft. Lokale Markdown-Verweise der betroffenen Dokumente und `git diff --check` wurden geprüft. Die neuen Designdokumente wurden anhand der Referenzarchitektur sowie der Teile-Lagerort-Route und Test-Fixtures abgeglichen. Es wurden keine Anwendungstests für diese Dokumentations-/Konfigurationsänderung ausgeführt.
 
 **Offene Grenzen:** Die tatsächliche Agentenerkennung und Ausführung in einer neuen Codex-Client-Sitzung ist weiterhin ungeprüft. Diese Arbeit umfasst keinen vollständigen Architektur-, Usability- oder Sicherheitsaudit. Anwendungscode und persistierte Sammlungsdaten wurden nicht verändert.
+
+## 2026-12-01 – Originalverpackte Sets ohne falsche Fehlteile
+
+Der gemeldete Fall Box 389 wurde mit isolierten Testdaten nachgestellt:
+Status `sealed`, aber alte Einzelzählungen auf 0. Die Fehlteilansicht wertete
+bisher ausschließlich diese Mengen aus. Originalverpackte Kopien werden nun
+in HTML, den bisherigen Fehlteil-JSON-Lesewegen und den lokalen Lesewegen des
+Rebrickable-Abgleichs ausgeschlossen. Setpflege, Bestandsfilter, Detailfortschritt
+und Dashboard berücksichtigen vollständigen Besitz. Die Detailseite erklärt
+die erhaltenen Einzelzählungen und aktualisiert die Darstellung nach dem Speichern.
+Andere Statuswerte behalten ihre bisherige Mengenlogik. Beim Öffnen oder
+Statuswechsel werden Zählmengen nicht automatisch überschrieben.
+
+Verifiziert: zunächst 11 fehlschlagende Regressionen am alten Code; anschließend
+858 pytest-Tests erfolgreich, 1 Windows-Symlinktest wegen fehlender Berechtigung
+übersprungen, 23 Ressourcenwarnungen aus SQLite-Testverbindungen. Gesamtabdeckung
+78,71 %. Dazu 30 JavaScript-Tests, neuer Browserablauf für Box 389 bei 1440/390
+Pixeln sowie der bestehende Setdetail-Browserlauf einschließlich Speichern,
+Rückkehr, Mengen-Tab-Navigation und Wiederholung nach Fehler erfolgreich.
+Ruff und BasedPyright ohne Befund; lokale Markdown-Ziele der betroffenen
+Dokumente geprüft. [Benutzeranleitung](guides/user-guide.md),
+[Softwaredesign](architecture/software-design.md) und [Testanleitung](guides/testing.md)
+beschreiben die Regel und ihre Nachweise.
+
+Keine Migration, kein Zugriff auf die Produktivdatenbank, kein Live-Abgleich
+und kein Neustart des Servers. Bereits bestehende Remote-Fehlteile und historische
+Dashboard-Snapshots werden nicht rückwirkend geändert. Ein laufender Server benötigt die aktualisierte Codeversion.
