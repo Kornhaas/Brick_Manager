@@ -46,6 +46,16 @@ Etikett, Organisation und Seitengröße haben dieselben Parameter und Kontrollen
 an. Setpflege behält Sortierung, Themengruppen und gespeicherten Listenkontext;
 `set_navigation_service.py` erhält Bereichs-/Listenauswahlen auch beim Rückweg.
 
+Die Fehlteile bieten zusätzlich native Kategorie-/Farbe-Links direkt über den
+Ergebnissen. `page_url(1, group=...)` behält angewandte Filter bei und setzt die
+Seite zurück. Ohne JavaScript funktionieren diese Links als normale Navigation;
+mit JavaScript übernimmt `missing_parts.js` die aktuelle Filtereingabe und löst
+`requestSubmit()` aus. Dadurch bleibt die bestehende Mengenschutzprüfung des
+Filterformulars wirksam. Die aktive Gruppierung ist mit `aria-current` markiert.
+Das Korrigieren einer ungültigen Menge zurück auf ihren bestätigten Wert hebt
+die Sperre ohne unnötigen Schreibrequest auf; andere ungültige oder noch offene
+Mengen behalten ihren Schutz.
+
 `missing_inventory_service.py` liest fehlende reguläre und Minifigurenteile,
 wendet die Ersatzteilauswahl an und durchsucht zusätzlich Teilenummer, -name und
 Farbe. Gruppierung nach Thema, Kategorie, Farbe oder Box erfolgt stabil vor

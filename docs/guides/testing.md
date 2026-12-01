@@ -41,9 +41,17 @@ poetry run pytest --no-cov -q brick_manager/tests/test_missing_parts_filter.py
 poetry run python tests/browser/missing_parts_filter_smoke.py
 ```
 
-`test_collection_filters.py` ergänzt 22 Regressionen für beide gemeinsamen
+`test_collection_filters.py` umfasst 26 Regressionen für beide gemeinsamen
 Filterleisten, kombinierte Boxbereiche/Listen, Rückkehrkontext, ungültige
 Eingaben, Gruppen, zusammengesetzte Filter und begrenzte Ergebnisseiten.
+Vier Fälle prüfen den direkten Kategorie-/Farbe-Wechsel mit Filtererhalt,
+Seitensprung und identischen Positionen bei unterschiedlichen Gruppen.
+Der Fehlteil-Browserlauf prüft außerdem Tastaturbedienung, Neuladen und Zurück,
+Filterentwürfe sowie die Sperre während einer laufenden, fehlgeschlagenen oder
+ungültigen Mengenspeicherung bei 1440/390 Pixeln. Ein zusätzlicher Durchlauf
+ohne JavaScript prüft die nativen Gruppierungslinks. Die Wiederfreigabe nach
+Korrektur auf eine bestätigte Menge wird auch im JavaScript-Controller-Test
+`tests/js/dashboard_quantities.cjs` abgesichert.
 
 ## Gemeinsamer Seitenrahmen
 

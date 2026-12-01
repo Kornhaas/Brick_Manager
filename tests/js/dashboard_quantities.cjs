@@ -24,6 +24,7 @@ function fixture() {
  assert.equal(t.requests.length,2);t.ok(1,7);await flush();assert.equal(t.input.dataset.original,'7');assert.equal(t.feedback.dataset.state,'saved');
  assert.equal(t.input.events.length,2);assert.equal(t.input.events[1].type,'quantity:saved');assert.equal(t.input.events[1].detail.value,7);
  const d=fixture();d.change('1.9');await flush();assert.equal(d.requests.length,0);assert.equal(d.input.value,'1.9');assert.equal(d.feedback.dataset.state,'invalid');
+ const clean=fixture();clean.change('');clean.change('1');assert.equal(clean.requests.length,0);assert.equal(clean.feedback.dataset.state,'saved','restoring a valid saved quantity must release the navigation guard');assert.equal(clean.input['aria-invalid'],'false');
  const c=fixture();c.change('999');c.ok(0,5);await flush();assert.equal(c.input.value,'5');assert.equal(c.input.dataset.original,'5');
  const r=fixture();r.change('3');r.fail(0);await flush();assert.equal(r.feedback.dataset.state,'error');assert.equal(r.input.value,'3');assert.equal(r.retry.hidden,false);r.retry.listeners.click();assert.equal(r.requests.length,2);r.ok(1,3);await flush();assert.equal(r.feedback.dataset.state,'saved');
  const v=fixture();v.change('2');v.change('1');v.ok(0,2);await flush();assert.equal(v.requests.length,2,'reverting while a save is in flight still must be persisted');v.ok(1,1);await flush();assert.equal(v.input.dataset.original,'1');

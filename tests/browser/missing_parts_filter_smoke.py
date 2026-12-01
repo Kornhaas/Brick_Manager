@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "brick_manager")]
@@ -14,6 +15,13 @@ from werkzeug.serving import make_server  # noqa: E402
 
 from brick_manager.tests.conftest import create_test_app  # noqa: E402
 from brick_manager.tests.test_missing_parts_filter import seed_missing_boxes  # noqa: E402
+
+
+def hold_requests(routes):
+    def hold(route):
+        routes.append(route)
+
+    return hold
 
 
 def main():
@@ -80,9 +88,30 @@ def main():
                 page.locator("#set-filter-form button[type=submit]").click()
                 expect(rows).to_have_count(6)
                 expect(page.locator("#spare-filter")).not_to_be_checked()
-                page.locator("#group-filter").select_option("color")
-                page.locator("#set-filter-form button[type=submit]").click()
+                # Direct grouping links apply the current filter draft, reset the
+                # page and retain the selection after a reload and browser Back.
+                page.locator('[data-missing-group="color"]').click()
+                expect(page.locator('[data-missing-group="color"]')).to_have_attribute(
+                    "aria-current", "true"
+                )
+                expect(page.locator("#group-filter")).to_have_value("color")
+                expect(field).to_have_value("390-401")
+                expect(page.locator("#spare-filter")).not_to_be_checked()
                 expect(page.locator(".missing-group summary")).to_contain_text(["Red"])
+                page.reload()
+                expect(page.locator('[data-missing-group="color"]')).to_have_attribute(
+                    "aria-current", "true"
+                )
+                page.locator('[data-missing-group="category"]').focus()
+                page.keyboard.press("Enter")
+                expect(page.locator(".missing-group summary")).to_contain_text(
+                    ["Bricks"]
+                )
+                page.go_back()
+                expect(page.locator("#group-filter")).to_have_value("color")
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
                 # Actual typed minifigure save, retry and independent regular identity.
                 amount = page.locator(
                     '.missing-row[data-box-id="390"] input[data-part-type="minifig"]'
@@ -91,18 +120,27 @@ def main():
                     '.missing-row[data-box-id="390"] input[data-part-type="regular"]'
                 )
                 original_regular = regular.input_value()
+                held = []
                 page.route(
                     "**/update_quantity",
-                    lambda route: route.fulfill(
-                        status=503, json={"error": "temporarily unavailable"}
-                    ),
+                    hold_requests(held),
                     times=1,
                 )
                 amount.fill("1")
                 expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "saving"
+                )
+                before_grouping = page.url
+                page.locator('[data-missing-group="category"]').click()
+                assert page.url == before_grouping
+                expect(amount).to_have_value("1")
+                held[0].fulfill(status=503, json={"error": "temporarily unavailable"})
+                expect(page.locator("#feedback")).to_have_attribute(
                     "data-state", "error"
                 )
-                page.locator("#set-filter-form button[type=submit]").click()
+                before_grouping = page.url
+                page.locator('[data-missing-group="category"]').click()
+                assert page.url == before_grouping
                 expect(amount).to_have_value("1")
                 expect(page.locator("#quantity-status")).to_contain_text(
                     "offene Mengenänderungen"
@@ -118,6 +156,25 @@ def main():
                     "data-state", "saved"
                 )
                 expect(amount).to_have_attribute("data-original", "0")
+                # Grouping uses unsent filter controls, while failed/invalid
+                # quantity edits block navigation through the same form guard.
+                amount.fill("")
+                expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "invalid"
+                )
+                page.locator('[data-missing-group="category"]').click()
+                assert page.url == before_grouping
+                expect(amount).to_have_value("")
+                amount.fill("0")
+                expect(page.locator("#feedback")).to_have_attribute(
+                    "data-state", "saved"
+                )
+                expect(amount).to_have_attribute("data-original", "0")
+                field.fill("390;401")
+                page.locator('[data-missing-group="color"]').click()
+                expect(rows).to_have_count(4)
+                assert parse_qs(urlsplit(page.url).query)["box_id"] == ["390;401"]
+                expect(page.locator("#group-filter")).to_have_value("color")
                 field.fill("390–401")
                 field.press("Enter")
                 expect(field).to_have_value("390–401")
@@ -140,10 +197,31 @@ def main():
                 page.locator("#clear-filters").click()
                 expect(field).to_have_value("")
                 expect(rows).to_have_count(18)
+            fallback = browser.new_page(java_script_enabled=False)
+            fallback.route(
+                "**/*",
+                lambda route: (
+                    route.continue_()
+                    if route.request.url.startswith(origin)
+                    else route.abort()
+                ),
+            )
+            fallback.goto(
+                origin
+                + "/missing_parts?box_id=389;390&group=category&include_spare=false"
+            )
+            fallback.locator('[data-missing-group="color"]').click()
+            expect(fallback.locator('[data-missing-group="color"]')).to_have_attribute(
+                "aria-current", "true"
+            )
+            expect(fallback.locator(".missing-group summary")).to_contain_text(["Red"])
+            expect(fallback.locator(".missing-row")).to_have_count(4)
+            expect(fallback.locator("#set_filter_input")).to_have_value("389;390")
+            fallback.close()
             assert not errors, errors
             browser.close()
             print(
-                "PASS: shared desktop/mobile filters, multibox detail return, groups, typed saves/retry, spare filter, Enter, invalid/empty recovery and reset"
+                "PASS: shared desktop/mobile filters, grouping switches/history/drafts and quantity guard, multibox return, typed saves/retry, spare filter, Enter, invalid/empty recovery and reset"
             )
     finally:
         server.shutdown()
