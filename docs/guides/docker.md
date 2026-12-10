@@ -2,6 +2,13 @@
 
 `docker-compose.yml` startet den Container `bricks-manager` mit persistenten Host-Verzeichnissen unter `data/`. Der Dienst veröffentlicht Port `5000` und verwendet einen Healthcheck auf `/health`.
 
+Der Healthcheck liest eine Zeile aus `user_sets` (auch eine leere Tabelle ist
+gesund). Ein nicht lesbarer Datenbankbestand liefert HTTP 500 statt eines
+erfolgreichen Verbindungschecks. Er prüft weder alle Tabellen noch die komplette
+Datenbankintegrität. Bei `disk I/O error` sind Dateizugriff, Mount und zugehörige
+SQLite-Journaldateien zu untersuchen; ein erfolgreicher Prozessstart allein
+belegt keine lesbare Sammlung.
+
 Das veröffentlichte Image enthält die Quellcode-Lizenz unter `/app/LICENSE`.
 Der Docker-Workflow prüft neben dem Gesundheitsendpunkt auch diesen
 MIT-Lizenzhinweis im gestarteten Testcontainer.

@@ -759,6 +759,7 @@ def missing_parts():
         raw = {(kind, part.id): (part, copy) for part, copy, kind in inventory.rows}
         for item in items:
             part, copy = raw[(item["type"], item["row_id"])]
+            item["set_storage_location"] = copy.storage_location
             title = group_title(part, copy, filters["group"])
             if not groups or groups[-1]["title"] != title:
                 groups.append({"title": title, "items": []})

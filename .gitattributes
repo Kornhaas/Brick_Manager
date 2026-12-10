@@ -1,0 +1,2 @@
+# Migration checksums must survive checkout on every operating system.
+brick_manager/migrations/** -text

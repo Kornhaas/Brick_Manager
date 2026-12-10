@@ -111,6 +111,14 @@ def completeness_percentage(owned, required, status=None):
     return round((owned / required) * 100, 2) if required else 0
 
 
+def spare_completeness(totals, status):
+    return (
+        completeness_percentage(totals["spare_owned"], totals["spare_required"], status)
+        if totals["spare_required"]
+        else None
+    )
+
+
 def inventory_details(user_set, *, include_unassigned=False, include_visuals=False):
     """Build the shared HTML/JSON read model with collection-wide lookups per copy."""
     figures = user_set.minifigures_in_set
@@ -124,14 +132,18 @@ def inventory_details(user_set, *, include_unassigned=False, include_visuals=Fal
 
     parts = []
     figure_parts = defaultdict(list)
-    required = owned = 0
+    required = owned = spare_required = spare_owned = 0
     for is_figure, rows in (
         (False, user_set.parts_in_set),
         (True, user_set.user_minifigure_parts),
     ):
         for row in rows:
-            required += row.quantity
-            owned += row.have_quantity or 0
+            if row.is_spare:
+                spare_required += row.quantity
+                spare_owned += row.have_quantity or 0
+            else:
+                required += row.quantity
+                owned += row.have_quantity or 0
             key = row.part_num, row.color_id
             image = row.rebrickable_part.part_img_url if row.rebrickable_part else ""
             if is_figure:
@@ -171,6 +183,10 @@ def inventory_details(user_set, *, include_unassigned=False, include_visuals=Fal
         "set_img_url": (user_set.template_set and user_set.template_set.img_url)
         or "/static/default_image.png",
         "status": user_set.status,
+        "spare_completeness_percentage": spare_completeness(
+            {"spare_owned": spare_owned, "spare_required": spare_required},
+            user_set.status,
+        ),
         "completeness_percentage": completeness_percentage(
             owned, required, user_set.status
         ),
@@ -210,6 +226,18 @@ def apply_set_edits(user_set, fields, *, legacy=False):
                 raise InvalidSetField(field, "Bitte einen gültigen Setstatus wählen.")
             normalized[field] = raw
             continue
+        if field == "storage_location":
+            if (
+                not isinstance(raw, str)
+                or len(raw.strip()) > 120
+                or any(ord(char) < 32 or ord(char) == 127 for char in raw)
+            ):
+                raise InvalidSetField(
+                    field,
+                    "Bitte einen Lagerplatz mit höchstens 120 Zeichen in einer Zeile angeben.",
+                )
+            normalized[field] = raw.strip()
+            continue
         row = quantities.get(field)
         if row is None:
             if legacy:
@@ -231,6 +259,8 @@ def apply_set_edits(user_set, fields, *, legacy=False):
     for field, value in normalized.items():
         if field == "status":
             user_set.status = value
+        elif field == "storage_location":
+            user_set.storage_location = value
         else:
             quantities[field].have_quantity = value
     return {**normalized, "status": user_set.status}

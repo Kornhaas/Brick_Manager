@@ -1,4 +1,8 @@
 /* Shared filters use design-system.css; these rules belong to missing inventory. */
+.part-role { display: inline-block; font-size: .75rem; font-weight: 650; padding: .15rem .5rem; border-radius: .4rem; margin-top: .25rem; }
+.part-role-model { color: #155750; background: #e4f5ef; }
+.part-role-spare { color: #775008; background: #fff1ce; }
+.missing-role-summary { font-size: .9rem; }
 .missing-group-toolbar, .missing-group-switch, .missing-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .missing-group-toolbar { justify-content: space-between; }
 .missing-group-switch > span { font-weight: 600; }

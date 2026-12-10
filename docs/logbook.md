@@ -1,5 +1,21 @@
 # Projektlogbuch
 
+## 2026-11-29 — Schreibgeschützter Katalogabgleich im Creator
+
+Die bestehende Sammlung wurde für den ausdrücklich gewünschten Creator-Vergleich ausschließlich
+über SQLite-URI `mode=ro` und `PRAGMA query_only=ON` gelesen. Schema der verwendeten
+Referenztabellen mit den Modellen abgeglichen. Das Beispiel `6677-1` ist als „Motocross Racing“
+vorhanden; die Inventarversionen 1 und 2 enthalten jeweils ein `4480c01` in Katalogfarbe 1.
+Dies bestätigt einen Nummern-/Setkandidaten für die eingebettete Motorradkomponente, nicht
+deren geometrische Gleichheit oder einen vollständigen Modell-/Setmengenabgleich.
+
+Der Adapter und seine Regressionstests liegen im separaten Creator-Projekt. Kein Manager-Code,
+Schema, Produktivbestand, Besitz-/Lagerdatensatz oder Zugangsschlüssel wurde geändert. Die App
+wurde nicht gestartet, keine Migration oder Synchronisation ausgeführt. Deshalb waren keine
+Manager-Laufzeittests erforderlich; die betroffene Integrationsreferenz wurde aktualisiert.
+Die reine-Lese-Grenze und ein verweigerter Schreibversuch werden gegen eine isolierte
+Creator-Testdatenbank geprüft; gegen die Sammlung wurden nur SELECT/Schema-Leseabfragen ausgeführt.
+
 ## 2026-11-29 – Community-Unterlagen und MIT-Lizenz
 
 **Ergebnis und Grund:** Die vorbereiteten deutschen Beitragsregeln,
@@ -31,6 +47,23 @@ Workflow-YAML geprüft, Formulare auf eindeutige Feldkennungen und Pflichtfelder
 validiert. Elf Markdown-Dateien mit 133 lokalen Verweisen einschließlich
 Ankern sowie Lizenz- und Poetry-Metadaten geprüft. Der Resolver findet genau
 eine geltende Root-Sicherheitsrichtlinie; keine Richtlinie wurde abgewiesen.
+
+**Integration und GitHub-Erkennung:** [PR #29](https://github.com/Kornhaas/Brick_Manager/pull/29)
+ist auf `main` übernommen, Commit `f1c0e1efe2352677177bbde6b27bb20a76e4a6d2`.
+Die GitHub-Community-API meldet danach **100 % Abdeckung** und erkennt die
+MIT-Lizenz, Beitragsregeln, den eigenen Verhaltenskodex sowie die PR-Vorlage.
+Die drei Issue-Formulare und Kontaktkonfiguration liegen am vorgesehenen Pfad.
+Die vollständige Linux-PR-Suite bestand mit **839 Tests, 0 übersprungen**,
+78,46 % Coverage; der Windows-Pre-Push-Lauf mit 838 Tests und einem ausgewiesenen
+Symlink-Rechte-Skip. Die lokalen Community-Dateien entsprechen dem Commit;
+Bibliotheksdateien und frühere Logbuchnachweise bleiben erhalten.
+
+**Docker-Abschluss:** Der [main-Lauf 46267600095](https://github.com/Kornhaas/Brick_Manager/actions/runs/46267600095)
+ist für denselben Commit vollständig erfolgreich: Tests, Build/Push für
+amd64/arm64, Container-Gesundheit mit Datenbankverbindung, Prüfung des
+MIT-Hinweises unter `/app/LICENSE`, Sicherheitsscan und Deployment-
+Benachrichtigung. GitHub meldet weiterhin 100 % Community-Abdeckung und SPDX
+`MIT`. Kein produktiver App-Prozess oder Sammlungsbestand wurde lokal verändert.
 
 ## 2026-11-29 – Deutsche Oberfläche und gemeinsame Sammlungsfilter
 
@@ -66,6 +99,21 @@ Setdetail mit Rückkehr-/Tastatur-/Speicherfehlerfällen, alle drei PDF-Formate,
 Lagerseiten und Lageretiketten bestanden ihre separaten Browserabläufe.
 Ruff/Format und 99 lokale Verweise/Anker in acht Markdown-Dateien geprüft.
 
+**Integration:** [PR #28](https://github.com/Kornhaas/Brick_Manager/pull/28) ist
+auf `main` übernommen, Commit `5f519cf15a0ade092c4f950061d9ce2c9f8b00ab`.
+Die heruntergeladene Linux-CI-Ausgabe weist **839 bestanden, 0 übersprungen,
+78,51 % Coverage** aus. Auch der Hauptarbeitsbereich steht jetzt auf `main`;
+integrierte UI-Quelldateien sind dort unverändert gegenüber dem Commit.
+Die übrigen Community-/Bibliotheksdateien wurden vorab gesichert und ihre
+Erhaltung einschließlich der vorhandenen Logbuchhistorie überprüft.
+
+**Docker-Abschluss:** Der [main-Build 46262853757](https://github.com/Kornhaas/Brick_Manager/actions/runs/46262853757)
+für denselben Commit ist vollständig erfolgreich: Linux-Tests, Build und Push
+für amd64/arm64, Container-Gesundheitsprüfung mit Datenbankverbindung,
+Sicherheitsscan und Deployment-Benachrichtigung. Die Anwendung wurde dafür
+nicht gegen die Produktionssammlung gestartet. Kein weiterer UI-Quellcode
+liegt nur lokal; offen bleiben die getrennten Community-/Bibliotheksarbeiten.
+
 
 ## 2026-11-29 – Boxnummernfilter der Fehlteile
 
@@ -87,16 +135,105 @@ Ersatzteilumschaltung, leere/ungültige Auswahl, Korrektur und Zurücksetzen.
 Externe Browserressourcen waren blockiert; kein visueller Audit. Keine
 Produktivdatenbank geöffnet oder verändert, keine Migration. Benutzeranleitung,
 Softwaredesign und Testanleitung beschreiben den Vertrag. GitHub-/Build-Ergebnis
-wird nach der Integration gesondert überprüft.
+wurde nach der Integration gesondert überprüft.
 
-**Umgebungsgrenze:** Der vollständige Windows-Lauf erreichte zunächst 782 grüne
-Tests und einen Symlink-Rechtefehler (WinError 1314). Nur dieser nachweislich
-fehlende Windows-Betriebssystemzugriff wird jetzt explizit als Skip ausgewiesen;
-andere Fehler bleiben Fehler. Die Linux-CI muss den Symlink-Test weiterhin
-vollständig ausführen. Ruff/Format, BasedPyright (0 Fehler) und 80 lokale
-Markdown-Verweise einschließlich Ankern sind geprüft.
+**Integration:** [PR #27](https://github.com/Kornhaas/Brick_Manager/pull/27)
+nach grünen verpflichtenden Checks auf `main` übernommen,
+Commit `6df3d123497acf565d6a2479d07edf7c44aa0925`. Der heruntergeladene
+Linux-CI-Nachweis enthält **783 bestanden, 0 übersprungen, 78,17 % Coverage**.
+Der gesamte Windows-Pre-Push-Lauf bestand mit 782 Tests und einem ausdrücklich
+ausgewiesenen Skip ausschließlich für fehlendes Symlink-Recht (WinError 1314).
+Unter Linux wurde dieser Test vollständig ausgeführt. Ruff/Format, sämtliche
+Commit-Hooks, BasedPyright (0 Fehler) und 80 lokale Markdown-Verweise
+einschließlich Ankern geprüft. Das verbleibende Sprach-/Community-Paket und
+die Quellenbibliotheksänderungen im Hauptarbeitsverzeichnis bleiben erhalten.
+
+**Docker-Nachweis:** Der [main-Lauf 46251958538](https://github.com/Kornhaas/Brick_Manager/actions/runs/46251958538)
+ist vollständig erfolgreich: Tests, Build/Push für amd64/arm64 einschließlich
+Containerprüfung, Sicherheitsscan und Deployment-Benachrichtigung. Die Registry-
+Tags `main` und `latest` zeigen denselben Index-Digest
+`sha256:e7f758622a25a1466cabb0d1ee8f52d87c9b0fd38f9c775c0358ddb84c2bd7e5`.
+Ein zusätzlicher lokaler Abruf der Image-Konfigurationsblobs wurde von der
+Registry-Verbindung zurückgesetzt; der Build-Nachweis stammt aus GitHub Actions.
+Kein produktiver App-Prozess wurde durch lokale Verifikation neu gestartet.
+
+## 2026-11-22 – Zentrale Quellenablage für Anleitungen und Modelle
+
+**Ergebnis und Grund:** Auf ausdrücklichen Nutzerwunsch `data/instructions/` als gemeinsame
+maßgebliche Quellenablage für Brick Manager und Brick Creation Creator ergänzt. PDFs zu 31012
+bleiben an ihren bisherigen Pfaden. Modelle zu 31012, 5891 und 4956 liegen nach Set und Variante
+unter `models/`; sechs weitere PDF-Bücher liegen direkt bei den jeweiligen Sets. Vier frühere
+Referenzmodelle und ein Rückmeldungsbild wurden ebenfalls zentral hinterlegt. Quellenmanifest,
+Musterkatalog und 21 Analysen dokumentieren Identität, Hash und Prüfgrenzen. Siehe
+[Ablageanleitung](guides/reference-library.md) und [Konfiguration](reference/configuration.md).
+
+**Prüfung:** Alle 22 erfassten Quellziele per SHA-256 gegen die Originale geprüft. Erster Lauf:
+18 Kopien, vier identische bestehende PDFs; zweiter Lauf: null Kopien, 22 bereits vorhandene
+Ziele. Der Creator erzeugte mit den elf zentralen Modellquellen ein rechnerisch gültiges
+Hausmodell mit passender Stückliste. Seine isolierten Dateitests prüfen Wiederholung,
+Konfliktabbruch vor Mutation und Pfadgrenzen. Lokale Markdown-Verweise geprüft.
+
+**Grenzen:** Keine Brick-Manager-Laufzeit-, Browser- oder Datenbanktests, keine App-Starts,
+Migrationen, Datenbankzugriffe oder Bestandsänderungen. Keine Originaldatei gelöscht oder
+verschoben. Datenbankschema und Laufzeitarchitektur sind unverändert; deshalb keine Änderung
+der Schema-/Designdokumente. Die bestehende Webansicht listet weiterhin nur PDFs/Bilder, keine
+Modelldateien. Studio-/physische Bauprüfung, OneDrive-Synchronisierung und Restore sind offen.
 
 Das Logbuch dokumentiert abgeschlossene Arbeitsaufträge ab seiner Einführung. Frühere Berichte bleiben unter [Historie](history/README.md); historische Ergebnisse werden nicht nachträglich erfunden. Neuere Einträge stehen oben. Datum, Ergebnis, Grund, betroffene Dokumente, ausgeführte Prüfungen und offene Grenzen festhalten. Bei reinen Detailänderungen ohne Designauswirkung dies kurz begründen.
+
+## 2026-11-22 – Deutsche Oberfläche und Community-Grundlagen
+
+**Ergebnis:** Alle aktiven Arbeitsseiten verwenden deutsche Navigation,
+Überschriften, Formulare, Statusbeschriftungen, Dialoge sowie Lade-, Leer-,
+Speicher- und Fehlertexte. Auch nachgeladene Box-/Fehlteiltabellen,
+Importfortschritt, Tokenmeldungen, DataTables, zugängliche Beschriftungen,
+Web-App-Beschreibung und Projektbanner sind berücksichtigt. Originalverpackt,
+Setpflege, Übersicht und Boxnummer sind einheitlich benannt. Die visuelle
+Nachprüfung korrigierte außerdem den zu dunklen Titel im Preisquellenhinweis.
+
+`ui_text_service.py` stellt Jinja und dem Browser dieselben Status- und
+Rückmeldetexte bereit. `ui_text.js` lokalisiert bekannte API-Antworten, Parameter
+und generierte Lagerort-Präfixe an der Darstellungsgrenze; unbekannte externe
+Fehler erhalten einen deutschen Aufgabenhinweis. Katalog-/Themen-/Farbnamen,
+Adresswerte, persistierte Statuscodes, Formularnamen und JSON-Verträge bleiben
+erhalten. Keine Datenmigration. Die neuen Präsentationshelfer werden beim
+nächsten regulären App-Start registriert; kein produktiver Prozess wurde gestartet
+oder neu gestartet.
+
+**Community:** Nach ausdrücklicher Auswahl des Nutzers MIT-Lizenz mit Poetry-
+Metadaten ergänzt. Beitragsregeln, Verhaltenskodex und Barrierefreiheit liegen
+zentral in `docs/`; `SECURITY.md` verweist auf die Sicherheitsreferenz und den
+bereits aktivierten privaten Meldeweg. Drei deutsche Issue-Formulare, deren
+Kontaktkonfiguration und eine PR-Vorlage liegen unter `.github/`. Der
+Policy-Resolver bestätigt die neue Root-Richtlinie für die Routen. Es wurden
+keine pauschalen Ausschlüsse oder neu akzeptierten Risiken festgelegt.
+Die Repositorybeschreibung wurde tatsächlich auf Deutsch gesetzt und die
+Dokumentations-Homepage von `master` auf `main` korrigiert.
+
+**Verifikation:** 25 neue Sprachfälle zunächst rot, danach grün; mit Meldungs-,
+Adress- und API-Vertragsfällen sind es 34 neue Python-Regressionen.
+Vollständige isolierte Linux-Suite: **779 bestanden, 0 fehlgeschlagen,
+0 übersprungen; 76,25 % Coverage** in 117,53 s. **30 JavaScript-Tests bestanden**.
+58 Desktop-/Mobilansichten mit Sprach-/DataTables-Prüfung sowie simulierte
+englische Tokenfehler/-erfolge und Importmeldungen im echten Browser bestanden.
+Setdetail einschließlich Speichern/Retry, Filter-/Scrollrückkehr und Tab/Enter,
+alle drei Set-PDF-Formate, Lageraufgaben und Lageretiketten separat bestanden.
+Die alte Browserfixture deklariert UTF-8, damit deutsche Texte korrekt ankommen.
+Keine echten Zugangsdaten, Konten oder Katalogimporte für die Prüfung verwendet.
+Ruff/Format und BasedPyright bestanden. Issue-YAML, deutsches Manifest und
+Poetry-Metadaten samt Lockdatei geprüft; Poetry meldet weiterhin die vorhandene
+veraltete `[tool.poetry]`-Metadatenstruktur. 156 lokale Dokumentationsverweise
+in 15 Markdown-Dateien einschließlich Ankern geprüft.
+
+**Grenzen:** Der anfängliche Windows-Gesamtlauf hatte zusätzliche bekannte
+Umgebungsfehler bei Symlink-Rechten und dem Linux-Interpreterpfad. Der grüne
+Gesamtlauf ist ausdrücklich der Linux-Nachweis; die Browserprüfungen liefen mit
+Windows/Edge. Kein vollständiger WCAG-Audit oder physischer iPad-/Drucktest.
+Die Dateien liegen auf `codex/german-ui-community`; GitHub zeigt neue
+Community-Dateien erst nach Übernahme auf den Standardbranch. Keine Behauptung
+einer bereits vollständigen grünen Remote-Community-Checkliste.
+Sprachreferenz, UI-Konzept, Softwaredesign, Benutzer-/Testanleitung,
+Community-Dokumente, Qualitätsplan und Index sind im selben Paket gepflegt.
 
 ## 2026-11-22 – UI-Paket zur Integration auf main freigegeben
 
@@ -995,6 +1132,362 @@ Die zuvor ausdrücklich benannte Datei `brick_manager/instance/brick_manager.db`
 
 **Offene Grenzen:** Die tatsächliche Agentenerkennung und Ausführung in einer neuen Codex-Client-Sitzung ist weiterhin ungeprüft. Diese Arbeit umfasst keinen vollständigen Architektur-, Usability- oder Sicherheitsaudit. Anwendungscode und persistierte Sammlungsdaten wurden nicht verändert.
 
+## 2026-11-23 – Gemeinsamer Modellbestand und Bautechnik-Katalog
+
+**Ergebnis und Grund:** Die [zentrale Quellenablage](guides/reference-library.md) wurde über den
+benachbarten Creator erweitert: 691 zusätzliche OMR-Modelle und 65 PDFs, bei Erhalt der alten
+Setordnernamen, Originaldownloads und abweichenden Revisionen. Der OMR-Wiederholungslauf kopierte
+nichts und erkannte 1.180 vorhandene Dateien. Drei unvollständige/nicht lesbare Modelle bleiben
+zurückgestellt. Zwei unterschiedliche Trophy-Anleitungen wurden als Nicht-Set-Referenzen abgelegt;
+Etikettenexporte bleiben außerhalb der Setablage.
+
+Die inkrementelle Analyse umfasst 1.182 Modelle mit 1.359.717 Teileplatzierungen und 118 beobachtete
+Mustervorlagen. Der lokale HTML-Katalog und LDraw-Vorlagen liegen in `_creator/knowledge/`;
+Quellen-/Regelhashes ermöglichen Wiederverwendung, separate Rückmeldungen erhalten verworfene
+Ansätze als Gegenbeispiele. Der Wiederholungslauf nutzte alle 1.182 Caches. Der PDF-Index umfasst
+11.766 Dateien in 7.101 Ordnern. Buch-/Varianten-Zuordnung, vollständige visuelle PDF-Auswertung,
+physische Tragfähigkeit und automatische Freigabe neuer Generatorregeln sind damit nicht belegt.
+
+Schlossfront V2 in 1:42, Stückliste, Bericht, Vorschau und Maßstabsdefinitionen sind unter
+`_projects/burgfarrnbach/` gespeichert. Generierte Modelle werden nicht als Quellen erneut
+eingelesen. Vier frühere Temp-Bilddateien fehlten und konnten nicht archiviert werden.
+
+**Prüfung:** Der Creator bestand `./scripts/verify.ps1` mit Ruff, striktem mypy und 99 Tests.
+Reale Dateiimporte wurden per SHA-256 geprüft; der OMR- und Analyse-Wiederholungslauf wurden
+ausgeführt. Betroffene lokale Dokumentationslinks und Diff-Whitespace wurden geprüft. Keine
+Brick-Manager-Anwendungstests ausgeführt, weil dessen Änderung auf Dokumentation sowie die
+gemeinsam autorisierte Datei-/Katalogablage beschränkt ist.
+
+**Abgrenzung:** Keine Sammlungsdatenbank geöffnet, kein App-Start, keine Migration oder
+Bestandsänderung. Datenbankschema und Laufzeitarchitektur wurden nicht geändert und benötigen
+deshalb keine Schema-/Architekturreferenzänderung. Die Anleitung beschreibt den verifizierten
+Dateivertrag. Modellanzeige/-download im Manager, OneDrive-Synchronisierung, unabhängige Sicherung
+und Wiederherstellung bleiben ungeprüft; fremde Arbeitskopieänderungen wurden erhalten.
+
+## 2026-11-23 – Gemeinsame Bibliotheksidentitäten und erster Lernpilot
+
+**Ergebnis:** Der [gemeinsame Dateivertrag](reference/shared-library.md) ergänzt die bestehende
+Quellenablage um `_library/` mit beständiger Bibliothekskennung, Inhaltskennungen, Set-/Ausgabe-/
+Variantenbeziehungen, kuratierten Quellenzuordnungen und versionierten Baugruppen. Bestehende
+PDF-/Modellpfade und Importmanifeste bleiben erhalten. Die aktuelle Projektion umfasst 1.279
+Inhalte, 7.666 Referenzsets, 1.178 Variantenlabels und 11.766 PDFs; 11.689 ältere PDFs haben noch
+keinen Inhaltsfingerabdruck und sind als offen markiert. Referenzsets sind keine Sammlungsexemplare.
+
+Der Creator-Pilot zu 5891 verbindet sechs gedruckte Schritte aus PDF 4584851 mit Modellschritten
+und prüft deren Mengen sowie zwei Fenster-/Flügelinstanzen. Die versionierte Flügelbaugruppe wird
+in einer Schloss-V3-Variante verwendet; eine weitere Variante verwendet einen passenden 4×5-
+Einzelrahmen. Der Teilevergleich erfasst 296 Fenster-/Tür-/Scheibeneinträge, darunter 56 Fensterkörper,
+und zeigt 43 passende 4×5-Kandidaten als native Ansichten. Quellen-Sichtzuordnung, Mengen-/Posen-
+prüfung, technische Einbauregel und noch ausstehende physische Prüfung bleiben unterscheidbar.
+Der bisherige Quellenkorpus wächst dadurch auf 120 beobachtete Vorlagen aus 150 Hypothesen.
+
+**Architektur:** High-Level-Design, Referenzarchitektur, Softwaredesign und Entscheidungsregister
+verweisen auf die Bibliotheksreferenz. Die [Anleitung](guides/reference-library.md) dokumentiert
+Artefakte und den künftigen Verbraucheradapter. Der Manager bleibt heute beim bestehenden
+PDF-/Bild-Dateiscan. Gemeinsamer Reader/API, weitere Downloadtypen, konkurrierende Schreiber und
+eine spätere physische Quellenverschiebung sind Vorschläge; keine neuen Laufzeitkomponenten.
+
+**Prüfung:** Creator-Qualitätslauf mit Ruff, striktem mypy und 120 Tests bestanden. Reale Quellen-
+und Exporthashes, wiederholte Pilotveröffentlichung, Einbau in der gesamten Schlossfront, HTML-Verweise,
+Schema-Kernfelder und lokale Markdown-Links geprüft. Keine Manager-Anwendungstests nötig für
+die hier reine Dokumentations-/Dateivertragserweiterung; keine App-Initialisierung, Migration oder
+produktive Datenbankoperation durchgeführt. Das SQL-Schema bleibt unverändert und erhielt deshalb
+keine vorgetäuschte neue Tabellenreferenz. Fremde Arbeitskopieänderungen blieben erhalten.
+
+**Grenzen:** Die Sichtzuordnung stammt vom Agenten; ein unabhängiges menschliches/Studio-Review
+und ein Probebau stehen aus. Keine allgemeine PDF-Rekonstruktion, trainierten Gewichte, automatische
+Bestands-/Teile-ID-Zusammenführung, vollständige Altdokument-Fingerprints oder Backup-/OneDrive-
+Wiederherstellungsprüfung. Die Architekturperspektive wurde im Hauptlauf angewandt, ohne separaten
+Review-Agenten.
+
+## 2026-11-23 – Quellenbelegte Architekturdetails und vorgemerkte Teileauswahl
+
+**Ergebnis:** Der Creator ergänzt ein modellbasiertes Detailzertifikat mit vier ursprünglichen
+Quellinhalten, nativen Prototypen und getrennten Einbauregeln. Die neue Schloss-V4 enthält
+Mauerwerksprofile, Fensterrahmungen/-bänke, Gesimse, kleine Konsolen, Eckbetonungen, Rillenfries
+und glatte Firstabdeckung. Die geneigte Dachhaut bleibt die bisherige Konstruktion. Die erneute
+Analyse erreicht 124 beobachtete Muster aus 154 Hypothesen bei unverändert 1.182 Originalmodellen.
+Teileposen sind Quellenbelege; die architektonische Verwendung bleibt eine geprüfte Anpassung.
+Die modellbasierte Baugruppe erfindet keine PDF-Zuordnung und hat im Index `pairing_id=null`.
+
+Sieben V4-Dateien wurden additiv und hashgeprüft unter
+`_projects/burgfarrnbach/generated/minifigure-v4-classical/` abgelegt. Alle 1.280 vorherigen
+Manifestdatensätze blieben erhalten. Der gemeinsame Index zählt nun 1.286 unterschiedliche
+Inhalte, weiterhin 7.666 Referenzsets, 1.178 Variantenlabels und 11.766 PDFs sowie eine Zuordnung
+und zwei Baugruppen. Generierte Revisionen bleiben vom ursprünglichen Lernkorpus getrennt.
+
+**Auswahlregeln:** Die gewünschten Teile-/Farbexistenzprüfungen und der optionale Ersatz seltener
+Teile sind als künftiger Vertrag festgehalten. Marktseltenheit, Korpus-Häufigkeit, Katalogexistenz
+und eigener Bestand bleiben getrennt. Der aktuelle Export kennzeichnet diese Prüfungen als offen;
+es gibt noch keine Verfügbarkeitsabfrage oder Ersetzungs-UI. [Referenz](reference/shared-library.md)
+und [Ablageanleitung](guides/reference-library.md) wurden angepasst. Datenbankschema und
+Manager-Laufzeitarchitektur bleiben unverändert; deshalb ist keine neue Schemareferenz nötig.
+
+**Prüfung:** Creator-Qualitätslauf mit Ruff, striktem mypy und 132 Tests bestanden. Reale V4 mit
+18.880 Teilen, 1.134 Detailauflagerprüfungen und gültigen Körper-/Decken-/Dachprüfungen erzeugt;
+46 unterschiedliche native Teilekennungen, sieben Archivhashes und acht Galerieziele geprüft.
+Lokale Markdown-Dateiziele und die betroffenen Dokumente auf Whitespace geprüft. Der globale
+Manager-Diff enthält bereits fachfremde Whitespace-Befunde; diese wurden erhalten. Für diese
+Dokumentations-/Dateivertragserweiterung wurden keine Manager-App-Tests, App-Initialisierung,
+Migration oder produktiven Datenbankoperationen ausgeführt. Keine Sammlungsbestände verändert.
+
+**Grenzen:** Rechnerische Geometrie-/Kontaktprüfungen sind keine Studio-, Mesh- oder physische
+Baufreigabe. Unbekannte Quellenrechte bleiben unbekannt. Keine trainierten Gewichte, allgemeine
+PDF-Rekonstruktion oder OneDrive-Wiederherstellungsprüfung. Kein separater Review-Agent eingesetzt.
+
+## 2026-11-23 – Fotoiteration mit Halbkreisfenstern und großen Sandsteinquadern
+
+**Ergebnis:** Die neue Creator-V5 nutzt drei native 20309-Halbkreisfenster und 15254-Bögen mit
+Quellposen aus 10270. Vier Jumper-Mittelnoppen tragen jedes Fenster; die Bögen besitzen eigene
+Auflager. Größere glatte Flächen und native Nut-Steine ersetzen die kleinen Mauerwerksprägungen
+am Sockel. Die Fugen sind maßstabsbedingt kräftig; untere Rundbogenfenster, Keilsteine, Verglasung
+der Halbkreisfenster und genaue Ornamente bleiben offen. V4 bleibt separat erhalten.
+
+Die versionierte Baugruppe liegt unter `_library/modules/lunette-4x2/v1.json`, ihre native
+Probe unter `_library/analyses/lunettes/v1/`. Elf V5-Ausgaben einschließlich Mittelteil- und
+Mauerwerksansichten sowie das unveränderte Nutzerfoto wurden zentral hashgeprüft abgelegt.
+Der sichtbare Fotohinweis Dirk Walther bleibt erhalten; daraus wurde keine Nutzungslizenz abgeleitet.
+Alle 1.287 vorherigen Manifestdatensätze blieben erhalten. Der Index umfasst nun 1.296 Inhalte
+und drei Baugruppen; Sets, PDF-Zahl, Varianten und die bestehende PDF-/Modellzuordnung unverändert.
+Der neue Einzelnachweis ist keine zusätzliche globale Suchhypothese oder trainierte KI.
+
+**Prüfung:** Creator-Qualitätslauf mit Formatierung, Ruff, striktem mypy und 142 Tests bestanden.
+Die reale V5 hat 18.946 Teile und besteht 1.776 Detailauflagerprüfungen sowie Körper-, Decken- und
+Dachprüfungen. Halb-Noppenkontakte, fehlende Auflager und veränderte Quellenposen wurden gezielt
+getestet. Native Ansichten visuell geprüft; Archivhashes, Teilekennungen und lokale Markdown-
+Dateiziele geprüft. Die Bibliotheksreferenz dokumentiert die neue rein dateibasierte Baugruppe.
+Kein SQL-Schema-/Manager-Laufzeitvertrag geändert; deshalb keine Schemareferenzänderung und keine
+Manager-App-Initialisierung oder produktive Datenbankoperation. Fremde Änderungen blieben erhalten.
+
+**Grenzen:** Raster-/Hohlraumproxies sind keine Mesh-, Studio- oder physische Baufreigabe.
+Farb-/Marktverfügbarkeit und OneDrive-Wiederherstellung bleiben ungeprüft. Keine externe
+Veröffentlichung und kein unabhängiger Review-Agent.
+
+## 2026-11-23 – Vergleich geprägter Steinflächen
+
+Auf Nutzerhinweis wurden native 1×2-/1×4-Steinstrukturteile und das V5-Nut-Prinzip als gleich
+große Musterflächen gerendert. Acht Studienartefakte liegen hashgeprüft unter
+`_projects/burgfarrnbach/studies/stone-textures-v1/`; Quellen und V5 bleiben erhalten. Die bestehenden
+Inventarcaches enthalten 98283 in 39 und 15533 in acht Modellen. Das ist ein Ansatzpunkt für
+gezielte Verbands-/Auflageranalyse, keine zusätzliche bestätigte Baugruppenregel oder Marktprüfung.
+Die drei Muster bestehen die vorhandenen Raster-/Kontaktprüfungen. Keine Änderung an
+Anwendungscode, Datenbankschema oder produktiven Beständen; kein zusätzlicher App-Testlauf nötig.
+Lokale Dokumentationsverweise und Whitespace geprüft. Physische Prüfung bleibt ausstehend.
+
+## 2026-11-23 – Generische Baugruppen und unabhängige Transferbeispiele
+
+**Ergebnis:** Der Creator trennt Quellenbelege, parametrisierbare Baugeometrie und Gebäudeanordnung.
+Fensterrahmungen, Gesimse, Pfeiler, Friese, Mauerwerk und Halbkreisfenster sind aus der Schloss-
+Geometrie herausgelöst. Ein zusätzliches Seitennoppen-/Tile-Panel setzt den Nutzerhinweis mit
+11211-Ankern und 2431-/3069b-Tiles um. Der gemeinsame Katalog unter
+`_library/assemblies/architectural-v1.json` enthält sieben begrenzte Rezepte, Parameter, native
+Prototypen, Platzbedarf, Kontakte und getrennte Nachweis-/Prüfzustände. `assembly_stores` verlinkt
+ihn im vorhandenen Index. Er wird nicht als ausführbarer JSON-Code behandelt.
+
+Eine frei entworfene 40-Noppen-Fassade mit unterschiedlich großen Fenstern nutzt die gleiche
+Modulschicht wie das Schloss. Sie hat 1.182 Teile und 282 explizite Auflagerprüfungen. Das native
+Tile-Panel hat 92 Teile mit 27 seitlich befestigten Tiles. Vierzehn Ausgaben/Referenzdateien liegen
+hashgeprüft unter `_projects/module-transfer/`; alle 1.307 vorherigen Manifestdatensätze blieben
+erhalten. Der gemeinsame Index umfasst nun 1.318 Inhalte; der ursprüngliche Lernkorpus bleibt
+bei 1.182 Modellen und 124 Mustern aus 154 Hypothesen. Originale, abgeleitete Baugruppen und
+Projektbeispiele behalten unterschiedliche Rollen. Das Foto wird nicht zu einem Rechte- oder
+Nachweisbeleg für die verdeckte Originalkonstruktion gemacht.
+
+**Prüfung:** Creator-Qualitätslauf mit Formatierung, Ruff, striktem mypy und 169 Tests bestanden.
+Tests prüfen unter anderem fremde Fassadenabmessungen, Vierfach-Drehungen, Halb-Noppenkontakte,
+exakte native Tile-Posen, fehlende/falsche Seitenbefestigungen, Einbaufreiraum und unveränderliche
+Kataloge. Zeilenenden-normalisierte Implementierungshashes erlauben Windows-/Container-Checkouts.
+Die Schloss-V4-/V5-Modellgeometrie bleibt im Bytevergleich erhalten. Neue native Ansichten,
+Archivhashes, 36 Teilekennungen und lokale Markdown-Dateiziele geprüft. Referenz, Ablageanleitung
+und Logbuch aktualisiert; betroffene Dokumente ohne Whitespace-Fehler.
+
+**Grenzen:** Keine automatische Kirchen-/Gebäudeerkennung aus Fotos, keine generelle SNOT-/Mesh-
+oder physische Baufreigabe und keine Farb-/Marktprüfung. Quellenreplay für das konstruierte
+Seitennoppen-Panel steht aus. Manager-App, Sammlungsschema und Laufzeitarchitektur unverändert;
+deshalb keine neue Schemareferenz und keine Manager-App-Tests oder produktiven DB-Operationen.
+Kein separater Review-Agent oder externe Veröffentlichung; fremde Änderungen blieben erhalten.
+
+## 2026-11-23 – Einreihige Wände und gezielte Modular-Auswertung
+
+**Ergebnis und Grund:** Der Creator setzt die Nutzerregel einer Noppe starker Tragwände um.
+Lokale native Einbauten, Sockel und Auflager sind dokumentierte Ausnahmen. Das Seitennoppen-Panel
+verwendet versetzte Körper-/Tile-Fugen und echte äußere Seitenkontakte ohne zweite Tragwand
+(68 statt 92 Teile). Die Schloss-V6 hat 12.303 Teile mit überlappenden Deckenträgern auf einreihigem
+Rückgrat; ältere Revisionen bleiben archiviert. Der aktuelle gemeinsame Rezeptkatalog ist
+`_library/assemblies/architectural-v2.json`; V1 und Quellenzertifikate bleiben erhalten.
+
+Die gezielte Nutzerliste enthält 14 vorhandene Originalmodelle mit 44.170 aufgelösten
+Quellplatzierungen und 39 PDF-Dokumente mit 5.646 Seiten Triage. Native Seiten-Tile-Kontakte:
+68 Beobachtungen, davon 26 mit unbesetzten Aufnahmen; 10251 belegt einen 1×4-Tile-Fall mit
+Kontakten nur an den beiden Enden. Das ist keine physische Freigabe einer kompletten Wand.
+19 Cover und zwölf Bauseiten wurden durch den Agenten gesichtet, weitere Seiten nur automatisch
+triagiert. CFF-Schriften begrenzen Texthinweise; keine vollständige PDF-/3D-Rekonstruktion,
+keine neue exakte Buch-/Modellschrittpaarung, kein KI-Training und keine automatische Regelfreigabe.
+Die Berichte liegen unter `_library/analyses/modular-buildings/v1/`, erreichbar über `research_stores`.
+
+30 Dateien wurden additiv und hashgeprüft zentral abgelegt: generierte V2-/V6-Ausgaben und die
+unveränderten Nutzerreferenzen für Wand und Stationsdach. Alle 1.321 vorherigen Manifesteinträge
+bleiben erhalten; nun 1.351 Einträge und 1.346 Inhaltsidentitäten. Der ursprüngliche Modellkorpus
+bleibt bei 1.182 Quellen / 124 Mustern aus 154 Hypothesen; Set-/Varianten-/PDF-/Paarungs-/Quellenmodulzahlen
+bleiben unverändert. Die Dachfotos und Anleitungsstichproben dienen als Vorschlag für abnehmbare
+Dachschalen mit sparsamen Rippen; ein neues Walmdachmodul wurde noch nicht implementiert.
+
+**Prüfung:** Creator `./scripts/verify.ps1`: Formatierung, Ruff, striktes mypy (45 Module),
+178 Tests bestanden (60,39 Sekunden; 78 % Gesamt-Coverage). Reale CLI-Ausgaben, frische
+Katalog-/Quellbelegprüfung, native Teilekennungen, Archivhashes, Erhalt aller alten Manifestdaten,
+Berichtslinks und zwölf Bauseitenbilder geprüft. Native Wandansichten vorne/hinten/oben und
+Fassadenansichten gesichtet; kein Studio-/physischer Belastungsnachweis. Lokale Markdown-Dateiziele
+in 17 betroffenen Dokumenten geprüft. Referenz, Ablageanleitung und beide Projektlogbücher gepflegt.
+
+**Grenzen:** Ausschließlich gemeinsame Dateien und Creator-Code; Manager-Laufzeit, Routen und
+Sammlungsschema unverändert. Daher keine neue SQL-Schemareferenz und keine Manager-App-Tests.
+Keine produktive DB-Operation, App-Initialisierung, Quellverschiebung, neue Abhängigkeit,
+separater Agent oder Veröffentlichung. Farb-/Teileverfügbarkeit, physischer Probebau und
+OneDrive-Synchronisations-/Wiederherstellungsprüfung bleiben offen.
+
+## 2026-11-23 – Referenzen für gebogene Holz-Doppeltüren
+
+Vier Nutzerbilder und die vorgeschlagenen Teile 2554/24054/6105 als wiederverwendbare Kandidaten
+für Holzportale dokumentiert. Native Formen gerendert und gesichtet; 24054 ist der erste visuelle
+Kandidat. Nennbreite eines Flügels, Scharnierabstand und lichte Öffnung bleiben getrennt. Die
+unterschiedliche 6105-Höhenbezeichnung bei Nutzerlink und installiertem LDraw bleibt vermerkt.
+Keine ungeprüfte Ersetzung des vorhandenen Schlossportals oder neue Generatorfreigabe.
+
+Die offizielle 24054-Datei und ihr Unterteil mit ursprünglicher Attribution/Lizenz/Hash ergänzt,
+ohne Studio-Installation zu ändern. Vier ursprüngliche Modelle frisch gehasht und geparst:
+2554 in 6034/6285, größere 2400-Beispiele in 6059/10197. Kontakt-/Bogen-/Bewegungsprüfung und
+Farbverfügbarkeit stehen noch aus. Rebrickable-Seiten waren nicht abrufbar; gelieferte Setzahlen
+wurden nicht verifiziert. Kein KI-Training oder zusätzlicher Quellenmodul-Nachweis.
+
+Zwölf Dateien additiv archiviert und hashgeprüft, alle 1.351 vorherigen Manifesteinträge erhalten;
+jetzt 1.363 Einträge und 1.358 Inhaltsidentitäten. Studie unter
+`_library/analyses/door-selection/v1/`, Bilder unter `_projects/door-references/wooden-double-door/`.
+Die Ablageanleitung und Creator-Fachdokumentation verlinken den Forschungsstand. Manager-Code,
+Routen und Sammlungsschema unverändert; daher keine neue Schemareferenz oder Manager-App-Tests.
+Keine Produktionsdatenbankoperation, App-Initialisierung oder Quellenverschiebung.
+
+**Prüfung:** Creator-Qualitätslauf mit Formatierung, Ruff, striktem mypy und 178 Tests bestanden
+(119,37 Sekunden; 78 % Gesamt-Coverage). Keine neue Laufzeitfunktion oder neue Tests für diese
+Referenzstudie. Der exportierte Wandausschnitt erhält exakt 26 Originalposen; Archivhashes,
+Definitionshashes und Vorschaupfade sind geprüft. Lokale Dateilinks und Whitespace in sieben
+betroffenen Markdown-Dokumenten sowie betroffene Git-Diffs geprüft. Physische Freigabe bleibt offen.
+
+## 2026-11-23 – Wiederverwendbares 24054-Portal und Schloss V7
+
+**Ergebnis:** Creator-Baugruppe `timber-double-portal:v1` mit zwei nativen Türflügeln,
+vier explizit geprüften Clip-Eltern, Halbnoppenauflager, gestuftem 6108-Bogen und einer Noppe
+tiefen Pfeilern umgesetzt. 37 Rezeptteile, 39 im unabhängigen Testaufbau einschließlich Boden.
+Die optionale Schloss-V7 hat 12.319 Teile. Nachbarfenster sind symmetrisch um eine Noppe nach
+außen versetzt; die obere Fensterbank teilt sich den Portalsturz. Bestehende V6 bleibt Standard.
+Die Baugruppe ist ein konstruierter Adapter mit statischen Anschluss-/Auflagernachweisen,
+ohne physische oder vollständige Bewegungsfreigabe. Öffnungsbilder sind gekennzeichnete Posen.
+
+Die beiden gepinnten Türdefinitionen werden mit ursprünglicher Attribution/Lizenz in MPD-Dateien
+eingebettet. Stücklisten zählen native Teile statt eingebetteter Primitive. Studio wurde nicht
+verändert. Katalog V3 hat acht Rezepte; alte V1/V2 und die drei Quellenzertifikate bleiben erhalten.
+24 Dateien additiv hashgeprüft archiviert; alle 1.363 früheren Manifesteinträge erhalten, jetzt
+1.387 Einträge / 1.378 Inhaltsidentitäten. Gemeinsame Referenz und Ablageanleitung sind aktualisiert.
+
+**Prüfung:** Creator `./scripts/verify.ps1` mit Formatierung, Ruff, striktem mypy (47 Module)
+und 195 Tests bestanden (66,27 Sekunden; 77 % Gesamt-Coverage). 17 neue Tests prüfen native
+Pivots, vier Einbaurichtungen, gestufte Auflager, Fehlerfälle, eingebettete Geometrie/Inventar
+und die einreihige Schlossintegration. Reale CLI-Ausgaben und native Ansichten gesichtet.
+Vorherige sieben Rezept-Prototypen sind unverändert; die Standard-V6 wird bytegleich erzeugt.
+Archivhashes und Erhalt der bisherigen Manifestdaten geprüft. Keine unabhängige Review-Agentur
+oder physische Baufreigabe. Bewegungsfreiheit, Cliphalt, genaue Laibung und Farbverfügbarkeit offen.
+
+**Weitere Planung:** Der Creator dokumentiert den gewünschten Mehrfoto-Ablauf als Vorschlag mit
+editierbarer Gebäudeabsicht zwischen Wahrnehmung und Bauplanung. Kein automatischer Upload,
+Bild-KI-Dienst, Training oder neuer Container wurde eingerichtet. Manager-Code, Routen und
+Sammlungsschema bleiben unverändert; deshalb keine SQL-Referenzänderung oder Manager-App-Tests.
+Keine Produktionsdatenbankoperation, App-Initialisierung, Quellverschiebung oder Veröffentlichung.
+
+Abschließend lokale Markdown-Dateiziele und Whitespace in fünfzehn betroffenen Dokumenten,
+betroffene Git-Diffs, frisches Laden von Katalog V3, 24 Archivhashes und beide MPD-/LDR-
+Wurzelinventare geprüft. Der gemeinsame Katalog ist eine lokale Dateiablage, keine externe Veröffentlichung.
+
+## 2026-11-23 – Lokaler Foto-Fassaden-Editor im Creator
+
+Der Creator ergänzt den bestätigten Projektablauf mit lokalen Originalfotos/PDF-Referenzen,
+Informationen, Maßen, Maßstab/Farben, manuellen Öffnungsmarkierungen und geprüften nativen
+Fassadenexporten. Private Nutzerdateien und alle daraus erzeugten Testartefakte bleiben auf
+ausdrücklichen Wunsch außerhalb beider Git-Repositories und außerhalb des OneDrive-Arbeitsordners
+in lokalen Anwendungsdaten. Lokale Git-Ausschlüsse sind zusätzlich gesetzt; keine dieser Daten
+ist vorgemerkt, versioniert oder in die zentrale Quellen-/Trainingsbibliothek übernommen.
+
+**Verifikation:** Creator-Qualitätslauf mit Formatierung, Ruff, strengem mypy (51 Module) und
+218 Tests bestanden (67,51 Sekunden, 78 % Coverage). Reale lokale Qt-Markierung und
+Hintergrunderzeugung, CLI-Export, Wiederöffnen, Hashes und Vorschau geprüft. Die native
+Stückliste des privaten ersten Fassadentests stimmt mit dem Modell überein. Git-Ausschlüsse
+und leere Staging-Bereiche beider Repositories geprüft. Keine unabhängigen Agenten eingesetzt.
+
+Manager-Code, Routen, Schema und zentrale Quellenmanifeste bleiben unverändert. Deshalb sind
+keine SQL-Referenzänderungen oder Manager-App-Tests erforderlich. Die ausführliche Anleitung,
+Komponentengrenzen, ADR und geprüften Grenzen stehen in den Creator-Dokumenten. Der Ablauf
+bleibt eine manuell markierte einzelne Rechteckfassade; automatische Bildanalyse, Dach und
+Mehransichten-Fusion sind weitere Schritte. Keine Produktionsdatenbankoperation, App-Initialisierung,
+Quellverschiebung, externe Übertragung oder Veröffentlichung.
+
+## 2026-11-23 – Vollständiger privater Haus-Außenkörper im Creator
+
+Der Creator ergänzt vier manuell kalibrierte Fassaden, einreihige Giebel-/Garagenwände,
+native Fenster-/Türkombinationen, überlappende Decken, gestufte Platten-/Fliesendächer,
+Garage und optionales Eingangsvordach/PV-Darstellung. Ein lokaler Gebäudeplan und unveränderliche
+Exportrevisionen halten Maße, Quellenbezüge und Annahmen getrennt vom generischen Code.
+Der Editor kann das Gesamtgebäude im Hintergrund erzeugen und zwei Ansichten anzeigen;
+`building-build` bietet denselben Export als CLI. Der gemeinsame V3-Katalog bleibt unverändert.
+
+**Prüfung:** Creator-Qualitätslauf mit Formatierung, Ruff, strengem mypy (58 Module) und 236 Tests
+bestanden (73,01 Sekunden, 79 % Coverage); ergänzte Richtungsassertionen anschließend im
+fokussierten Gebäudelauf geprüft (16 Tests). Reale CLI-/Desktop-Erzeugung, Ansichtswechsel,
+native Teile-IDs, Modell/Stückliste, Quell- und Exporthashes sowie lokale Git-Ausschlüsse geprüft.
+Wände und Modellstützen bleiben eine Noppe stark; Dach-/Deckenauflager sind lokale Ausnahmen.
+Die Darstellung ist schematisch; Dachhaut, PV, Tor und Vordachstützen sind erste Näherungen.
+Studio-/Probebau, Farbbeschaffbarkeit und genaue Innenräume sind noch offen.
+
+Alle privaten Pläne, Fotos, Maße und Testausgaben verbleiben außerhalb der Repositories und
+OneDrive in lokalen Anwendungsdaten. Keine Aufnahme in Git, zentrale Quellenmanifeste oder
+Trainingsbestände, keine externe Übertragung. Ausschließlich synthetische Daten liegen in den
+Code-Tests. Keine Produktionsdatenbankoperation oder Manager-App-Initialisierung. Manager-Code,
+Routen und Schema bleiben unverändert; außer diesem Logeintrag sind keine Manager-Referenz-
+oder SQL-Änderungen erforderlich. Verträge und neue ADR stehen in der Creator-Dokumentation.
+Keine unabhängigen Agenten, Veröffentlichung, Migration oder Bereitstellung.
+
+## 2026-11-24 — Lokale Wand-Wissensbasis im Creator
+
+Der Creator ergänzt vier Wandfamilien mit getrennten Quellenbelegen, Einsatzregeln und
+lokalem Feedback. Glatte Brick-Wände und Mauerwerkrelief sind im Gebäudegenerator nutzbar;
+zwei weitere Oberflächen warten auf ihre Einbauadapter. Die neue Wandaufteilung verwendet
+normale Bricks über lokal verfügbare Höhen statt durchgehender Plattenbänder. Abnehmbare
+Geschosse mit eigenen Decken und lösbaren Übergängen sind als verbindliche Schnittstelle
+dokumentiert, im Hausgenerator aber noch nicht umgesetzt.
+
+Neue Kataloge, Prototypen und Rückmeldungen liegen ausschließlich in lokalen Anwendungsdaten
+außerhalb Git und OneDrive. Private Hausdateien bleiben dort; keine Projektmaße oder Fotos
+wurden in Quellenbestände, Tests oder gemeinsame Wissensbelege übernommen. Der bestehende
+Quellenkatalog wurde gelesen und ausgewählte Belege erneut gehasht; kein neuer vollständiger
+PDF-/Modellscan und keine Änderung zentraler Bibliotheksindizes erfolgte.
+
+Tatsächliche Prüfung im Creator: Ruff, striktes mypy für 60 Module und 246 Tests bestanden
+(78,41 Sekunden, 79 % Coverage); reale lokale Katalogveröffentlichung und Modellgenerierung
+im Editor mit beiden Außenansichten erfolgreich. Verträge, Grenzen und Architekturentscheidung
+stehen in der Creator-Dokumentation. Manager-Code, UI, Schema und Produktionsdatenbank wurden
+nicht verändert oder initialisiert; deshalb sind hier keine weiteren Referenz-/Schemaänderungen
+oder Manager-App-Tests erforderlich. Keine unabhängigen Agenten, Commits oder Übertragung.
+Ein zusätzlicher Dokumentationscheck über Poetry erreichte sein Prüfskript nicht: Poetry
+erkannte die vorhandene virtuelle Umgebung als defekt und scheiterte beim automatischen
+Neuanlegen an einem Zugriffsfehler. Es erfolgte keine weitere Umgebungsreparatur; die
+Dokumentation und das leere Staging wurden anschließend direkt mit PowerShell geprüft.
+# 29. November 2026 – LDraw-Listenabruf
+
+Das bestehende externe Skript `Downloads/download_ldraw_omr.py` stellt die OMR-Liste auf
+100 Ergebnisse und verwendet die zugängliche Beschriftung der Seitentasten. Es prüft
+Seitenbereiche, Zeilenzahl und eindeutige Gesamtzahl, damit ein unvollständiger Abruf
+als Fehler endet. Ein lesender Live-Test erfasste 1.479 unterschiedliche Set-Links;
+Modelldownloads wurden dabei nicht ausgeführt. Eine Referenzänderung ist nicht nötig,
+da das eigenständige Skript außerhalb des Repositorys liegt. Die zweite ältere
+Skriptversion blieb unverändert.
+
 ## 2026-12-01 – Originalverpackte Sets ohne falsche Fehlteile
 
 Der gemeldete Fall Box 389 wurde mit isolierten Testdaten nachgestellt:
@@ -1022,6 +1515,26 @@ Keine Migration, kein Zugriff auf die Produktivdatenbank, kein Live-Abgleich
 und kein Neustart des Servers. Bereits bestehende Remote-Fehlteile und historische
 Dashboard-Snapshots werden nicht rückwirkend geändert. Ein laufender Server benötigt die aktualisierte Codeversion.
 
+
+## 2026-12-01 – Fehlteilkorrektur auf main integriert
+
+Die Korrektur für originalverpackte Sets wurde auf ausdrücklichen Nutzerwunsch
+über [PR #30](https://github.com/Kornhaas/Brick_Manager/pull/30) auf `main`
+integriert (Commit `58062a33b0682ff8ae7037ff25dcb11a23de9072`). Der Pre-Push-Lauf
+bestand mit 858 Tests und einem Windows-Symlink-Skip. Pflichtprüfungen, separate
+Linux-Tests und Snyk waren vor dem Merge erfolgreich.
+
+Der [Docker-Workflow auf main](https://github.com/Kornhaas/Brick_Manager/actions/runs/46648555035)
+ist mit allen vier Jobs erfolgreich abgeschlossen: Tests, Image-Build/Push,
+Container-Sicherheitsprüfung und abschließender Benachrichtigung. Der Container-
+Gesundheitstest meldete `healthy` und `database: connected`. Die separaten
+main-Workflows für Python-Tests, Lint und Codacy sind ebenfalls erfolgreich.
+Das lokale main ist abgeglichen; unabhängige Dokumentationsänderungen wurden
+vorher gesichert und bleiben erhalten. Keine Produktivdatenbank geöffnet,
+keine Migration und kein Neustart des tatsächlichen Servers ausgeführt.
+Eine weitere Designänderung ist für den reinen Integrationsschritt nicht nötig.
+
+
 ## 2026-12-01 – Direkter Wechsel zwischen Kategorie und Farbe
 
 Die bisher im Dropdown versteckte Farbgruppierung ist in den Fehlteilen nun
@@ -1044,3 +1557,253 @@ Ruff und BasedPyright ohne Befund. Benutzeranleitung, Softwaredesign und
 Testanleitung wurden aktualisiert; lokale Markdown-Ziele geprüft.
 Keine Migration, kein Zugriff auf die Produktivdatenbank und kein Live-Abgleich.
 Die Änderung ist auf Nutzerwunsch für den Merge auf main vorgesehen.
+
+
+## 2026-12-01 – Gruppierungsumschalter auf main integriert
+
+Der direkte Kategorie-/Farbe-Wechsel ist auf ausdrücklichen Nutzerwunsch über
+[PR #31](https://github.com/Kornhaas/Brick_Manager/pull/31) auf `main` integriert
+(Commit `7ad7b1097e065cfe5ff810f1c2b4fc43f8054832`). Der Pre-Push-Lauf bestand
+mit 862 Tests, einem Windows-Symlink-Skip und 78,74 % Gesamtabdeckung. GitHub-
+Pflichtprüfungen, separate Linux-Tests und Snyk waren vor dem Merge erfolgreich.
+
+Der [Docker-Workflow auf main](https://github.com/Kornhaas/Brick_Manager/actions/runs/46727293829)
+endete mit vier erfolgreichen Jobs: Tests, Build/Push mit Containerprüfung,
+Sicherheitsprüfung und abschließender Benachrichtigung. Auch die separaten
+main-Prüfungen für Python-Tests, Lint und Codacy waren erfolgreich. Das lokale
+main ist abgeglichen; unabhängige Dokumentationsänderungen wurden gesichert
+und unverändert erhalten. Keine Produktivdatenbank geöffnet und kein Neustart
+des tatsächlichen Servers ausgeführt. Eine weitere Designänderung ist für den
+Integrationsschritt nicht erforderlich.
+# 2026-12-02 – MyBricks4U-Downloader (experimentell)
+
+Ein eigenständiges Downloadskript und seine Bedienung in der [Quellenablage](guides/reference-library.md)
+wurden ergänzt. Die Sitemap und robots.txt wurden exemplarisch abgerufen; ein vollständiger
+Download und automatisierte Prüfungen stehen aus. Poetry konnte wegen einer defekten lokalen
+virtuellen Umgebung und verweigertem Zugriff nicht ausgeführt werden. Wiederaufnahme nach
+unterbrochenem Dateischreiben ist noch nicht abgesichert. Keine Datenbankänderung.
+
+## 2026-12-10 – Modellfortschritt und Lagerplatz der Setbox
+
+Die Vollständigkeit zählt jetzt nur zum Bauen benötigte Modellteile, einschließlich
+nicht als Ersatz markierter Minifigurenteile. Ersatzteile erhalten in Setliste und
+Setdetail einen getrennten kleineren Fortschritt; ohne erfasste Ersatzteile wird
+kein Prozentwert behauptet. Bestandsfilter, Teilesortierung und Dashboard-Prozent
+verwenden dieselbe Modellteildefinition. Allgemeine Gesamtmengen und historische
+Mengen-Snapshots bleiben einschließlich Ersatzteilen erhalten. Originalverpackt
+behält seine Vollständigkeitsgarantie; gespeicherte Einzelmengen werden nicht
+aufgefüllt. Fehlteilpositionen tragen sichtbare Modellteil-/Ersatzteil-Kennzeichen;
+die Zusammenfassung trennt fehlende Mengen und erklärt eine reine Ersatzteilauswahl.
+
+Setkopien bekommen außerdem `storage_location` als optionalen, frei benennbaren
+Turm/Lagerplatz. Die Detailseite speichert maximal 120 Zeichen in einer Zeile
+atomar mit den übrigen validierten Feldern und bleibt geöffnet. Der Platz steht
+bei der Boxnummer in der Setliste, ist dort suchbar und erscheint bei der Setbox
+in den Fehlteilen. Diese Ortsangabe verändert weder Boxnummern noch die Fundorte
+loser Teile oder bestätigte Warehouse-Bewegungen. Die neue Vorwärtsmigration
+`20261210_set_storage_location.py` ergänzt nur eine nullable Textspalte; alte
+Migrationsartefakte wurden nicht verändert.
+
+Verifikation: sieben neue Modellfortschritt-Fälle und neun Lagerplatzfälle am
+alten Code rot nachgewiesen; insgesamt 20 neue Regressionen für beide Mengenmodelle,
+Filter, Leer-/Originalverpackt-Fälle, Mengenänderungen, Escaping und atomare
+Validierungsfehler sowie Migration eines alten Schemas, Wiederholung, SQLAlchemy-
+Schreib-/Lesezugriff, Fremdschlüssel und Wiederherstellung aus einem SQLite-Backup.
+Vollständiger Lauf: 882 bestanden, 1 Windows-Symlink-Skip, 78,87 % Gesamtabdeckung.
+30 JavaScript-Tests sowie neuer Browserablauf bei 1440/390 Pixeln erfolgreich.
+Bestehende Detail-, Originalverpackt- und Fehlteilfilter-Browserläufe ebenfalls
+erfolgreich, einschließlich Rückkehr, Tab, Speicherfehler/Wiederholung und
+JavaScript-freiem Gruppierungswechsel. Ruff, Formatprüfung, BasedPyright und
+lokale Markdown-Links geprüft. Nach explizitem Schließen der neuen SQLite-
+Testverbindungen wurden die 20 neuen Tests nochmals erfolgreich ausgeführt.
+
+Benutzeranleitung, Softwaredesign, Schema- und Testreferenz wurden aktualisiert.
+Kein Zugriff auf die Produktivdatenbank, keine produktive Migration, kein
+Live-Abgleich und kein Serverneustart. Die Migration wurde ausschließlich an
+isolierten Testdatenbanken geprüft; vor produktivem Update ist ein konsistentes
+Backup erforderlich. Noch kein Merge/Build/Deployment dieses Änderungspakets.
+
+## 2026-12-10 – Fotoinventur mit Turm- und Boxnummern
+
+Auf ausdrücklichen Auftrag wurden die 11 Detailfotos und vier nachgereichte
+Ansichten abgeglichen. Die vorhandenen handschriftlichen Türme 1/2 bilden den
+Start; insgesamt 28 Türme und 333 sichtbare Boxpositionen sind dokumentiert.
+Überlappende Aufnahmen und zwei Ansichten desselben Eckturms wurden zusammengeführt.
+276 bestehende Kopien erhielten den Lagerplatz, 43 Kopien für 41 zuvor fehlende
+Sammlungs-Setnummern wurden mit neuen Boxnummern 441–483 und Status `unknown`
+angelegt. Keine Teilevollständigkeit wurde aus Bildern abgeleitet. Elf Boxen ohne
+sichtbare ID haben bestehende Kandidaten; zwei unklare Etiketten und die doppelte
+Beschriftung 84/6989-1 blieben offen. Alle Vorschläge, neue Boxnummern und 159 nicht
+eindeutig zugeordnete vorherige Sammlungseinträge sind als lokale CSV erfasst.
+Nicht erkannte Einträge gelten nicht als physisch fehlend.
+
+Vorheriger SQLite-Backup-Punkt, isolierter Probelauf, absichtlicher Rollback
+einschließlich Schema und unveränderter zweiter Lauf wurden geprüft. Produktiv
+wurde ausschließlich die neue Lagerplatzmigration mit Prüfsumme journalisiert
+und der validierte Fotoauftrag atomar gespeichert. Die vier alten Setfelder aller
+435 bisherigen Kopien sowie Prüfsummen aller 31 anderen Tabellen blieben erhalten;
+48 vorhandene Fremdschlüsselverletzungen wurden nicht vermehrt. Kein App-Start,
+Scheduler oder Serverneustart. Erster unabhängiger Nur-Lese-Abgleich: 478 Einträge,
+319 Lagerplätze, höchste Boxnummer 483.
+
+Später erschien ein neues Transaktionsjournal. Normaler Nur-Lese-Zugriff verlangt
+Recovery; Recovery mit diesem Journal scheitert ausschließlich auf einer
+entbehrlichen Kopie. Eine stabile Hauptdateikopie allein besteht `quick_check`,
+enthält alle 319 Zuordnungen und stimmt mit dem Probelauf überein. Zusätzliche
+geprüfte Sicherung nach der Operation erstellt. Produktive Datei und Journal
+blieben bei dieser Untersuchung unverändert; Herkunft, paralleler Zugriff oder
+Synchronisierung sind noch zu klären. Keine Reparatur/Restore ausgeführt.
+
+[Fotoinventurbericht](history/2026-12-10-fotoinventur.md) und Benutzeranleitung
+wurden ergänzt, der Bericht zentral indexiert. Daten-/Operationsartefakte und
+CSV liegen lokal unter `data/output/fotoinventur-20261210/`, Sicherungen unter
+`data/instance/backups/`. Noch kein Merge/Build/Deployment; die Anzeige der neuen
+Lagerplätze benötigt den lokal vorbereiteten Anwendungscode.
+
+## 2026-12-10 – Gezählt vorhandene Ersatzteile priorisieren
+
+Die Setpflege bietet **Zählung bereinigen · Modellteile zuerst** für sämtliche
+Treffer der aktuellen Filterauswahl, auch auf weiteren Ergebnisseiten. Positive
+gezählte Ersatzmengen derselben Setkopie, Teilenummer und Farbe decken fehlende
+Modellmengen in beiden Inventarmodellen. Aus 3/4 Modellteilen + 1/1 Ersatzteilen
+wird 4/4 + 0/1; physische Gesamtmenge, Sollmengen, Status und Lagerplätze bleiben
+erhalten. Originalverpackte Kopien werden übersprungen. Doppelte Bedarfszeilen
+verbrauchen Quellen nur einmal; Wiederholung verändert ohne neue Eingaben nichts.
+
+Sitzungsgebundenes Formulartoken, strikt geprüfter Auswahlumfang und bedingte
+Updates gegen alte Mengen/Identitäten schützen die Aktion. Veraltete Werte oder
+Speicherfehler rollen alle Transfers zurück. Kein neues Schema nötig und keine
+Bereinigung als Nebeneffekt eines Lesezugriffs. Ein lesender Abgleich vor dem
+später aufgetretenen Journal fand 20 umtragbare Teile in 14 produktiven Sets;
+diese Mengen wurden nicht produktiv verändert.
+
+Verifikation: 19 neue Regressionen einschließlich Grenzen, Minifigurenteilen,
+Wiederholung, 28 Sets über Seitengrenzen, CSRF, ungültigen/doppelten Filtern und
+Rollback bei Konflikt/Commitfehler. Gesamtlauf nach Abschluss: **901 bestanden,
+1 Windows-Symlink-Skip, 79,11 % Coverage**. Echte Browserabläufe bei 1440 Pixeln
+und bei 390 Pixeln ohne JavaScript bestanden mit Tastatur, CSRF, Filtererhalt,
+Mengenprüfung und Wiederholung; ausschließlich synthetische Testdatenbanken.
+Ruff/Format und BasedPyright bestanden. Benutzeranleitung, Softwaredesign,
+Schema- und Testreferenz wurden aktualisiert; lokale Markdown-Links geprüft.
+Kein produktiver Mengenlauf, Merge, Build oder Deployment dieses Pakets.
+
+## 2026-12-10 – Datenbanklesefehler im Healthcheck erkennen
+
+Die gemeldeten Serverlogs zeigen `disk I/O error` beim Setlisten-Lesen, aber
+HTTP 200 beim Healthcheck. Als unabhängig reproduzierbarer Codefehler wurde
+festgestellt, dass `/health` bisher nur `SELECT 1` ausführt. Der lokale Fix liest
+jetzt mit `LIMIT 1` aus `user_sets`, ohne einen Commit auszulösen. Leere lesbare
+Sammlungen bleiben gesund, echte Lesefehler liefern im bestehenden HTTP-Vertrag
+500 mit generischer Fehlerantwort und Rollback.
+
+Die neue Regression war am alten Code rot (fälschlich HTTP 200 bei simulierter
+nicht lesbarer Sammlungstabelle). Danach bestanden beide neuen Tests und sechs
+bestehende Hauptseitenverträge: 8 bestanden. Ruff und Formatprüfung bestanden.
+Docker-Anleitung und Testreferenz wurden ergänzt. Dies behebt die Überwachung,
+keine beschädigte oder nicht erreichbare Dateiumgebung.
+
+Der gemeldete laufende Container `3fb82d5a6676` ist im hier erreichbaren
+Docker-Kontext `desktop-linux` nicht vorhanden; dort läuft kein Container.
+Server-/Mount-Pfad wurde angefragt. Verifizierte Sicherungen vor und nach der
+Fotoinventur liegen bereit; der spätere Journalzustand ist im
+[Fotoinventurbericht](history/2026-12-10-fotoinventur.md) dokumentiert. Keine
+produktive Recovery, kein Journal-Löschen, Restore oder Serverneustart; eine
+solche Operation benötigt die passende konkrete Produktionsanweisung.
+
+## 2026-12-10 – Benutzer-Wiederherstellung und älteren Bestand abgleichen
+
+Der Benutzer meldet die Wiederherstellung der als
+`before-photo-locations-20261210` bezeichneten Datenbank und ein wieder laufendes
+System. Der anschließende reine SQLite-Leseabgleich zeigt hier 425 Einträge bis
+Box 430, keine Lagerplatzspalte und kein Transaktionsjournal. Der Benutzer hat
+425 Einträge auch im laufenden System bestätigt.
+
+Die hier erhaltene Sicherung mit dem genannten Namen enthält nach unabhängigem
+Nur-Lese-Abgleich jedoch 435 Einträge bis Box 440. Die zehn zusätzlich gesicherten
+Boxen 431–440 sind im [Fotoinventurbericht](history/2026-12-10-fotoinventur.md)
+aufgeführt. Damit ist der aktuelle Bestand älter als die geprüfte Vorher-Sicherung;
+der Grund für den abweichenden Inhalt der eingespielten Datei bleibt offen.
+
+Der Fotoinventurbericht kennzeichnet den Import als zurückgenommen; Manifest,
+CSV, historische Quittung und Sicherungen bleiben erhalten. Boxnummern 441–483
+sind nach dem Restore keine bestätigten aktuellen Zuordnungen. Die frühere
+Bereinigungs-Vorausberechnung darf ebenfalls nicht ungeprüft auf den älteren
+Bestand übertragen werden. Keine erneute produktive Datenänderung, Migration,
+Recovery oder Wiederherstellung durch den Agenten. Keine Codeänderung und daher
+kein erneuter Testlauf nötig; lokale Dokumentationslinks wurden geprüft.
+
+## 2026-12-10 – Autorisierte Offline-Einspielung abschließen
+
+Nach ausdrücklicher Benutzerbestätigung **„Server gestoppt, Sync pausiert“** wurde
+der 425er-Zwischenstand konsistent gesichert und mit der vollständigen
+435er-Sicherung verglichen. Letztere enthält neben zehn zusätzlichen Sets auch
+neuere Zählstände; gegenüber dem älteren Stand unterscheiden sich 22 bestehende
+Setzeilen sowie 448 reguläre und 147 Minifigurenteilzeilen. Lose Teilelager und
+Warehouse-Bestände sind zwischen beiden Ständen gleich. Die 435er-Sicherung wurde
+als Basis verwendet; alle Zwischenstände bleiben erhalten.
+
+Auf einer isolierten Kopie wurden Lagerplatzmigration, 276 bestehende
+Fotozuordnungen und 43 neue `unknown`-Kopien erneut angewendet. Anschließend
+wurden mit dem vorhandenen Service 20 Ersatzteile in 14 Sets auf Modellbedarf
+umgetragen (40 Mengenzeilen). SQLAlchemy-Lese-/Schreibzugriff, Wiederholung beider
+Abläufe ohne weitere Änderung, vollständige Integrität sowie Erhaltung der
+gezählten Menge je Setkopie/Teilenummer/Farbe wurden geprüft. Alle anderen
+Mengenzeilen, Sollmengen, Status und Beziehungen blieben gegenüber der gewählten
+435er-Basis erhalten; keine neuen Fremdschlüsselverletzungen (48 zuvor vorhanden).
+
+Die Schutzprüfung erkannte vor dem ersten Austauschversuch zwei nachlaufende
+Änderungen an `label_printed` von Box 184 und 189 und brach diesen Versuch vor
+einem produktiven Austausch ab. Nach vollständigem erneutem Tabellenvergleich
+wurden genau diese neuen Markierungen in die vorbereitete Datei übernommen.
+Ein erneuter Dateiprüfsummenvergleich bestätigte den stabilen Ausgangsbestand.
+
+Nach zusätzlichen Sicherungen vor/nach der Operation wurde die geprüfte
+Kandidatendatenbank über die SQLite-Backup-API im Zielverzeichnis bereitgestellt,
+geschlossen und atomar eingesetzt. Frische Nur-Lese-Verbindungen zur installierten
+Datei bestätigen **478 Sets, 319 Lagerplätze, höchste Boxnummer 483**,
+`integrity_check = ok`, vollständige Übereinstimmung mit dem vorbereiteten
+Tabellenbestand und keine Journal-/WAL-/SHM-Dateien. Die zuvor fehlgeschlagene
+Dreamzzz-Listenabfrage liest 38 Zeilen. Box 84 bleibt wegen doppelter Beschriftung
+ohne Zuordnung.
+
+Sicherungen: `before-offline-update-20261210-172138.db` und
+`after-offline-update-20261210-172138.db` unter `data/instance/backups/`.
+Vergleich, Validierung, Mengenänderungen und Installationsquittung unter
+`data/output/fotoinventur-20261210/offline-20261210-172138/`. Der
+[Fotoinventurbericht](history/2026-12-10-fotoinventur.md), die Testreferenz und der
+lokale Abschlussstatus wurden aktualisiert; lokale Dokumentationslinks geprüft.
+Keine neue Codeänderung, daher kein weiterer vollständiger Testlauf; maßgeblich
+sind hier die tatsächlich ausgeführten Prüfungen der realistischen Kopie und
+installierten Datei. Kein App-Start, Scheduler, Serverneustart oder Deployment.
+Die entfernte Laufzeit und eine spätere Synchronisierung sind noch nicht geprüft.
+
+## 2026-12-10 – Gesamtes Änderungspaket für main prüfen
+
+Der Benutzer beauftragt die Übernahme aller offenen Änderungen auf `main`.
+Das Paket umfasst getrennten Modell-/Ersatzteilfortschritt, Setbox-Lagerplätze,
+gezieltes Umtragen gezählter Ersatzteile, den lesenden Healthcheck sowie die
+bislang offenen Bibliotheksunterlagen und optionale MyBricks4U-Downloadhilfe.
+Sammlungsdateien, Sicherungen, heruntergeladene Quellen und lokale Foto-CSV
+bleiben außerhalb des Git-Pakets.
+
+Vor Veröffentlichung wurde die Downloadhilfe gegen fremde/unsichere
+Weiterleitungen, Zugangsdaten und Sonderports abgesichert. Temporäre Dateien
+werden auch bei Schreibfehlern erst nach Schließen des Handles entfernt;
+nicht endliche Wartezeiten werden abgewiesen. Acht isolierte Tests prüfen
+Weiterleitungen, Timeout/Größenlimit, Fehlerbereinigung und Wiederholung ohne
+Netzwerkzugriff. Kein kompletter Live-Download wurde damit nachgewiesen.
+
+`.gitattributes` verhindert Zeilenendenkonvertierung an unveränderlichen
+Migrationen. Ein echter temporärer Git-Index mit `core.autocrlf=true` bestätigt
+bytegleichen Checkout. Die bereits angewendeten Migrationsdateien wurden nicht
+verändert; insbesondere bleibt die Lagerplatzmigration prüfsummengleich.
+
+Verifikation des Paketstands: **912 Python-Tests bestanden, 1 ausgewiesener
+Windows-Symlink-Skip, 79,11 % Coverage**, 30 JavaScript-Tests bestanden.
+Die beiden neuen Browserabläufe wurden bei 1440/390 Pixeln erneut erfolgreich
+ausgeführt, einschließlich Mengenbereinigung auf Mobilgeräten ohne JavaScript.
+Ruff/Format und BasedPyright bestanden; 15 geänderte Markdown-Dateien mit
+173 lokalen Links/Ankern geprüft. Git-Hooks bleiben für Commit und Push aktiv.
+Dies sind lokale Freigabeprüfungen; Remote-CI und Image-Veröffentlichung werden
+anschließend am konkreten GitHub-Commit verfolgt. Kein produktiver App-Start,
+Serverneustart oder zusätzlicher Datenbanklauf gehört zu diesem Git-Auftrag.

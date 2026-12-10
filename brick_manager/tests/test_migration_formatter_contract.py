@@ -1,5 +1,6 @@
 """Automated fixers must not rewrite already-applied migration artifacts."""
 
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -60,3 +61,36 @@ def test_mutating_hooks_skip_migrations_but_keep_application_files(hook_id):
         )
     )
     assert selected == ["brick_manager/services/example.py"]
+
+
+def test_windows_git_checkout_preserves_migration_bytes(tmp_path, monkeypatch):
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    artifact = Path("brick_manager/migrations/20261210_set_storage_location.py")
+    original = (ROOT / artifact).read_bytes()
+    (repository / artifact).parent.mkdir(parents=True)
+    (repository / artifact).write_bytes(original)
+    shutil.copyfile(ROOT / ".gitattributes", repository / ".gitattributes")
+    # Hooks export repository paths; the fixture must always use its own index.
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "foreign.git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(tmp_path / "foreign-work-tree"))
+    environment = {
+        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
+    }
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=repository,
+            check=True,
+            capture_output=True,
+            env=environment,
+            timeout=30,
+        )
+
+    git("init", "-q")
+    git("config", "core.autocrlf", "true")
+    git("add", ".gitattributes", artifact.as_posix())
+    checkout = tmp_path / "checkout"
+    git("checkout-index", "--all", "--prefix=" + checkout.as_posix() + "/")
+    assert (checkout / artifact).read_bytes() == original

@@ -157,9 +157,12 @@
       if (field.hasAttribute('data-required') && (!/^\d+$/.test(field.value) || !field.validity.valid)) {
         fieldError(field, 'Ganze Menge zwischen 0 und ' + field.dataset.required + ' eingeben.');
         firstInvalid ??= field;
+      } else if (field.name === 'storage_location' && (field.value.trim().length > 120 || /[\x00-\x1f\x7f]/.test(field.value))) {
+        fieldError(field, 'Bitte einen Lagerplatz mit höchstens 120 Zeichen in einer Zeile angeben.');
+        firstInvalid ??= field;
       } else {
         fieldError(field);
-        draft[field.name] = field.name === 'status' ? field.value : Number(field.value);
+        draft[field.name] = ['status', 'storage_location'].includes(field.name) ? field.value.trim() : Number(field.value);
       }
     }
     if (firstInvalid) {
@@ -169,14 +172,19 @@
     }
     return draft;
   }
-  function refreshProgress(percentage) {
+  function refreshProgress(percentage, sparePercentage) {
     if (!Number.isFinite(percentage)) {
-      const owned = quantities.reduce((sum, input) => sum + Number(input.dataset.saved), 0);
-      const required = quantities.reduce((sum, input) => sum + Number(input.dataset.required), 0);
+      const modelQuantities = quantities.filter(input => input.dataset.spare !== 'true');
+      const owned = modelQuantities.reduce((sum, input) => sum + Number(input.dataset.saved), 0);
+      const required = modelQuantities.reduce((sum, input) => sum + Number(input.dataset.required), 0);
       percentage = required ? owned / required * 100 : 0;
       if (byId('detail-status').dataset.saved === 'sealed') percentage = 100;
     }
     byId('detail-progress').textContent = percentage.toLocaleString('de', { maximumFractionDigits: 2 }) + ' %';
+    if (Number.isFinite(sparePercentage) || sparePercentage === null) {
+      byId('detail-spare-progress').textContent = sparePercentage === null ? 'Keine Ersatzteile erfasst'
+        : 'Ersatzteile: ' + sparePercentage.toLocaleString('de', { maximumFractionDigits: 2 }) + ' %';
+    }
   }
   async function submitDraft(draft) {
     indicate('saving', 'Wird gespeichert …');
@@ -200,6 +208,7 @@
       }
       for (const [key, value] of entries) {
         const field = form.elements.namedItem(key);
+        if (key === 'storage_location' && field.value.trim() === value) field.value = value;
         if (key !== 'status' && field.value.trim() && Number(field.value) === value) field.value = String(value);
         field.dataset.saved = String(value);
         uncertain.delete(key);
@@ -207,7 +216,7 @@
       const active = document.activeElement;
       const anchor = active?.hasAttribute('data-required') ? active : null;
       const before = anchor?.getBoundingClientRect().top;
-      refreshProgress(data.completeness_percentage);
+      refreshProgress(data.completeness_percentage, data.spare_completeness_percentage);
       updateQuantityVisuals();
       filterRows(anchor);
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);

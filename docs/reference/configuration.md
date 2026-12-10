@@ -24,6 +24,12 @@ Die Desktop-API akzeptiert ausschließlich `Authorization: Bearer <key>`. Sie is
 
 `Config` legt diese Verzeichnisse beim Import an. Uploads dürfen maximal 16 MiB groß sein; erlaubte Endungen sind `png`, `jpg`, `jpeg`, `gif` sowie das historische Kompatibilitätsformat `gi`.
 
+`data/instructions/` dient zusätzlich als gemeinsame Quellenablage für Referenzmodelle des
+Brick Creation Creator. Bestehende PDFs bleiben direkt im Setordner, Modelle liegen unter
+`models/<variante>/`, Analysen unter `analysis/`. Manifest und Musterkatalog stehen unter
+`_creator/`. Dies erweitert die Dateiablage, nicht die erlaubten Formate der Brick-Manager-
+Downloadroute. Details und Sicherungsgrenzen: [zentrale Bibliothek](../guides/reference-library.md).
+
 Setetiketten verwenden `OUTPUT_FOLDER` für PDFs und `CACHE_FOLDER/set_labels/`
 für geprüfte, anhand der Bildadresse gehashte PNG-Bilder. Es sind keine
 zusätzlichen Umgebungsvariablen, Konverter oder Vorlagendateien nötig.

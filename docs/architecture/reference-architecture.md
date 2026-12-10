@@ -47,6 +47,13 @@ Ressourcen und Komponenten gemäß [UI-Konzept](ui-design-system.md).
 
 ## Persistenz und Ownership
 
+Die dateibasierte [Quellen- und Wissensbibliothek](../reference/shared-library.md) wird mit dem
+Creator geteilt. `_library/` ist ein additiver Identitäts-/Beziehungskatalog über bestehenden
+Quelldateien; `_creator/` bleibt Producer-eigener Analyse-/Importbereich. Sammlungstabellen und
+physische Bestände bleiben im Manager. Die aktuelle Anleitungsroute verwendet weiterhin den
+vorhandenen Dateiscan. Ein gemeinsamer read-only Service/API und Modell-Downloads sind als
+nächste Schritte vorgeschlagen, nicht als laufende Komponenten implementiert.
+
 Die vollständige Tabellenreferenz steht in [Datenbankschema](../reference/database-schema.md).
 
 - Rebrickable-Tabellen sind ersetzbare Referenzkataloge.

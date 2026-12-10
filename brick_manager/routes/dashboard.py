@@ -93,8 +93,8 @@ def dashboard():
     record_daily_snapshot(metrics)
     history = load_snapshot_history()
     completion_rate = (
-        round(metrics["owned_parts"] / metrics["required_parts"] * 100, 1)
-        if metrics["required_parts"]
+        round(metrics["model_owned_parts"] / metrics["model_required_parts"] * 100, 1)
+        if metrics["model_required_parts"]
         else 0
     )
 

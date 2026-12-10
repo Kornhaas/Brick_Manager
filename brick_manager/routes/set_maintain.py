@@ -8,6 +8,9 @@ and generating labels for sets and their parts.
 
 # pylint: disable=C0301,W0718
 
+import hmac
+import secrets
+
 from flask import (
     Blueprint,
     abort,
@@ -18,6 +21,7 @@ from flask import (
     render_template,
     request,
     send_file,
+    session,
     url_for,
 )
 from models import (
@@ -42,6 +46,7 @@ from services.set_maintenance_service import (
     apply_set_edits,
     completeness_percentage,
     inventory_details,
+    spare_completeness,
 )
 from services.set_navigation_service import (
     DEFAULT_FILTERS,
@@ -51,6 +56,7 @@ from services.set_navigation_service import (
     order_sets,
     positive_number,
 )
+from services.spare_reconciliation_service import reconcile_spares
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 
@@ -211,6 +217,9 @@ def set_maintain():
                 ),
                 "total_parts": total_quantity,
                 "parts_owned": total_have_quantity,
+                "spare_completeness_percentage": spare_completeness(
+                    totals[user_set.id], user_set.status
+                ),
             }
         )
 
@@ -228,7 +237,63 @@ def set_maintain():
         list_context_url=url_for(LIST_ENDPOINT, **context),
         return_notice=return_notice,
         return_box_id=return_box,
+        cleanup_csrf=session.setdefault("set_cleanup_csrf", secrets.token_urlsafe(32)),
     ), 400 if filter_error else 200
+
+
+@set_maintain_bp.post("/set_maintain/reconcile_spares")
+def reconcile_counted_spares():
+    """Prioritize model parts for the complete current selection, across pages."""
+    if current_app.config.get("WTF_CSRF_ENABLED", True):
+        expected = session.get("set_cleanup_csrf", "")
+        supplied = request.form.get("csrf_token", "")
+        if (
+            not expected
+            or not supplied.isascii()
+            or not hmac.compare_digest(expected, supplied)
+        ):
+            abort(403, description="Sitzung abgelaufen. Setpflege neu laden.")
+    for key in request.form:
+        if (
+            key not in {*DEFAULT_FILTERS, "csrf_token"}
+            or len(request.form.getlist(key)) != 1
+        ):
+            abort(400, description="Ungültige Set-Auswahl.")
+    try:
+        context = list_parameters(request.form)
+    except ValueError:
+        abort(400, description="Ungültige Set-Auswahl.")
+    if any(
+        value.strip() and key not in context
+        for key, value in request.form.items()
+        if key != "csrf_token"
+    ):
+        abort(400, description="Ungültige Set-Auswahl.")
+    query = filter_set_query(
+        User_Set.query.join(User_Set.template_set), {**DEFAULT_FILTERS, **context}
+    )
+    try:
+        identifiers = [row.id for row in query.with_entities(User_Set.id).all()]
+        result = reconcile_spares(identifiers)
+        db.session.commit()
+    except SQLAlchemyError as error:
+        db.session.rollback()
+        current_app.logger.warning(
+            "Counted spare reconciliation failed: %s", type(error).__name__
+        )
+        return (
+            "Die Zählung wurde nicht geändert. Setpflege neu laden und erneut versuchen.",
+            409,
+        )
+    parts_label = (
+        "gezähltes Ersatzteil" if result["transferred"] == 1 else "gezählte Ersatzteile"
+    )
+    sets_label = "Set" if result["updated_sets"] == 1 else "Sets"
+    flash(
+        f"{result['transferred']} {parts_label} in {result['updated_sets']} {sets_label} auf fehlende Modellteile umgetragen. Die gezählte Gesamtmenge bleibt gleich.",
+        "success",
+    )
+    return redirect(url_for(LIST_ENDPOINT, **context, _anchor="set-results-heading"))
 
 
 @set_maintain_bp.get("/set_maintain/<int:user_set_id>")
@@ -310,6 +375,9 @@ def set_details(user_set_id):
                     values=confirmed,
                     status=confirmed["status"],
                     completeness_percentage=progress,
+                    spare_completeness_percentage=spare_completeness(
+                        totals, user_set.status
+                    ),
                 )
             flash("Änderungen gespeichert.", "success")
             return redirect(detail_url, code=303)

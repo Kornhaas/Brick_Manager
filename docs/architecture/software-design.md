@@ -38,6 +38,53 @@ noch Bestandskorrektur sind erforderlich.
 
 ### Gemeinsame Darstellung und Abfragen
 
+`collection_summary_service` trennt Soll/Ist von Modellteilen und Ersatzteilen
+in zwei gruppierten Aggregaten über beide Mengenmodelle. `required`/`owned`
+bezeichnen Modellteile, `spare_required`/`spare_owned` Ersatzteile. `is_spare`
+ist maßgeblich; Minifigurenteile werden ebenso getrennt. Mengen bleiben
+gespeichert und werden für die neue Auswertung nicht transformiert.
+Gemeinsame Bestandsfilter und Teilesortierung beziehen sich auf Modellteile.
+Detail-GET und bestätigte Speicherantworten liefern zusätzlich
+`spare_completeness_percentage` (null ohne erfasste Ersatzteile). Das JavaScript
+aktualisiert beide Anzeigen nach Bestätigung. Dashboard-Prozentwerte nutzen
+neue Modellaggregate, während physische Gesamtbestände und bisherige
+Mengen-Snapshots weiterhin Ersatzteile enthalten. Historische Snapshots werden
+nicht nachträglich umgeschrieben.
+
+### Bereinigung gezählter Ersatzteile
+
+`spare_reconciliation_service` plant Transfers je `(user_set_id, part_num,
+color_id)` über `User_Parts` und `UserMinifigurePart`. Fehlende Modellzeilen
+bekommen höchstens ihren Bedarf aus positiven gezählten Ersatzmengen derselben
+Gruppe. Reguläre Zeilen werden vor Minifigurenteilzeilen, dann nach ID bedient.
+Jede Quelle wird nur einmal verbraucht; doppelte Modellzeilen können keine Menge
+vervielfachen. Sollmengen, Identitäten, Status und physische Gesamtmengen bleiben
+erhalten. Originalverpackte Kopien sind ausgeschlossen. Dies ist eine explizite
+Bereinigungsaktion, kein Nebeneffekt eines GET oder einer normalen Eingabe.
+
+`POST /set_maintain/reconcile_spares` materialisiert alle Treffer der aktuellen
+validierten Filterauswahl vor der Änderung, unabhängig von Seitengröße und
+Pagination. Ungültige oder mehrfache Filterwerte liefern 400, statt den Umfang
+auszuweiten. Ein sitzungsgebundenes Formulartoken schützt die Aktion (403 bei
+ungültigem Token). Die Route besitzt Commit/Rollback und kehrt nach Erfolg mit
+Ergebniszählung in denselben Listenkontext zurück. Das Formular funktioniert
+auch ohne JavaScript. Jede Mengenänderung vergleicht den alten Wert und die
+vollständige Zeilenidentität sowie den weiterhin nicht originalverpackten
+Setstatus; Konflikte oder Speicherfehler rollen alle Transfers zurück (409).
+Dies gilt für diese Bereinigungsaktion; die bestehenden Mengenendpunkte sind
+dadurch nicht umgestellt. Wiederholung ohne neue Eingaben verändert nichts.
+
+### Lagerplatz der Setbox und Listenfilter
+
+`User_Set.storage_location` ist eine optionale, frei benennbare Ortsangabe der
+Setbox, keine Zuordnung von losem Teilebestand zu `StorageUnit`. Die neue
+Vorwärtsmigration ergänzt nur diese nullable Textspalte. Die Detailbearbeitung
+validiert maximal 120 Zeichen ohne Steuerzeichen, normalisiert Randabstände
+und speichert den Lagerplatz atomar mit den übrigen validierten Feldern.
+Liste und Fehlteile zeigen ihn escaped bei der Setbox; die Setlistensuche
+berücksichtigt ihn. Boxnummern, Mengen, Teilefundorte und API-v1-Verträge bleiben
+unverändert. Bestandsdaten werden nicht anhand einer Nummernreihenfolge verortet.
+
 `collection_filters.html` besitzt die gemeinsame GET-Filterleiste;
 `collection_filters.js` markiert Entwürfe und verhindert den Filterwechsel bei
 offenen Mengenänderungen. Suche, Boxnummern, Thema, Status, Teilebestand,
@@ -85,6 +132,22 @@ Datenmodell, Warehouse-Bestand noch API-v1-Verträge werden geändert.
 | Komposition | `brick_manager/app.py`: Erweiterungen, Blueprints und Hintergrundaufgaben; Import-Seiteneffekte bei Änderungen und Prüfungen berücksichtigen |
 
 Die Trennung beschreibt die bestehenden Verantwortlichkeiten und die Richtung für Erweiterungen. Sie behauptet nicht, dass bestehende Routen ausschließlich Services verwenden: direkte Modellzugriffe und umfangreichere Routenlogik sind vorhanden.
+
+## Gemeinsame Quellenbibliothek und Verbrauchergrenze
+
+Der heutige Anleitungsablauf ruft `get_instruction_files_for_sets` in
+`routes/building_instructions.py` auf und liest die konfigurierten Setordner. Die neue neutrale
+Dateiprojektion unter `_library/` verändert weder diesen Ablauf noch dessen Rückgabe-/Download-
+Vertrag. Creator baut sie ohne Manager-App-Import aus dem Importmanifest und Dateiindex auf.
+Inhaltskennungen sind stabil gegenüber einem späteren kontrollierten Ortswechsel; ein solcher
+Wechsel ist noch nicht ausgeführt und benötigt zuvor einen getesteten Verbraucheradapter.
+
+Zuordnungen und Baugruppen sind versionierte Dateien, Analysen/Thumbnails rekonstruierbare
+Producer-Ergebnisse. Quellrechte, Agenten-/Menschenreview und Geometrie-/Bauprüfung werden
+getrennt geführt. Ein zukünftiger Manager-Service soll diesen Vertrag read-only lesen und die
+bestehende PDF-Suche als kompatiblen Fallback erhalten. Details, Schema und Vorschläge stehen
+in der [Bibliotheksreferenz](../reference/shared-library.md).
+
 
 ## Gemeinsame UI-Komponenten
 

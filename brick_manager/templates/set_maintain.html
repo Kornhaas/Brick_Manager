@@ -110,6 +110,18 @@
             </div>
             {% if return_notice %}<p class="alert alert-info" id="return-notice" role="status">{{ return_notice | ui_text }}</p>{% endif %}
 
+            <details class="mb-3" id="reconcile-spares">
+                <summary>Zählung bereinigen · Modellteile zuerst</summary>
+                <p class="mt-2 mb-2">Für {{ pagination.total }} {{ 'Set' if pagination.total == 1 else 'Sets' }} dieser Auswahl, auch auf weiteren Ergebnisseiten: Bereits gezählte Ersatzteile werden auf fehlende Modellteile derselben Teilenummer und Farbe in derselben Box umgetragen. Die gezählte Gesamtmenge bleibt gleich. Originalverpackte Sets werden ausgelassen.</p>
+                <form method="post" action="{{ url_for('set_maintain.reconcile_counted_spares') }}">
+                    <input type="hidden" name="csrf_token" value="{{ cleanup_csrf }}">
+                    {% for key, value in filters.items() %}
+                    <input type="hidden" name="{{ key }}" value="{{ value if value is not none else '' }}">
+                    {% endfor %}
+                    <button class="btn btn-outline-primary" type="submit" {% if not pagination.total or filter_error %}disabled{% endif %}>Gezählte Ersatzteile umtragen</button>
+                </form>
+            </details>
+
             <div class="table-responsive">
                 <table class="table table-bordered table-striped" id="sets-table-main">
                     <thead class="table-secondary">
@@ -158,11 +170,12 @@
                             </td>
                             <td>
                                 <span class="badge bg-info text-dark">{{ entry.user_set.id }}</span>
+                                <small class="d-block mt-1 set-storage-location">{{ entry.user_set.storage_location or 'Lagerplatz offen' }}</small>
                             </td>
                             <td>
                                 <div class="text-center">
                                     <div class="fw-bold">{{ entry.parts_owned }}/{{ entry.total_parts }}</div>
-                                    <small class="text-muted">Teile</small>
+                                    <small class="text-muted">Modellteile</small>
                                 </div>
                             </td>
                             <td>
@@ -196,10 +209,12 @@
                                         aria-valuenow="{{ entry.completeness_percentage }}"
                                         aria-valuemin="0"
                                         aria-valuemax="100"
+                                        aria-label="Vollständigkeit der Modellteile ohne Ersatzteile"
                                     >
                                         {{ entry.completeness_percentage }}%
                                     </div>
                                 </div>
+                                <small class="d-block text-muted set-spare-progress">{% if entry.spare_completeness_percentage is not none %}Ersatzteile: {{ entry.spare_completeness_percentage }} %{% else %}Keine Ersatzteile erfasst{% endif %}</small>
                             </td>
                             <td class="text-center set-label-status">
                                 {% if entry.user_set.label_printed %}

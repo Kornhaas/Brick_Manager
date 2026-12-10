@@ -125,6 +125,7 @@ def order_sets(query, sort, direction, group):
                 db.session.query(
                     model.user_set_id, func.sum(model.quantity).label("required")
                 )
+                .filter(model.is_spare.is_(False))
                 .group_by(model.user_set_id)
                 .subquery()
             )

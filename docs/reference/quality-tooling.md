@@ -40,3 +40,8 @@ Die Regression `test_migration_formatter_contract.py` wendet eine Migration an,
 führt die echten Ruff-Kommandos mit explizitem Dateinamen aus und prüft danach
 Byteidentität, erneuten sicheren Runner-Aufruf und unveränderten Inhalt. Weitere
 Fälle prüfen die tatsächliche Dateiauswahl aller vier mutierenden Hooks.
+
+`.gitattributes` deaktiviert außerdem Git-Zeilenendenkonvertierung ausschließlich
+für Migrationsartefakte. So bleiben ihre gespeicherten Prüfsummen auch bei einem
+Windows-Checkout mit `core.autocrlf=true` unverändert. Die Checkout-Regression
+prüft dies mit einem echten temporären Git-Index.

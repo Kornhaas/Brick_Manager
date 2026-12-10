@@ -47,6 +47,7 @@ erDiagram
         text set_num FK
         text status
         boolean label_printed
+        text storage_location
     }
     USER_PARTS {
         integer id PK
@@ -107,6 +108,28 @@ The catalog tables omitted from the field-level diagram for readability are list
 | `part_storage` | Physical locations for catalog parts | A part may have several rows. Color is optional; notes and label state are per row. A physical box needs a new label while any row in that location/level/box has `label_printed = false`; confirming a successful sheet print marks every selected box row as printed. |
 | `config_settings` | Application settings and encrypted tokens | `key` is unique. `to_dict()` masks values marked as encrypted. |
 | `collection_snapshots` | Daily aggregate history for dashboard trends | One row per date; same-day refreshes update the existing snapshot. No collection detail rows are duplicated. |
+
+### Lagerplatz der Setbox
+
+`user_sets.storage_location` ist eine optionale Textangabe für den physischen
+Lagerplatz der jeweiligen Setbox (Turm, Regal oder frei benannter Platz).
+Die Webbearbeitung erlaubt höchstens 120 Zeichen in einer Zeile. NULL und
+leerer Text bedeuten „nicht zugeordnet“. Die Vorwärtsmigration
+`20261210_set_storage_location.py` ergänzt die Spalte bei alten Datenbanken,
+ohne IDs, Status, Mengen oder Etikettenstatus zu verändern. Vor dem produktiven
+Update ist ein SQLite-konsistentes Backup erforderlich; eine Rückkehr erfolgt
+über dessen Wiederherstellung, nicht über das Löschen der neuen Spalte.
+
+### Umtragen gezählter Ersatzteile
+
+Die explizite Setpflege-Bereinigung verändert ausschließlich `have_quantity`
+in `user_parts` und `user_minifigure_parts`. Positive Ersatzmengen werden auf
+fehlende Modellmengen derselben Setkopie, Teilenummer und Farbe verteilt;
+die Summe pro Gruppe bleibt erhalten. `quantity`, `is_spare`, Beziehungen,
+Setstatus und Lagerplätze werden nicht verändert. Originalverpackte Kopien
+sind ausgeschlossen. Ein gemeinsamer Commit und Prüfungen der alten Mengen
+verhindern teilweise Transfers und das Überschreiben zwischenzeitlicher
+Änderungen. Kein neues Schema und keine automatische Datenmigration erforderlich.
 
 ### Set statuses
 
