@@ -47,6 +47,14 @@ Produktivvolume, prüft `/health` und führt den Security-Scan aus.
 
 Ein erfolgreicher Release-Nachweis umfasst den vollständig abgeschlossenen
 Workflow für den tatsächlich gepushten Commit, nicht nur einen gestarteten Build.
+
+Die Test-/Pylint-Jobs installieren Projektabhängigkeiten in eine eigene `.venv`
+mit `virtualenvs.create=true` und `virtualenvs.in-project=true`. Poetry selbst
+bleibt in der Werkzeugumgebung. Damit ersetzt ein paralleles Downgrade von
+`distlib` im Projekt nicht während der Installation ein von Poetry verwendetes
+Modul. Der Docker-Builder isoliert Poetry bereits separat unter `/opt/poetry`.
+Dies entspricht Poetries [Hinweisen zur Umgebungsisolation](https://python-poetry.org/docs/#installation).
+
 Mit angemeldeter GitHub-CLI lässt sich der Lauf beobachten:
 
 ```powershell
