@@ -1807,3 +1807,31 @@ Ruff/Format und BasedPyright bestanden; 15 geänderte Markdown-Dateien mit
 Dies sind lokale Freigabeprüfungen; Remote-CI und Image-Veröffentlichung werden
 anschließend am konkreten GitHub-Commit verfolgt. Kein produktiver App-Start,
 Serverneustart oder zusätzlicher Datenbanklauf gehört zu diesem Git-Auftrag.
+
+## 2026-12-10 – CI-Werkzeugumgebung von Projektpaketen trennen
+
+[PR #32](https://github.com/Kornhaas/Brick_Manager/pull/32) wurde nach vier
+erfolgreichen PR-Workflows auf `main` übernommen (Commit
+`2afc64891fefa8a4c87c5c23bcd7f5498bd3a9cb`). Die Linux-Docker-Tests bestanden
+mit 913 Fällen. Der anschließende Veröffentlichungsworkflow scheiterte jedoch
+bereits bei der Installation, ebenso der Pylint-Job: Poetry installierte
+Projektpakete in seine eigene globale Umgebung. Während des parallelen
+Downgrades von `distlib` 0.4.5 auf die gesperrte Version 0.4.4 konnte das von
+Poetry verwendete `virtualenv` vorübergehend `distlib` nicht importieren.
+Der Docker-Builder isoliert Poetry bereits unter `/opt/poetry` und blieb unverändert.
+
+Docker-Testjob, Python-Testworkflow und Pylint legen Projektabhängigkeiten nun
+in einer eigenen `.venv` ab (`virtualenvs.create=true`, `virtualenvs.in-project=true`).
+Damit bleibt Poetries Werkzeugumgebung während der Projektinstallation bestehen.
+Keine Paketversion, Sperrdatei, Anwendungsschnittstelle oder Freigabeschranke
+wurde verändert. Der Docker-Build bleibt von erfolgreich ausgeführten Tests
+abhängig.
+
+Die drei neuen Regressionen führten die tatsächlichen Workflow-Konfigurationsbefehle
+in temporären Projekten aus und waren am alten Stand rot: Python lief global.
+Nach dem Fix laufen die Kindprozesse jeweils in der eigenen `.venv`, ohne globale
+Site-Packages. Mit den drei bestehenden Release-Gate-Verträgen bestanden alle
+sechs fokussierten Tests. Ruff/Format, YAML und lokale Markdown-Verweise geprüft.
+Die Tests ändern keine globale Poetry-Konfiguration und benötigen keinen
+Netzwerkzugriff. Docker- und Testanleitung sind aktualisiert. Der tatsächliche
+erneute GitHub-Lauf bleibt der Nachweis für die korrigierte Installation.

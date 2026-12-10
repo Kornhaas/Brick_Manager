@@ -6,6 +6,15 @@ Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
 Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
 dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
+## CI-Umgebungsisolation
+
+`test_ci_poetry_isolation.py` führt die tatsächlichen Konfigurationsbefehle der
+drei Test-/Pylint-Workflows in temporären Projekten aus. Ein gestarteter Python-
+Prozess muss innerhalb der jeweiligen `.venv` und ohne globale Site-Packages
+laufen. Globale Poetry-Konfiguration und aktive Entwicklungsumgebungen werden
+dabei nicht verändert. Damit wird die Voraussetzung geprüft, dass die
+Projektinstallation Poetries eigene Abhängigkeiten nicht austauscht.
+
 ## Datenbankzugriff im Healthcheck
 
 `test_health_database_read.py` reproduziert den irreführend gesunden Zustand,
