@@ -68,7 +68,7 @@
 {% block language %}de{% endblock %}
 {% block title %}{{ set_name }} · Box {{ user_set.id }}{% endblock %}
 {% block page_head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/set_detail.css', v='model-location-1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/set_detail.css', v='tower-bottom-1') }}">
 {% endblock %}
 {% block content %}
 <div id="set-detail" data-box-id="{{ user_set.id }}">
@@ -91,12 +91,20 @@
                 <button id="save-detail" class="btn btn-primary" type="submit">Speichern</button>
             </div>
             <div class="detail-metadata">
+                {% for key, element_id, label, options, help_id in [('storage_tower', 'detail-storage-tower', 'Turm', storage_form.towers, 'storage-location-help'), ('storage_position', 'detail-storage-position', 'Position · von unten', storage_form.positions, 'storage-position-help')] %}
                 <div>
-                    <label for="detail-storage-location">Turm / Lagerplatz der Setbox</label>
-                    <input id="detail-storage-location" name="storage_location" type="text" maxlength="120" value="{{ drafts.get('storage_location', user_set.storage_location or '') }}" data-saved="{{ user_set.storage_location or '' }}" placeholder="z. B. Turm B · Ebene 3" aria-describedby="storage-location-help error-storage_location" {% if 'storage_location' in errors %}aria-invalid="true"{% endif %}>
-                    <small id="storage-location-help">Frei benennbar, unabhängig von der Boxnummer.</small>
-                    <small id="error-storage_location" class="field-error">{{ errors.get('storage_location', '') }}</small>
+                    <label for="{{ element_id }}">{{ label }}</label>
+                    <select id="{{ element_id }}" name="{{ key }}" data-saved="{{ storage_form.saved[key] }}" aria-describedby="{{ help_id }} error-{{ key }}" {% if key in errors %}aria-invalid="true"{% endif %}>
+                        {% if storage_form.legacy %}<option value="legacy" {% if storage_form.selected[key] == 'legacy' %}selected{% endif %}>Bisherigen Lagerplatz behalten</option>{% endif %}
+                        <option value="" {% if storage_form.selected[key] == '' %}selected{% endif %}>Nicht zugeordnet</option>
+                        {% for number in options %}<option value="{{ number }}" {% if storage_form.selected[key] == number | string %}selected{% endif %}>{{ 'Turm ' if key == 'storage_tower' else 'Position ' }}{{ number }}</option>{% endfor %}
+                    </select>
+                    {% if key == 'storage_tower' %}
+                    <small id="storage-location-help">{% if storage_form.legacy %}Bisheriger Lagerplatz: {{ storage_form.legacy }}. Bleibt erhalten, bis du eine neue Auswahl triffst.{% else %}Lagerplatz dieser Setbox, unabhängig von der Boxnummer.{% endif %}</small>
+                    {% else %}<small id="storage-position-help">Position 1 steht ganz unten. Darüber folgen Position 2, 3 …</small>{% endif %}
+                    <small id="error-{{ key }}" class="field-error">{{ errors.get(key, '') }}</small>
                 </div>
+                {% endfor %}
                 <div>
                     <label for="detail-status">Setstatus</label>
                     <select id="detail-status" name="status" data-saved="{{ detail_data.status }}" aria-describedby="error-status" {% if 'status' in errors %}aria-invalid="true"{% endif %}>
@@ -183,5 +191,5 @@
     </div>
 {% endblock %}
 {% block page_scripts %}
-<script defer src="{{ url_for('static', filename='js/set_detail.js', v='model-location-1') }}"></script>
+<script defer src="{{ url_for('static', filename='js/set_detail.js', v='tower-bottom-1') }}"></script>
 {% endblock %}

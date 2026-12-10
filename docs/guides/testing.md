@@ -43,6 +43,33 @@ sie gehören nicht zum automatischen Testlauf.
 
 ## Fehlteilfilter nach Boxnummern
 
+### Turm-/Positionsauswahl und Zählung von unten
+
+`test_set_storage_dropdowns.py` prüft in 14 Fällen die getrennten Auswahlfelder,
+bestätigte Stringwerte, Löschen, gemeinsame Plätze, wachsende Optionen und den
+Erhalt freier Bestandsangaben. Unvollständige, gemischte, übergroße oder ungültige
+Paare müssen die gesamte Bearbeitung einschließlich Mengenänderungen ablehnen.
+`test_set_positions_bottom_migration.py` prüft die Umrechnung mit Lücken in der
+Zuordnung, geteilte Plätze, unbekannte/ungültige Türme, unveränderte Metadaten,
+Wiederholung und Wiederherstellung aus dem Backup (zwei Tests).
+
+`tests/browser/set_storage_dropdown_smoke.py` prüft bei 1440/390 Pixeln
+Positionsänderung mit gemeinsamem Payload, Löschen, unvollständige Auswahl,
+Netzwerkfehler mit Wiederholung und Neuladen. Ein dritter Ablauf bei 390 Pixeln
+ohne JavaScript erhält einen freien Lagerplatz und ersetzt ihn anschließend
+durch eine Turm-/Positionsauswahl. Alle drei Abläufe verwenden isolierte Daten
+und prüfen auch den gespeicherten Zustand sowie fehlenden horizontalen Überlauf.
+Am 10. Dezember 2026 bestanden diese drei Abläufe und beide aktualisierten
+Build-Readiness-Abläufe. Der vollständige lokale pytest-Lauf bestand mit
+931 Tests, einem Windows-Symlink-Skip und 79,30 % Coverage; Node: 30 Tests.
+BasedPyright und Ruff/Format bestanden für den geänderten Code.
+
+Die separat autorisierte Offline-Umrechnung der Sammlung ist im
+[Fotoinventurbericht](../history/2026-12-10-fotoinventur.md) dokumentiert. Sie ist
+kein Bestandteil der automatischen Tests und startet die Anwendung nicht.
+
+### Bestehende Filter- und Fortschrittsprüfungen
+
 `test_model_completion.py` prüft die Trennung von Modell-/Ersatzteilmengen
 einschließlich Minifigurenteilen, gemeinsamen Bestandsfiltern, bestätigten
 Speicherantworten, Dashboard, Originalverpackt, fehlendem Inventar und

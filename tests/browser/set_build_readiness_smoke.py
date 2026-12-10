@@ -50,25 +50,26 @@ def main():
                 )
                 page.locator("#set-box-1 .set-detail-link").click()
                 expect(page.locator("#detail-progress")).to_have_text("100 %")
-                location = page.locator("#detail-storage-location")
-                location.fill("  Turm A · Ebene 3  ")
+                location = page.locator("#detail-storage-tower")
+                location.select_option("1")
+                page.locator("#detail-storage-position").select_option("3")
                 spare = page.locator(f'[name="part_id_{first.spare}"]')
                 spare.fill("1")
                 page.locator("#save-detail").click()
                 expect(page.locator("#detail-save-state")).to_have_text(
                     "Alle Änderungen gespeichert"
                 )
-                expect(location).to_have_value("Turm A · Ebene 3")
+                expect(location).to_have_value("1")
                 expect(page.locator("#detail-progress")).to_have_text("100 %")
                 expect(page.locator("#detail-spare-progress")).to_have_text(
                     "Ersatzteile: 33,33 %"
                 )
                 page.reload()
-                expect(location).to_have_value("Turm A · Ebene 3")
-                page.goto(origin + "/set_maintain?q=Turm%20A")
+                expect(location).to_have_value("1")
+                page.goto(origin + "/set_maintain?q=Turm%2001")
                 expect(page.locator(".set-row")).to_have_count(1)
                 expect(page.locator("#set-box-1 .set-storage-location")).to_have_text(
-                    "Turm A · Ebene 3"
+                    "Turm 01 / Position 03 von unten"
                 )
                 page.goto(origin + "/missing_parts?box_id=1")
                 expect(page.locator('[data-part-role="model"]')).to_have_count(0)
@@ -76,7 +77,9 @@ def main():
                 expect(
                     page.get_by_text("Nur Ersatzteile fehlen in dieser Auswahl.")
                 ).to_be_visible()
-                expect(page.get_by_text("Setbox: Turm A · Ebene 3")).to_be_visible()
+                expect(
+                    page.get_by_text("Setbox: Turm 01 / Position 03 von unten")
+                ).to_be_visible()
                 page.goto(origin + first.path)
                 page.locator(f'[name="part_id_{first.regular}"]').fill("4")
                 page.locator("#save-detail").click()
@@ -97,7 +100,7 @@ def main():
                 page.goto(origin + first.path)
                 page.locator(f'[name="part_id_{first.regular}"]').fill("5")
                 spare.fill("0")
-                location.fill("")
+                location.select_option("")
                 page.locator("#save-detail").click()
                 expect(page.locator("#detail-save-state")).to_have_text(
                     "Alle Änderungen gespeichert"

@@ -113,12 +113,28 @@ The catalog tables omitted from the field-level diagram for readability are list
 
 `user_sets.storage_location` ist eine optionale Textangabe für den physischen
 Lagerplatz der jeweiligen Setbox (Turm, Regal oder frei benannter Platz).
-Die Webbearbeitung erlaubt höchstens 120 Zeichen in einer Zeile. NULL und
+Die Webbearbeitung verwendet Turm und Position als Dropdowns; Position 1 ist
+unten. Gespeichert wird `Turm NN / Position NN von unten`. Der ältere
+Text-Schreibvertrag bleibt auf 120 Zeichen in einer Zeile begrenzt. NULL und
 leerer Text bedeuten „nicht zugeordnet“. Die Vorwärtsmigration
 `20261210_set_storage_location.py` ergänzt die Spalte bei alten Datenbanken,
 ohne IDs, Status, Mengen oder Etikettenstatus zu verändern. Vor dem produktiven
 Update ist ein SQLite-konsistentes Backup erforderlich; eine Rückkehr erfolgt
 über dessen Wiederherstellung, nicht über das Löschen der neuen Spalte.
+
+Die zusätzliche Datenmigration `20261210_set_storage_positions_from_bottom.py`
+ändert ausschließlich passende Ortsangaben der Form `Turm NN / Position NN von
+oben`: neue Position = vollständige Turmhöhe + 1 − alte Position. Ihre festen
+Fotohöhen umfassen auch ungeklärte physische Boxen: Türme 1–15 je 14; 16: 4,
+17–18: 13, 19: 14, 20: 12, 21: 11, 22: 4, 23: 6, 24–27: 9 und 28: 10.
+Der größte zugeordnete Positionswert ist deshalb keine zuverlässige Turmhöhe.
+Unbekannte Türme, freie Texte, NULL und bereits von unten gezählte Plätze bleiben
+erhalten. Enthält ein bekannter Turm eine Position außerhalb seiner Fotohöhe,
+wird dieser Turm vollständig übersprungen. Geteilte Plätze bleiben geteilt;
+Boxnummern, Status, Mengen und Etikettenstatus ändern sich nicht. Die Umstellung
+ist durch Formatprüfung und Migrationsjournal wiederholungssicher. Eine Rückkehr
+erfordert die gesicherte Ausgangsdatei bei gestopptem Server und pausiertem Sync;
+spätere manuelle Ortsänderungen dürfen dabei nicht unbesehen überschrieben werden.
 
 ### Umtragen gezählter Ersatzteile
 

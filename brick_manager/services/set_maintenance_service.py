@@ -15,6 +15,8 @@ from models import (
 from sqlalchemy import func
 
 from services.collection_quantity_service import parse_integer
+from services.set_storage_service import FIELDS as STORAGE_FIELDS
+from services.set_storage_service import InvalidStorageSelection, normalize_selection
 
 
 def _storage_by_number(copy_id):
@@ -218,7 +220,22 @@ def apply_set_edits(user_set, fields, *, legacy=False):
             {f"minifig_part_id_{row.id}": row for row in user_set.user_minifigure_parts}
         )
     normalized = {}
+    chosen_location = None
+    if any(field in fields for field in STORAGE_FIELDS):
+        if "storage_location" in fields:
+            raise InvalidSetField(
+                "storage_tower", "Bitte nur Turm und Position gemeinsam angeben."
+            )
+        try:
+            chosen, chosen_location = normalize_selection(
+                fields, user_set.storage_location
+            )
+        except InvalidStorageSelection as error:
+            raise InvalidSetField(error.field, str(error)) from error
+        normalized.update(chosen)
     for field, raw in fields.items():
+        if field in STORAGE_FIELDS:
+            continue
         if field == "status":
             if legacy and not raw:
                 continue
@@ -257,10 +274,14 @@ def apply_set_edits(user_set, fields, *, legacy=False):
         normalized[field] = max(0, min(value, row.quantity))
 
     for field, value in normalized.items():
+        if field in STORAGE_FIELDS:
+            continue
         if field == "status":
             user_set.status = value
         elif field == "storage_location":
             user_set.storage_location = value
         else:
             quantities[field].have_quantity = value
+    if chosen_location is not None:
+        user_set.storage_location = chosen_location
     return {**normalized, "status": user_set.status}

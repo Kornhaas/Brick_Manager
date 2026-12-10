@@ -56,10 +56,23 @@ lade die Liste neu, bevor du es erneut versuchst.
 
 ### Turm oder Lagerplatz der Setbox
 
-Öffne eine Setbox und trage im Feld **Turm / Lagerplatz der Setbox** beispielsweise
-„Turm B · Ebene 3“ oder „Regal links, unten“ ein. **Speichern** übernimmt den
-Lagerplatz und bleibt auf der Seite. Das Feld ist optional, frei benennbar und
-auf 120 Zeichen in einer Zeile begrenzt; ein leeres Feld entfernt den Eintrag.
+Öffne eine Setbox und wähle **Turm** und **Position** in den beiden Dropdowns.
+**Position 1 steht ganz unten**, darüber folgen Position 2, 3 und so weiter.
+**Speichern** übernimmt beide Angaben und bleibt auf der Seite. Wählst du beim
+Turm **Nicht zugeordnet**, wird auch die Position geleert. Turm und Position
+müssen gemeinsam gewählt oder gemeinsam leer bleiben.
+
+Die Auswahl enthält die bekannten Nummern und jeweils eine zusätzliche Nummer.
+Nach dem Speichern und Neuladen wächst sie bei Bedarf weiter. Mehrere Setkopien
+dürfen denselben physischen Platz teilen. Bestehende frei benannte Lagerplätze
+bleiben mit **Bisherigen Lagerplatz behalten** erhalten, bis du sie durch eine
+Turm-/Positionsauswahl ersetzt oder entfernst. Diese Bedienung funktioniert auch
+ohne JavaScript.
+
+Die bisherigen Fotopositionen wurden anhand der vollständigen Turmhöhen von oben
+nach unten umgerechnet. Beispielsweise liegt Box 483 weiterhin ganz unten in
+Turm 28 und trägt jetzt Position 1 statt Position 10 von oben. Auch physische
+Boxen ohne bestätigte Datenbankzuordnung zählen bei der Turmhöhe mit.
 
 Der Lagerplatz erscheint bei der Boxnummer in der Setliste und bei **Box / Set**
 in der Fehlteilliste. In der Setpflege findet die Suche auch diesen Text.

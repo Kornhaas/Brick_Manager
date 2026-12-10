@@ -20,8 +20,9 @@ def test_set_location_can_be_saved_searched_and_cleared(client, copies):
     assert inventory(first) == before
     assert db.session.get(User_Set, second.id).storage_location is None
     detail = client.get(first.path).text
-    assert 'name="storage_location"' in detail
-    assert 'value="Turm B · Ebene 3"' in detail
+    assert 'name="storage_tower"' in detail
+    assert 'name="storage_position"' in detail
+    assert "Bisheriger Lagerplatz: Turm B · Ebene 3" in detail
     listing = client.get("/set_maintain?q=Turm+B").text
     assert f'id="set-box-{first.id}"' in listing
     assert f'id="set-box-{second.id}"' not in listing
