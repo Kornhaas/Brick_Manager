@@ -6,7 +6,50 @@ Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
 Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
 dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
+## Datenbankzugriff im Healthcheck
+
+`test_health_database_read.py` reproduziert den irreführend gesunden Zustand,
+bei dem `SELECT 1` gelingt, aber ein echter Sammlungszugriff mit I/O-Fehler
+scheitert. `/health` muss dann HTTP 500 liefern; eine lesbare leere Sammlung
+bleibt gesund. Die Prüfung simuliert den Datenbankfehler an der SQL-Grenze und
+führt keine Recovery an Produktivdaten aus.
+
+## Bereinigung gezählter Ersatzteile
+
+`test_spare_reconciliation.py` umfasst 19 Fälle: Beispiel 3+1 → 4+0,
+Bedarfs-/Quellenbegrenzung, Nullzählung, Teile-/Farb-/Kopiengrenzen,
+modellübergreifende Minifigurenteile, doppelte Bedarfszeilen, Originalverpackt,
+Metadaten, Wiederholung, Filtererhalt, mehr als eine Ergebnisseite, ungültige
+und doppelte Filter, CSRF sowie vollständiges Rollback nach einem veralteten
+Quellwert oder fehlgeschlagenem Commit.
+
+`tests/browser/spare_reconciliation_smoke.py` bedient den Formularablauf mit
+Tastatur, echtem CSRF-Token, gefilterter Auswahl und Wiederholung bei 1440 Pixeln
+sowie bei 390 Pixeln ohne JavaScript. Er prüft die gespeicherten Mengen, die
+unveränderte andere Kopie und fehlenden horizontalen Überlauf. Alle diese
+Schreibprüfungen verwenden synthetische, isolierte Datenbanken. Eine separat
+autorisierte produktive Offline-Einspielung und deren tatsächliche Dateiprüfungen
+sind im [Fotoinventurbericht](../history/2026-12-10-fotoinventur.md) dokumentiert;
+sie gehören nicht zum automatischen Testlauf.
+
 ## Fehlteilfilter nach Boxnummern
+
+`test_model_completion.py` prüft die Trennung von Modell-/Ersatzteilmengen
+einschließlich Minifigurenteilen, gemeinsamen Bestandsfiltern, bestätigten
+Speicherantworten, Dashboard, Originalverpackt, fehlendem Inventar und
+ausgeblendeten Ersatzteilen. `test_set_storage_location.py` prüft Erfassung,
+Suche, Löschen, Escape-Ausgabe und atomare Ablehnung ungültiger Lagerplätze.
+`test_set_storage_migration.py` migriert ein altes Set-Schema, wiederholt den
+Lauf, erhält Status/Etikettenstatus, schreibt über SQLAlchemy und prüft die
+Wiederherstellung des alten Schemas aus einem SQLite-Backup. Die produktive
+Sammlung ist an keiner dieser Prüfungen beteiligt.
+
+`tests/browser/set_build_readiness_smoke.py` prüft bei 1440/390 Pixeln das
+getrennte Fortschrittsfeedback nach Ersatzteil-/Modellteiländerungen sowie
+Speichern, Neuladen, Suchen und Entfernen eines Setbox-Lagerplatzes. Die
+temporäre Test-App verwendet synthetische Daten und blockiert externe Requests.
+Die bisherigen Detail-, Originalverpackt- und Fehlteilfilter-Läufe bleiben
+zusätzliche Prüfungen für Navigation, Schutz offener Mengen und Tastaturbedienung.
 
 `test_sealed_status.py` umfasst 25 Tests einschließlich 20 neuer Regressionen
 für originalverpackte Kopien mit alten Null-/Teilzählmengen: HTML und alle

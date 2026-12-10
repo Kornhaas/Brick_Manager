@@ -15,8 +15,14 @@ Dieses Dokument beschreibt den bestehenden Systemzuschnitt. Komponenten und Lauf
 | Rebrickable | Externe Katalog- und Sammlungsintegration |
 | Brickognize | Externe Bilderkennung |
 | Lokale Ablage | SQLite sowie Dateien für Uploads, Caches, Lookup-Daten und erzeugte Ausgaben |
+| Brick Creation Creator | Gemeinsame Anleitungs-/Modellquellen und dateibasierter Wissenskatalog; keine gemeinsame Sammlungsdatenbank |
 
 Der Anwendungsprozess nutzt Flask und APScheduler. Die bestehende Systemgrafik und Komponentenübersicht werden zentral in der [Referenzarchitektur](reference-architecture.md#systemübersicht) gepflegt.
+
+Die [gemeinsame Quellenbibliothek](../reference/shared-library.md) ergänzt die bestehende
+Dateiablage um anwendungsneutrale Identitäten, Quellenzuordnungen und Baugruppen. Bestehende
+PDF-Pfade bleiben erhalten. Creator-generierte Modelle sind vom Originalkorpus getrennt;
+Brick Manager konsumiert den neuen Katalog noch nicht als Laufzeitdienst.
 
 ## Hauptabläufe
 

@@ -31,7 +31,7 @@
             <article class="metric-card metric-primary"><div class="metric-icon"><i class="bi bi-collection-fill" aria-hidden="true"></i></div><div class="metric-label">Sets in der Sammlung</div><div class="metric-value">{{ metrics.total_sets }}</div><div class="metric-foot">{{ metrics.complete_sets }} ohne Fehlteile</div></article>
             <article class="metric-card metric-violet"><div class="metric-icon"><i class="bi bi-bricks" aria-hidden="true"></i></div><div class="metric-label">Vorhandene Teile</div><div class="metric-value">{{ '{:,}'.format(metrics.owned_parts).replace(',', '.') }}</div><div class="metric-foot">{{ '{:,}'.format(metrics.required_parts).replace(',', '.') }} Teile im Katalogbestand</div></article>
             <a class="metric-card metric-coral" href="{{ url_for('dashboard.details', category='missing_parts') }}"><div class="metric-icon"><i class="bi bi-exclamation-diamond-fill" aria-hidden="true"></i></div><div class="metric-label">Noch fehlende Teile</div><div class="metric-value">{{ '{:,}'.format(metrics.missing_parts).replace(',', '.') }}</div><div class="metric-foot">in {{ metrics.incomplete_sets }} Sets</div></a>
-            <article class="metric-card metric-mint"><div class="metric-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div><div class="metric-label">Vollständigkeit</div><div class="metric-value">{{ completion_rate }}%</div><div class="metric-foot">reguläre Teile und Minifigurenteile</div></article>
+            <article class="metric-card metric-mint"><div class="metric-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div><div class="metric-label">Vollständigkeit</div><div class="metric-value">{{ completion_rate }}%</div><div class="metric-foot">Modellteile einschließlich Minifigurenteilen, ohne Ersatzteile</div></article>
         </section>
 
         <section class="dashboard-grid">
@@ -46,7 +46,7 @@
                 <div class="panel-heading"><div><span class="section-kicker">Bestandsübersicht</span><h2>Vollständigkeit</h2></div></div>
                 <div class="completion-layout">
                     <div class="completion-ring" style="--progress: {{ completion_rate }}"><div><strong>{{ completion_rate }}%</strong><span>vollständig</span></div></div>
-                    <div class="completion-stats"><div><span class="stat-swatch owned"></span><strong>{{ '{:,}'.format(metrics.owned_parts).replace(',', '.') }}</strong><small>Vorhandene Teile</small></div><div><span class="stat-swatch missing"></span><strong>{{ '{:,}'.format(metrics.missing_parts).replace(',', '.') }}</strong><small>Fehlende Teile</small></div><div><span class="stat-swatch spare"></span><strong>{{ '{:,}'.format(metrics.missing_spare_parts).replace(',', '.') }}</strong><small>Fehlende Ersatzteile</small></div></div>
+                    <div class="completion-stats"><div><span class="stat-swatch owned"></span><strong>{{ '{:,}'.format(metrics.model_owned_parts).replace(',', '.') }}</strong><small>Vorhandene Modellteile</small></div><div><span class="stat-swatch missing"></span><strong>{{ '{:,}'.format(metrics.model_missing_parts).replace(',', '.') }}</strong><small>Fehlende Modellteile</small></div><div><span class="stat-swatch spare"></span><strong>{{ '{:,}'.format(metrics.missing_spare_parts).replace(',', '.') }}</strong><small>Fehlende Ersatzteile</small></div></div>
                 </div>
             </article>
             <article class="panel themes-panel">

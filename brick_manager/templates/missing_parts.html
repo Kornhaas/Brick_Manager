@@ -2,7 +2,7 @@
 {% from "ui_macros.html" import page_header, empty_state %}
 {% from "collection_filters.html" import collection_filters with context %}
 {% block title %}Fehlteile{% endblock %}
-{% block page_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/missing_parts.css', v='group-switch-1') }}">{% endblock %}
+{% block page_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/missing_parts.css', v='model-location-1') }}">{% endblock %}
 {% block content %}
 <div class="bm-workspace">
     {{ page_header('Fehlteile', 'Teile', 'Finde fehlende Teile, ordne die Liste nach deiner Arbeitsweise und zähle direkt weiter.', 'bricks') }}
@@ -12,6 +12,8 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div><h2 class="h5 mb-1">{{ inventory.total }} fehlende Positionen in {{ inventory.boxes }} Boxen</h2><p class="text-muted mb-0">{{ inventory.missing_quantity }} Teile fehlen insgesamt. Mengenänderungen werden automatisch gespeichert.</p></div>
         </div>
+        <p class="missing-role-summary">Modellteile: <strong>{{ inventory.model_missing_quantity }}</strong> fehlen · {% if filters.include_spare == 'false' %}Ersatzteile ausgeblendet{% else %}Ersatzteile: <strong>{{ inventory.spare_missing_quantity }}</strong> fehlen{% endif %}</p>
+        {% if inventory.spare_missing_quantity and not inventory.model_missing_quantity %}<p class="alert alert-info">Nur Ersatzteile fehlen in dieser Auswahl.</p>{% endif %}
         <div class="missing-group-toolbar mb-3">
             <nav class="missing-group-switch" aria-label="Teilegruppierung">
                 <span>Gruppieren nach</span>
@@ -33,10 +35,10 @@
                     <thead><tr><th scope="col">Teil</th><th scope="col">Farbe</th><th scope="col">Box / Set</th><th scope="col">Soll</th><th scope="col">Vorhanden</th><th scope="col">Fehlt</th><th scope="col">Lagerort</th></tr></thead>
                     <tbody>
                     {% for item in group['items'] %}
-                    <tr class="missing-row" data-box-id="{{ item.internal_id }}" data-required="{{ item.total_quantity }}">
-                        <td><div class="d-flex gap-2 align-items-center"><a href="{{ item.img_url }}" target="_blank" rel="noopener" tabindex="-1"><img src="{{ item.img_url }}" alt="{{ item.name }}" width="48" height="48" loading="lazy"></a><div><strong>{{ item.name }}</strong><small class="d-block">{{ item.item_id }} · {{ item.category | ui_text }}{% if item.quantity_type == 'minifig' %} · Minifigurenteil{% endif %}{% if item.is_spare %} · Ersatzteil{% endif %}</small></div></div></td>
+                    <tr class="missing-row" data-box-id="{{ item.internal_id }}" data-required="{{ item.total_quantity }}" data-part-role="{{ 'spare' if item.is_spare else 'model' }}">
+                        <td><div class="d-flex gap-2 align-items-center"><a href="{{ item.img_url }}" target="_blank" rel="noopener" tabindex="-1"><img src="{{ item.img_url }}" alt="{{ item.name }}" width="48" height="48" loading="lazy"></a><div><strong>{{ item.name }}</strong><small class="d-block">{{ item.item_id }} · {{ item.category | ui_text }}{% if item.quantity_type == 'minifig' %} · Minifigurenteil{% endif %}</small><span class="part-role part-role-{{ 'spare' if item.is_spare else 'model' }}">{{ 'Ersatzteil' if item.is_spare else 'Modellteil' }}</span></div></div></td>
                         <td><span class="missing-color" style="background-color: #{{ item.color_rgb }}" aria-hidden="true"></span>{{ item.color | ui_text }}</td>
-                        <td><strong>Box {{ item.internal_id }}</strong><small class="d-block">{{ item.set_id }}</small></td>
+                        <td><strong>Box {{ item.internal_id }}</strong><small class="d-block">{{ item.set_id }}</small>{% if item.set_storage_location %}<small class="d-block">Setbox: {{ item.set_storage_location }}</small>{% endif %}</td>
                         <td>{{ item.total_quantity }}</td>
                         <td><input type="number" class="form-control update-quantity" data-id="{{ item.row_id }}" data-part-type="{{ item.quantity_type }}" data-original="{{ item.have_quantity }}" min="0" max="{{ item.total_quantity }}" value="{{ item.have_quantity }}" aria-label="Vorhandene Menge für {{ item.name }} in Box {{ item.internal_id }}"><small class="quantity-row-status" aria-live="polite"></small></td>
                         <td class="missing-count">{{ item.missing_quantity }}</td>
@@ -65,5 +67,5 @@
 {% block page_scripts %}
 <script src="{{ url_for('static', filename='js/collection_filters.js', v='1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/detail_quantities.js', v='quantity-guard-2') }}" defer></script>
-<script src="{{ url_for('static', filename='js/missing_parts.js', v='group-switch-1') }}" defer></script>
+<script src="{{ url_for('static', filename='js/missing_parts.js', v='model-location-1') }}" defer></script>
 {% endblock %}

@@ -201,8 +201,9 @@ def test_set_list_aggregates_without_loading_inventory_objects(
         if entry["user_set"].id == set_id
     )
     assert row["theme_name"] == "Space & Science"
-    assert row["total_parts"] == 15 and row["parts_owned"] == 5
-    assert row["completeness_percentage"] == 33.33
+    assert row["total_parts"] == 5 and row["parts_owned"] == 1
+    assert row["completeness_percentage"] == 20
+    assert row["spare_completeness_percentage"] == 40
     assert loaded == [], f"List view loaded child entities unnecessarily: {loaded}"
 
 

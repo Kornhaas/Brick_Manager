@@ -31,7 +31,7 @@ STATUS_LABELS = {
 }
 
 
-def _quantity_totals(model, *, exclude_non_loose=False):
+def _quantity_totals(model, *, exclude_non_loose=False, model_only=False):
     owned_quantity = effective_owned_quantity(model)
     query = db.session.query(
         func.coalesce(func.sum(owned_quantity), 0),
@@ -51,6 +51,8 @@ def _quantity_totals(model, *, exclude_non_loose=False):
     ).join(User_Set, model.user_set_id == User_Set.id)
     if exclude_non_loose:
         query = query.filter(~User_Set.status.in_(NON_LOOSE_PART_STATUSES))
+    if model_only:
+        query = query.filter(model.is_spare.is_(False))
     owned, required, missing = query.one()
     return int(owned), int(required), int(missing)
 
@@ -58,6 +60,12 @@ def _quantity_totals(model, *, exclude_non_loose=False):
 def build_dashboard_data():
     """Return chart-ready collection metrics without loading inventory rows."""
     regular_owned, regular_required, regular_missing = _quantity_totals(User_Parts)
+    model_owned, model_required, model_missing = _quantity_totals(
+        User_Parts, model_only=True
+    )
+    figure_owned, figure_required, figure_missing = _quantity_totals(
+        UserMinifigurePart, model_only=True
+    )
     minifig_owned, minifig_required, minifig_missing = _quantity_totals(
         UserMinifigurePart
     )
@@ -68,10 +76,12 @@ def build_dashboard_data():
         _quantity_totals(UserMinifigurePart, exclude_non_loose=True)
     )
 
-    missing_set_condition, _, _ = quantity_predicates()
+    missing_set_condition, has_model_parts, _ = quantity_predicates()
     total_sets = User_Set.query.count()
     incomplete_sets = User_Set.query.filter(missing_set_condition).count()
-    complete_sets = max(total_sets - incomplete_sets, 0)
+    complete_sets = User_Set.query.filter(
+        has_model_parts, ~missing_set_condition
+    ).count()
 
     missing_spares = int(
         db.session.query(
@@ -117,6 +127,9 @@ def build_dashboard_data():
 
     return {
         "total_sets": total_sets,
+        "model_owned_parts": model_owned + figure_owned,
+        "model_required_parts": model_required + figure_required,
+        "model_missing_parts": model_missing + figure_missing,
         "complete_sets": complete_sets,
         "incomplete_sets": incomplete_sets,
         "owned_parts": regular_owned + minifig_owned,

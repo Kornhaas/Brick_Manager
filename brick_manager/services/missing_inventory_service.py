@@ -42,6 +42,8 @@ class MissingInventoryPage:
     total: int
     missing_quantity: int
     boxes: int
+    model_missing_quantity: int
+    spare_missing_quantity: int
 
     @property
     def pages(self):
@@ -142,4 +144,14 @@ def missing_inventory_page(filters):
         len(rows),
         sum(part.quantity - part.have_quantity for part, _copy, _kind in rows),
         len({copy.id for _part, copy, _kind in rows}),
+        sum(
+            part.quantity - part.have_quantity
+            for part, _copy, _kind in rows
+            if not part.is_spare
+        ),
+        sum(
+            part.quantity - part.have_quantity
+            for part, _copy, _kind in rows
+            if part.is_spare
+        ),
     )

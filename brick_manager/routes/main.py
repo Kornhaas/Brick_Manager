@@ -63,9 +63,8 @@ def health_check():
         JSON response indicating application health status.
     """
     try:
-        # Test database connection
-        db.session.execute(text("SELECT 1"))
-        db.session.commit()
+        # A constant expression can succeed without reading the database file.
+        db.session.execute(text("SELECT id FROM user_sets LIMIT 1")).first()
 
         return (
             jsonify(

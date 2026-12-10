@@ -165,6 +165,7 @@ def test_detail_is_directly_addressable_and_preserves_legacy_json(client, copies
         "minifigs",
         "status",
         "completeness_percentage",
+        "spare_completeness_percentage",
     }
     assert {part["id"]: part["have_quantity"] for part in first_json["parts"]} == {
         first.regular: 1,
@@ -176,8 +177,9 @@ def test_detail_is_directly_addressable_and_preserves_legacy_json(client, copies
     }
     assert first_json["minifigs"][0]["parts"][0]["id"] == first.minifig
     assert second_json["minifigs"][0]["parts"][0]["id"] == second.minifig
-    assert first_json["completeness_percentage"] == 25
-    assert second_json["completeness_percentage"] == 62.5
+    assert first_json["completeness_percentage"] == 14.29
+    assert second_json["completeness_percentage"] == 57.14
+    assert first_json["spare_completeness_percentage"] == 100
 
     response = client.get(first.path)
 
@@ -222,13 +224,14 @@ def test_json_save_uses_copy_and_inventory_type_as_identity(client, copies):
         "success": True,
         "status": "assembled",
         "values": values,
-        "completeness_percentage": 62.5,
+        "completeness_percentage": 71.43,
+        "spare_completeness_percentage": 0,
     }
     assert inventory(first) == ("assembled", 3, 0, 2)
     assert inventory(second) == ("unknown", 4, 1, 0)
     assert (
         client.get(f"/set_maintain/{first.id}").get_json()["completeness_percentage"]
-        == 62.5
+        == 71.43
     )
 
 
@@ -262,7 +265,7 @@ def test_unassigned_minifigure_part_can_only_be_edited_in_owning_copy(client, co
     assert db.session.get(UserMinifigurePart, part.id).have_quantity == 2
     saved = client.post(first.path, json={name: 3})
     assert saved.status_code == 200
-    assert saved.get_json()["completeness_percentage"] == 45.45
+    assert saved.get_json()["completeness_percentage"] == 40
     assert db.session.get(UserMinifigurePart, part.id).have_quantity == 3
     assert inventory(second) == ("unknown", 4, 1, 0)
 

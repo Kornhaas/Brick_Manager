@@ -134,8 +134,8 @@ def test_set_maintenance_renders_escaped_collection_data_and_ui_hooks(
     assert b"1000-1" in response.data
     assert b"Explorer &amp; Research" in response.data
     assert b"Space &amp; Science" in response.data
-    assert b"4/10" in response.data
-    assert b"40.0%" in response.data
+    assert b"0/0" in response.data  # This fixture contains spare parts only.
+    assert b"Ersatzteile: 40.0 %" in response.data
     assert b'id="search-input"' in response.data
     assert b'id="sets-table-main"' in response.data
     assert b"/static/js/set_maintenance.js" in response.data

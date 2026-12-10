@@ -64,6 +64,7 @@ class User_Set(db.Model):
     set_num = db.Column(Text, ForeignKey("rebrickable_sets.set_num"), nullable=False)
     status = db.Column(Text, default="unknown", nullable=False)
     label_printed = db.Column(Boolean, default=False, nullable=False)
+    storage_location = db.Column(Text, nullable=True)
 
     # Relationships
     template_set = db.relationship("RebrickableSets", lazy="joined")

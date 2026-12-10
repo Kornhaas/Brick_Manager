@@ -48,7 +48,7 @@ def main():
                 page.goto(origin + "/missing_parts?box_id=389")
                 expect(page.locator(".missing-row")).to_have_count(0)
                 page.goto(origin + "/set_maintain?box_id=389&completion=complete")
-                expect(page.locator("#set-box-389")).to_contain_text("5/5")
+                expect(page.locator("#set-box-389")).to_contain_text("4/4")
                 page.locator("#set-box-389 .set-detail-link").click()
                 note = page.locator("#sealed-inventory-note")
                 expect(note).to_be_visible()

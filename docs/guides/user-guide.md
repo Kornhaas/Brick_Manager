@@ -16,6 +16,62 @@ Diese Übersicht beschreibt die dauerhaft vorhandenen Bereiche der Webanwendung.
 
 ## Gemeinsame Filter für Setpflege und Fehlteile
 
+### Baufortschritt und Ersatzteile
+
+Die Vollständigkeit in Setpflege, Setdetail und Dashboard bezieht sich auf
+**Modellteile ohne Ersatzteile**, einschließlich der zum Modell gehörenden
+Minifigurenteile. 100 % bedeutet, dass die erfassten Modellteile zum Bauen
+vorhanden sind. Fehlende Ersatzteile senken diesen Wert nicht; ihr eigener
+Fortschritt steht kleiner darunter. Ohne erfasste Ersatzteile erscheint ein
+entsprechender Hinweis. Ohne erfasste Modellteile wird keine Baufähigkeit
+angenommen; Originalverpackt bleibt die bestehende Ausnahme.
+
+Die Bestandsfilter unterscheiden ebenfalls nach Modellteilen. In der
+Fehlteilliste kennzeichnet ein Textschild jede Position als **Modellteil** oder
+**Ersatzteil**. Die Zusammenfassung nennt die fehlenden Mengen getrennt und
+weist darauf hin, wenn in der aktuellen Auswahl nur Ersatzteile fehlen.
+Mit **Ersatzteile einbeziehen** bleiben sie nach Bedarf ein-/ausblendbar.
+Das Korrigieren einer Ersatzteilmenge verändert nur deren Fortschritt.
+Allgemeine Gesamtbestände und historische Trendmengen zählen weiterhin alle
+Teile; die Prozentanzeige nutzt nur Modellteile.
+
+### Gezählt vorhandene Ersatzteile auf Modellteile umtragen
+
+Öffne in der **Setpflege** den Abschnitt **Zählung bereinigen · Modellteile zuerst**
+und wähle **Gezählte Ersatzteile umtragen**. Die Funktion verarbeitet alle Sets
+der aktuellen Filterauswahl einschließlich weiterer Ergebnisseiten. Ohne Filter
+ist die gesamte Sammlung ausgewählt. Originalverpackte Sets werden ausgelassen.
+
+Fehlen Modellteile, werden vorhandene Ersatzteile mit exakt derselben
+Teilenummer und Farbe innerhalb derselben Setkopie dafür verwendet. Das gilt
+auch für Minifigurenteile. Beispiel: Aus 3 von 4 Modellteilen und 1 von 1
+Ersatzteilen werden 4 von 4 Modellteile und 0 von 1 Ersatzteilen. Die gezählte
+Gesamtmenge bleibt vier; nun fehlt das Ersatzteil. Nur so viel wie benötigt und
+bereits gezählt wird umgetragen. Die Aktion lässt sich erneut ausführen.
+
+Die Rückmeldung nennt umgetragene Teile und betroffene Sets. Status,
+Sollmengen, Boxnummern und Lagerplätze bleiben erhalten. Bei einem Speicherfehler
+oder zwischenzeitlich geänderten Mengen wird die ganze Bereinigung zurückgenommen;
+lade die Liste neu, bevor du es erneut versuchst.
+
+### Turm oder Lagerplatz der Setbox
+
+Öffne eine Setbox und trage im Feld **Turm / Lagerplatz der Setbox** beispielsweise
+„Turm B · Ebene 3“ oder „Regal links, unten“ ein. **Speichern** übernimmt den
+Lagerplatz und bleibt auf der Seite. Das Feld ist optional, frei benennbar und
+auf 120 Zeichen in einer Zeile begrenzt; ein leeres Feld entfernt den Eintrag.
+
+Der Lagerplatz erscheint bei der Boxnummer in der Setliste und bei **Box / Set**
+in der Fehlteilliste. In der Setpflege findet die Suche auch diesen Text.
+Jede Setkopie hat ihren eigenen Lagerplatz, unabhängig von Boxnummer und Boxgröße.
+
+Die vergebene Turmnummerierung und offene Fotozuordnungen vom 10. Dezember 2026
+stehen in der [Fotoinventur](../history/2026-12-10-fotoinventur.md).
+Die Fundorte loser Teile und bestätigte Bewegungen in der Lagerverwaltung
+werden dadurch nicht verändert.
+
+### Gemeinsame Filter und Gruppierung
+
 **Originalverpackte Sets gelten als 100 % vollständig.** Sie erscheinen nicht
 unter Fehlteile, auch wenn ältere gespeicherte Einzelzählungen noch auf 0
 stehen. Das gilt für reguläre Teile, Ersatzteile und Minifigurenteile. Setpflege,

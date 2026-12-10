@@ -187,7 +187,7 @@ def field(page, field_id, prefix="part_id"):
 def assert_list_context(page, copy, owned):
     expect(detail_link(page, copy)).to_be_focused()
     expect(page.locator(f"#set-box-{copy.id}")).to_contain_text(
-        f"{owned}/{9 + EXTRA_REGULAR_ROWS}"
+        f"{owned - 1}/{8 + EXTRA_REGULAR_ROWS}"
     )
     url = urlsplit(page.url)
     assert url.path == "/set_maintain"
@@ -270,7 +270,7 @@ def verify_save_and_list_history(page, origin, first, second):
     page.go_back(wait_until="commit")
     assert_list_context(page, first, 5)
     assert abs(page.evaluate("scrollY") - list_scroll) < 5
-    expect(page.locator(f"#set-box-{second.id}")).to_contain_text("5/8")
+    expect(page.locator(f"#set-box-{second.id}")).to_contain_text("4/7")
     print(
         "PASS: filtered page 2, three saves in place, reload, explicit and browser Back"
     )

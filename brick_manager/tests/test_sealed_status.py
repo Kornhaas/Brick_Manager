@@ -79,9 +79,14 @@ def test_sealed_box_uses_complete_inventory_filters(
 
 
 def test_sealed_summary_and_progress_preserve_recorded_counts(client, sealed_box):
-    assert set_quantity_totals([389])[389] == {"required": 5, "owned": 5}
+    assert set_quantity_totals([389])[389] == {
+        "required": 4,
+        "owned": 4,
+        "spare_required": 1,
+        "spare_owned": 1,
+    }
     response = client.get("/set_maintain?box_id=389")
-    assert "5/5" in response.text
+    assert "4/4" in response.text
     details = inventory_details(sealed_box)
     assert details["completeness_percentage"] == 100
     assert all(row["have_quantity"] == 0 for row in details["parts"])
@@ -117,14 +122,24 @@ def test_sealing_partial_counts_returns_full_progress_without_filling_counts(
     assert response.get_json()["completeness_percentage"] == 100
     db.session.expire_all()
     assert sorted(row.have_quantity for row in other.parts_in_set) == [0, 1]
-    assert set_quantity_totals([390])[390] == {"required": 5, "owned": 5}
+    assert set_quantity_totals([390])[390] == {
+        "required": 4,
+        "owned": 4,
+        "spare_required": 1,
+        "spare_owned": 1,
+    }
 
 
 @pytest.mark.parametrize("status", ["unknown", "complete", "assembled", "missingparts"])
 def test_other_statuses_keep_counted_quantity_semantics(client, sealed_box, status):
     sealed_box.status = status
     db.session.commit()
-    assert set_quantity_totals([389])[389] == {"required": 5, "owned": 0}
+    assert set_quantity_totals([389])[389] == {
+        "required": 4,
+        "owned": 0,
+        "spare_required": 1,
+        "spare_owned": 0,
+    }
     assert inventory_details(sealed_box)["completeness_percentage"] == 0
     assert (
         client.get("/missing_parts?box_id=389").text.count('class="missing-row"') == 3
@@ -148,7 +163,12 @@ def test_unsealing_restores_recorded_missing_inventory(client, sealed_box):
     response = client.post("/set_maintain/389/details", json={"status": "unknown"})
     assert response.status_code == 200
     assert response.get_json()["completeness_percentage"] == 0
-    assert set_quantity_totals([389])[389] == {"required": 5, "owned": 0}
+    assert set_quantity_totals([389])[389] == {
+        "required": 4,
+        "owned": 0,
+        "spare_required": 1,
+        "spare_owned": 0,
+    }
     assert (
         client.get("/missing_parts?box_id=389").text.count('class="missing-row"') == 3
     )

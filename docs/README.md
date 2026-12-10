@@ -21,6 +21,7 @@ Ist-Verhalten und Vorschläge klar kennzeichnen. Inhalte an genau einer fachlich
 - [Modell-Kurzreferenz](reference/model-reference.md): Einstieg in die SQLAlchemy-Modelle ohne ein zweites Feldinventar zu pflegen.
 - [Konfiguration](reference/configuration.md): Umgebungsvariablen, Pfade und Sicherheitsvorgaben.
 - [Projektsprache](reference/terminology.md): Bricks als allgemeiner Produktbegriff und Umgang mit technischen Bezeichnungen.
+- [Gemeinsame Quellen- und Wissensbibliothek](reference/shared-library.md): Inhaltsidentitäten, Varianten, Baugruppen, Ownership und Grenzen der Manager-/Creator-Integration.
 - [Qualitätswerkzeuge](reference/quality-tooling.md): Hooks und lokale Checks.
 
 ## Anleitungen
@@ -31,6 +32,7 @@ Ist-Verhalten und Vorschläge klar kennzeichnen. Inhalte an genau einer fachlich
 - [Lagerverwaltung](guides/warehouse.md): Erfassung, Umlagerung, Archivprüfung und Teileaufnahme.
 - [Docker-Betrieb](guides/docker.md)
 - [Anwendungsfunktionen](guides/user-guide.md)
+- [Zentrale Anleitungs- und Modellablage](guides/reference-library.md): gemeinsame Quellen für Brick Manager und Creator, Dateistruktur, Importprüfung und derzeitige Anzeigegrenzen.
 
 ## Mitwirken und Community
 
@@ -53,6 +55,8 @@ Die verlinkten Pläne unterscheiden Vorschläge, laufende Pakete und bereits abg
 ## Historie
 
 `history/` enthält zeitgebundene Feature-, Audit- und Modernisierungsberichte. Diese Dokumente können überholte Endpunkte, Messwerte oder Pläne enthalten und dürfen nicht als Architekturvertrag zitiert werden.
+
+- [Fotoinventur vom 10. Dezember 2026](history/2026-12-10-fotoinventur.md): Turmnummerierung, neue Boxnummern, doppelte Beschriftungen, Vorschläge und tatsächlich ausgeführte Datenbankänderungen.
 
 ## Pflegevertrag
 

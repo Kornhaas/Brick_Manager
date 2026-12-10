@@ -18,19 +18,36 @@ def quantity_predicates():
     missing = and_(
         User_Set.status.is_distinct_from("sealed"),
         or_(
-            User_Set.parts_in_set.any(User_Parts.have_quantity < User_Parts.quantity),
+            User_Set.parts_in_set.any(
+                and_(
+                    User_Parts.is_spare.is_(False),
+                    User_Parts.have_quantity < User_Parts.quantity,
+                )
+            ),
             User_Set.user_minifigure_parts.any(
-                UserMinifigurePart.have_quantity < UserMinifigurePart.quantity
+                and_(
+                    UserMinifigurePart.is_spare.is_(False),
+                    UserMinifigurePart.have_quantity < UserMinifigurePart.quantity,
+                )
             ),
         ),
     )
     has_parts = or_(
-        sealed, User_Set.parts_in_set.any(), User_Set.user_minifigure_parts.any()
+        sealed,
+        User_Set.parts_in_set.any(User_Parts.is_spare.is_(False)),
+        User_Set.user_minifigure_parts.any(UserMinifigurePart.is_spare.is_(False)),
     )
     owned = or_(
         sealed,
-        User_Set.parts_in_set.any(User_Parts.have_quantity > 0),
-        User_Set.user_minifigure_parts.any(UserMinifigurePart.have_quantity > 0),
+        User_Set.parts_in_set.any(
+            and_(User_Parts.is_spare.is_(False), User_Parts.have_quantity > 0)
+        ),
+        User_Set.user_minifigure_parts.any(
+            and_(
+                UserMinifigurePart.is_spare.is_(False),
+                UserMinifigurePart.have_quantity > 0,
+            )
+        ),
     )
     return missing, has_parts, owned
 
@@ -56,6 +73,7 @@ def filter_set_query(query, filters, *, search=True):
         conditions = [
             RebrickableSets.set_num.ilike(pattern),
             RebrickableSets.name.ilike(pattern),
+            User_Set.storage_location.ilike(pattern),
             RebrickableSets.theme.has(RebrickableThemes.name.ilike(pattern)),
         ]
         if text.isdecimal() and 0 < int(text) <= 2**63 - 1:
