@@ -76,11 +76,26 @@ dadurch nicht umgestellt. Wiederholung ohne neue Eingaben verändert nichts.
 
 ### Lagerplatz der Setbox und Listenfilter
 
-`User_Set.storage_location` ist eine optionale, frei benennbare Ortsangabe der
-Setbox, keine Zuordnung von losem Teilebestand zu `StorageUnit`. Die neue
-Vorwärtsmigration ergänzt nur diese nullable Textspalte. Die Detailbearbeitung
-validiert maximal 120 Zeichen ohne Steuerzeichen, normalisiert Randabstände
-und speichert den Lagerplatz atomar mit den übrigen validierten Feldern.
+`User_Set.storage_location` ist eine optionale Ortsangabe der Setbox, keine
+Zuordnung von losem Teilebestand zu `StorageUnit`. Die nullable Textspalte bleibt
+das Speicherformat. `set_storage_service` stellt die beiden nativen Dropdowns
+bereit: `storage_tower` und `storage_position` müssen gemeinsam übermittelt werden.
+Gültig sind ganze Zahlen von 1 bis 1000, zwei leere Werte zum Entfernen oder das
+Paar `legacy` zum Beibehalten eines vorhandenen freien Texts. Ein gleichzeitiges
+`storage_location`-Feld wird abgelehnt. Die JSON-Antwort bestätigt beide
+normalisierten Auswahlwerte als Strings; die Oberfläche behandelt sie gemeinsam
+als Entwurf und erhält sie bei fehlgeschlagenem Speichern.
+
+Gespeichert wird `Turm NN / Position NN von unten`, Position 1 ist unten.
+Die Auswahl umfasst mindestens Turm 1–29 und Position 1–15; höhere gespeicherte
+Nummern erweitern sie um jeweils die nächste Nummer (höchstens 1000). Zwei
+Setkopien dürfen denselben Platz verwenden. Vorhandene freie Texte bleiben über
+eine ausdrückliche Beibehalten-Option erhalten. Ältere Aufrufer dürfen weiterhin
+`storage_location` allein senden: maximal 120 Zeichen ohne Steuerzeichen,
+normalisierte Randabstände. Alle Felder werden vor der gemeinsamen Mutation
+validiert; eine ungültige Ortsauswahl verhindert auch Mengen-/Statusänderungen.
+Die [Vorwärtsmigration](../reference/database-schema.md#lagerplatz-der-setbox)
+rechnet bekannte Fototürme unter Erhalt der physischen Plätze um.
 Liste und Fehlteile zeigen ihn escaped bei der Setbox; die Setlistensuche
 berücksichtigt ihn. Boxnummern, Mengen, Teilefundorte und API-v1-Verträge bleiben
 unverändert. Bestandsdaten werden nicht anhand einer Nummernreihenfolge verortet.

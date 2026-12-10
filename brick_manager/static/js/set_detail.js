@@ -2,6 +2,7 @@
   const form = document.getElementById('set-detail-form');
   const byId = id => document.getElementById(id);
   const fields = Array.from(form.querySelectorAll('[data-saved]'));
+  const storageFields = [byId('detail-storage-tower'), byId('detail-storage-position')];
   const quantities = fields.filter(field => field.hasAttribute('data-required'));
   const rows = quantities.map(input => ({
     input,
@@ -132,6 +133,10 @@
   });
   function editField(event) {
     if (!event.target.hasAttribute('data-saved')) return;
+    if (event.target === storageFields[0] && event.target.value === '') {
+      storageFields[1].value = '';
+      fieldError(storageFields[1]);
+    }
     fieldError(event.target);
     updateQuantityVisuals();
     indicateDraft();
@@ -162,7 +167,18 @@
         firstInvalid ??= field;
       } else {
         fieldError(field);
-        draft[field.name] = ['status', 'storage_location'].includes(field.name) ? field.value.trim() : Number(field.value);
+        draft[field.name] = ['status', 'storage_location', 'storage_tower', 'storage_position'].includes(field.name) ? field.value.trim() : Number(field.value);
+      }
+    }
+    if (storageFields.some(changed)) {
+      for (const field of storageFields) draft[field.name] = field.value;
+      const values = storageFields.map(field => field.value);
+      const valid = values.every(value => value === '') || values.every(value => value === 'legacy')
+        || values.every(value => /^[1-9]\d{0,3}$/.test(value) && Number(value) <= 1000);
+      if (!valid) {
+        const field = storageFields.find(field => !/^[1-9]\d{0,3}$/.test(field.value)) || storageFields[0];
+        fieldError(field, 'Bitte Turm und Position gemeinsam wählen.');
+        firstInvalid ??= field;
       }
     }
     if (firstInvalid) {

@@ -1835,3 +1835,35 @@ sechs fokussierten Tests. Ruff/Format, YAML und lokale Markdown-Verweise geprüf
 Die Tests ändern keine globale Poetry-Konfiguration und benötigen keinen
 Netzwerkzugriff. Docker- und Testanleitung sind aktualisiert. Der tatsächliche
 erneute GitHub-Lauf bleibt der Nachweis für die korrigierte Installation.
+
+## 2026-12-10 – Turm und Position auswählen, unten bei 1 beginnen
+
+Die Setdetailseite verwendet getrennte native Dropdowns für Turm und Position.
+Position 1 ist unten. Beide Werte werden gemeinsam validiert, gespeichert und
+bei einem Netzwerkfehler zum erneuten Speichern erhalten; eine ungültige Auswahl
+verhindert auch andere Änderungen desselben Requests. Löschen und normale
+Formularübermittlung funktionieren ebenfalls. Bestehende freie Ortsangaben
+bleiben durch die Beibehalten-Option erhalten. Die Auswahl wächst über vorhandene
+Nummern hinaus, gemeinsame physische Plätze bleiben möglich. Der bisherige
+Text-Schreibvertrag bleibt für ältere Aufrufer erhalten.
+
+Die neue Vorwärtsmigration rechnet bekannte Fototürme anhand ihrer vollständigen
+Höhe um. Ungeklärte physische Boxen zählen bei der Höhe mit; unbekannte oder
+widersprüchliche Türme werden nicht geraten. Nach ausdrücklicher Bestätigung des
+gestoppten Servers wurden 319 Lagerplätze auf einer gesicherten Kopie umgerechnet
+und atomar installiert. Alle 478 Einträge und sämtliche anderen Felder bleiben
+erhalten. Frische Nur-Lese-Prüfung: Integrität ok, alle 31 übrigen Tabellen
+unverändert, 48 bestehende FK-Verletzungen unverändert, keine Nebendateien.
+Vorher-/Nachhersicherungen, SHA-256-Schutz und doppelte Migrationsprobe sind im
+[Fotoinventurbericht](history/2026-12-10-fotoinventur.md) belegt. Der ursprüngliche
+Fotoexport bleibt erhalten; ein zusätzlicher Export enthält beide Zählrichtungen.
+
+Verifikation: 56 fokussierte Tests; vollständige Suite 931 bestanden, ein
+Windows-Symlink-Skip, 79,30 % Coverage. Alle drei neuen Browserabläufe bei
+1440/390 Pixeln einschließlich Formularen ohne JavaScript sowie beide
+aktualisierten Build-Readiness-Abläufe bestanden mit isolierten Datenbanken.
+Node: 30 Tests; Ruff/Format und BasedPyright bestanden. Benutzeranleitung,
+Softwaredesign, Schema- und Testreferenz sind aktualisiert. Lokale Markdown-Links
+werden vor dem Commit geprüft. Kein produktiver App-Start, Serverneustart oder
+Fortsetzen des Syncs. Remote-CI und Image-Veröffentlichung werden am zugehörigen
+Commit verfolgt; die Offline-Prüfung belegt keinen gestarteten Server.

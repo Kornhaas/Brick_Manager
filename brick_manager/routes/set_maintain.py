@@ -56,6 +56,7 @@ from services.set_navigation_service import (
     order_sets,
     positive_number,
 )
+from services.set_storage_service import location_form
 from services.spare_reconciliation_service import reconcile_spares
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -399,6 +400,7 @@ def set_details(user_set_id):
         draft_values=drafts,
         save_error=message,
         field_errors=errors,
+        storage_form=location_form(user_set, drafts),
     ), code
 
 

@@ -1,6 +1,43 @@
 # Fotoinventur vom 10. Dezember 2026
 
-## Aktueller Stand nach bestätigter Offline-Einspielung
+## Ergänzung: Positionszählung von unten
+
+Nach erneuter Bestätigung **„server ist gestoppt“** wurden am selben Tag die
+319 gespeicherten Fotopositionen auf die gewünschte Zählung von unten umgestellt.
+Position 1 ist jetzt die unterste physische Box. Die ursprünglichen Fotoangaben
+und die weiter unten stehenden Tabellen bleiben als historische Ablesung **von
+oben** erhalten; sie sind nicht die aktuelle Anzeige der Anwendung.
+
+Die Vorwärtsmigration nutzt die vollständigen Höhen aller 28 Türme, einschließlich
+physischer Plätze ohne bestätigte Datenbankzuordnung. Beispielsweise wird Box 483
+von Turm 28/10 oben zu Turm 28/01 unten; Box 388 in Turm 22 von 01 oben zu 04 unten.
+Die zwei Sammlungseinträge am gemeinsamen Platz Turm 28/07 oben teilen sich auch
+weiterhin denselben Platz, jetzt 04 unten. Die offene Zuordnung von Box 84 bleibt
+unverändert. Sammlung: **478 Einträge, 319 mit Lagerplatz**.
+
+Die Umrechnung wurde auf einer konsistenten Kopie zweimal geprüft, einschließlich
+SQLAlchemy-Lesen, Schreiben mit Rollback und lesbarer Ausgangssicherung. Vor der
+atomaren Installation wurde die unveränderte Ausgangsdatei per SHA-256 geprüft.
+Anschließend wurde die installierte Datei frisch und ausschließlich lesend
+geöffnet: `integrity_check=ok`, alle 31 übrigen Tabellen und sämtliche anderen
+Setfelder unverändert, dieselben 48 bestehenden Fremdschlüsselverletzungen,
+keine Journal-/WAL-/SHM-Nebendateien.
+
+Sicherungen und Nachweise:
+
+- `data/instance/backups/before-bottom-positions-20261210-193149.db`
+- `data/instance/backups/after-bottom-positions-20261210-193149.db`
+- `data/output/set-location-bottom-20261210-193149/installed.json`
+- `data/output/fotoinventur-20261210/boxen_von_unten.csv`: alle 333 physischen
+  Beobachtungen mit ursprünglicher Position von oben, voller Turmhöhe und neuer
+  Position von unten; das ursprüngliche `boxen.csv` bleibt unverändert.
+
+Die [Bedienung](../guides/user-guide.md#turm-oder-lagerplatz-der-setbox) verwendet
+nun getrennte Dropdowns. Ein produktiver App-Start, Serverneustart oder Fortsetzen
+des Syncs wurde dabei nicht durchgeführt. Der Nachweis betrifft die installierte
+Datenbankdatei; der entfernte Container wurde nicht bedient.
+
+## Stand nach bestätigter Offline-Einspielung vor der Umnummerierung
 
 Nach ausdrücklicher Bestätigung **„Server gestoppt, Sync pausiert“** wurde die
 vollständige 435er-Sicherung erneut als Basis verwendet. Die geprüfte und

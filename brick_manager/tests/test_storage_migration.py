@@ -84,7 +84,7 @@ def test_fresh_database_migrates_and_works_through_sqlalchemy(tmp_path):
     with sqlite3.connect(path) as connection:
         assert (
             connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-            == 4
+            == 5
         )
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 

@@ -39,7 +39,7 @@
 #detail-save-state[data-state="error"], .field-error { color: #97242c; }
 .detail-metadata { align-items: start; margin: 1.5rem 0; gap: 1rem 2rem; }
 .detail-metadata > div { flex: 1 1 14rem; min-width: 0; }
-.detail-metadata input { box-sizing: border-box; width: 100%; }
+.detail-metadata input, .detail-metadata select { box-sizing: border-box; width: 100%; }
 .detail-metadata label, .part-tools label:first-child { display: grid; font-weight: 600; }
 #set-detail select { margin: .2rem 0 0; }
 .part-tools input[type="search"] { max-width: 100%; padding: .4rem; border: 1px solid #8796a8; border-radius: .3rem; }
