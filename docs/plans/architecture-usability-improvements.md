@@ -377,3 +377,84 @@ Tests. Ein realer Probeausdruck bei 100 % an den Schachteln steht weiterhin aus.
 
 Grundlagen: [DrawIO-CLI-Export](https://github.com/jgraph/drawio/wiki/FAQ),
 [ReportLab-Seiten, Text und Grafik](https://docs.reportlab.com/reportlab/userguide/ch2_graphics/).
+
+## Vorschlag: SQLite-Betrieb und Katalogimporte stabilisieren (11. Dezember 2026)
+
+**Status: SQLite-Variante am 11. Dezember 2026 beauftragt und implementiert;
+der produktive Umzug ist ein ausdrücklicher Bedienerschritt.** Der folgende
+Abschnitt bewahrt die Betriebsbewertung. Der umgesetzte Ablauf steht in der
+[Docker-Anleitung](../guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung).
+Ein Datenbankwechsel ist keine Voraussetzung für die
+geprüfte Sammlung mit 478 Setkopien. Die Frage betrifft zugleich den deutlich
+größeren Referenzkatalog, Importtransaktionen, gleichzeitige Zugriffe und die
+Dateiablage. SQLite unterstützt kleine/mittlere Webanwendungen, aber nur einen
+gleichzeitigen Schreiber; PostgreSQL bietet ein Mehrversionsmodell für mehr
+Parallelität. Siehe [SQLite-Einsatzgrenzen](https://www.sqlite.org/whentouse.html)
+und [PostgreSQL-MVCC](https://www.postgresql.org/docs/current/mvcc-intro.html).
+
+### Verifizierter Ausgangsstand
+
+- `docker-compose.yml` bindet `./data/instance` nach `/app/data/instance` ein.
+  Liegt der Checkout in OneDrive, liegen damit auch aktive Datenbankdateien in
+  dessen Synchronisierungsbereich. OneDrive darf beim Nutzer nicht pausiert
+  werden; eine Lösung muss diese Rahmenbedingung berücksichtigen.
+- `routes/import_rebrickable_data.py` liest mit Pandas jeweils eine ganze CSV
+  ein und ersetzt eine Katalogtabelle innerhalb einer Transaktion. Downloads
+  liegen außerhalb dieser Schreibtransaktion, große Tabellen erzeugen trotzdem
+  lange Schreibphasen. Der Schutz des Hintergrundjobs ist pro Python-Prozess;
+  der ältere synchrone POST und weitere Prozesse teilen diese Sperre nicht.
+- `services/part_history_service.py` publiziert Dateimanifeste und prüft am Ende
+  Verknüpfungen. Ein `running`-Eintrag ist nach einem Prozessabbruch noch kein
+  Nachweis eines aktiven Imports. Der aktuelle Vorfall hat alle zwölf Dateien
+  im Manifest, bleibt aber als `running` markiert. Die ursprüngliche auslösende
+  Importexception ist in den hier vorhandenen Logs nicht belegt.
+- `services/backup_service.py` verwendet bereits die SQLite-Backup-API. Die
+  Sicherungen liegen jedoch unterhalb desselben Instanzordners; die Ablage und
+  Veröffentlichung fertiger Sicherungen müssen vom aktiven Volume getrennt
+  werden. Der bestehende Sicherungsmechanismus muss dafür nicht durch bloße
+  Dateikopien ersetzt werden.
+
+### Empfohlene kleinste tragfähige Änderung
+
+1. Vor dem Betriebswechsel den gestoppten Serverbestand zusammenhängend sichern,
+   auf einer separaten Kopie prüfen und in ein eigenes lokales Docker-Volume
+   übernehmen. Erst nach Mengen-/Metadatenvergleich und erfolgreicher
+   Integritätsprüfung den neuen Mount verwenden. Die aktive Datei bleibt dann
+   außerhalb von OneDrive; nur abgeschlossene Backups werden synchronisiert.
+2. Katalogdateien außerhalb der Sammlung einlesen und validieren. Die kontrollierte
+   Übernahme darf keine währenddessen neu erfassten Sammlungsdaten überschreiben;
+   ein vorbereiteter Vollkopie-Austausch braucht eine Schreibpause mit
+   Versionsprüfung oder eine andere klar definierte atomare Übernahmegrenze.
+   Speicherbedarf durch CSV-Chunks begrenzen, aber keine fachlich unvollständigen
+   Tabellen durch einzelne Chunk-Commits veröffentlichen.
+3. Hintergrund- und synchronen Einstieg gemeinsam gegen Überlappung schützen,
+   inklusive Prozessgrenzen. Abgebrochene Jobs nachvollziehbar kennzeichnen;
+   Commit-/Rollbackfehler dürfen weder eine Erfolgsmeldung noch eine scheinbar
+   gültige Katalogabdeckung hinterlassen.
+4. WAL und begrenzte Wartezeiten auf der isolierten lokalen Ablage prüfen.
+   WAL kann Lesen während eines Schreibens ermöglichen, hebt die Grenze eines
+   Schreibers und die Notwendigkeit korrekter Dateiverwaltung aber nicht auf.
+   Grundlage: [SQLite-WAL](https://www.sqlite.org/wal.html). Keine Änderung am
+   produktiven Journalmodus allein aufgrund dieser Bewertung.
+5. Fertige Backups außerhalb des aktiven Volumes veröffentlichen; Integrität,
+   Aufbewahrung und automatische Wiederherstellungsproben nachweisen. Leere oder
+   fremde Volumes beim Umzug müssen vor einem produktiven App-Start auffallen.
+
+Betroffen wären Compose/Deployment, `backup_service`, `import_rebrickable_data`,
+Katalogabschluss und entsprechende Konfigurations-/Vertragstests. Nutzer-IDs,
+Mengen, Status, Lagerplätze und API-Verträge bleiben erhalten. Abnahme benötigt
+echte konkurrierende Datenbankverbindungen, Importabbruch, Prozessüberlappung,
+große synthetische CSVs und eine vollständige Restore-Probe mit isolierten Daten.
+Ein nur künstlich hochgesetztes Lock-Timeout ist kein ausreichender Nachweis.
+
+### PostgreSQL als Alternative
+
+Ein eigener PostgreSQL-Container mit lokalem persistentem Volume ist ein
+plausibles Ziel bei mehreren gleichzeitigen Schreibern oder mehreren
+Anwendungsinstanzen. Auch dort keine aktive Dateiablage in OneDrive. Der Wechsel
+benötigt Treiber, Schema-/Sequenzübernahme, Datentypprüfung der CSVs, Ersatz der
+SQLite-spezifischen Migrations-/Direktzugriffe und eigene Backup-/Restore-Verträge;
+eine andere Verbindungsadresse allein genügt nicht. Vor Freigabe müssen dieselben
+Sammlungsinvarianten und die Vertragsprüfungen gegen PostgreSQL bestehen.
+Nach neuen produktiven Eingaben ist die alte SQLite-Sicherung kein verlustfreier
+Rollback mehr; ein Rückweg müsste diese Änderungen ausdrücklich übernehmen.

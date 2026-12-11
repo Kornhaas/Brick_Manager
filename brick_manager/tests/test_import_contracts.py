@@ -103,7 +103,7 @@ def test_import_rolls_back_delete_and_keeps_csv_when_append_fails(
     csv_path.write_text("id,name\n2,New\n", encoding="utf-8")
     frame = Mock()
     frame.to_sql.side_effect = RuntimeError("write failed")
-    monkeypatch.setattr(importer.pd, "read_csv", Mock(return_value=frame))
+    monkeypatch.setattr(importer.pd, "read_csv", Mock(return_value=[frame]))
 
     with pytest.raises(RuntimeError, match="write failed"):
         importer.import_csv_to_sqlite(str(csv_path), RebrickablePartCategories)
@@ -114,6 +114,7 @@ def test_import_rolls_back_delete_and_keeps_csv_when_append_fails(
 
 
 def test_import_route_orchestrates_all_catalog_files(client, monkeypatch):
+    monkeypatch.setattr(importer, "publish_staged_catalog", Mock())
     ensure = Mock()
     download = Mock(side_effect=lambda name: f"/tmp/{name[:-3]}")
     load = Mock()
@@ -162,6 +163,7 @@ def test_import_page_renders(client):
 
 
 def test_background_import_reports_checklist_progress(app, client, monkeypatch):
+    monkeypatch.setattr(importer, "publish_staged_catalog", Mock())
     submit = Mock()
     monkeypatch.setattr(importer._IMPORT_EXECUTOR, "submit", submit)
     monkeypatch.setattr(importer, "ensure_table_structure", Mock())

@@ -70,6 +70,11 @@ from routes.token_management import token_management_bp
 from routes.upload import upload_bp
 from routes.warehouse import warehouse_bp
 from services.part_lookup_service import load_part_lookup
+from services.runtime_mode_service import (
+    configure_database_access,
+    enable_local_wal,
+    prepare_database_config,
+)
 from services.storage_service import guard_legacy_request
 from services.ui_text_service import register_ui_language
 
@@ -78,6 +83,7 @@ from services.ui_text_service import register_ui_language
 # Initialize the Flask application
 app = Flask(__name__)
 app.config.from_object(Config)
+prepare_database_config(app)
 register_ui_language(app)
 
 # Get base directory for local development
@@ -94,7 +100,7 @@ else:
 
 # Initialize the db instance with the app
 db.init_app(app)
-
+configure_database_access(app)
 app.before_request(guard_legacy_request)
 
 # Initialize Flask-Migrate
@@ -143,7 +149,9 @@ def backup_database():
         # Flask resolves relative SQLite URIs under instance_path. The engine URL
         # therefore identifies the collection, independently of process CWD.
         with app.app_context():
-            target = create_database_backup(db.engine)
+            target = create_database_backup(
+                db.engine, directory=app.config.get("BACKUP_FOLDER")
+            )
         if target is None:
             app.logger.info("Database backup skipped: no file-backed SQLite database")
             return
@@ -288,11 +296,26 @@ with app.app_context():
     # Upgrade the selected SQLite database before any ORM read uses new columns.
     # The same runner is used by Docker and the documented standalone CLI.
     sqlite_path = db.engine.url.database if db.engine.dialect.name == "sqlite" else None
-    if sqlite_path and sqlite_path != ":memory:":
+    if not app.config["READ_ONLY"] and sqlite_path and sqlite_path != ":memory:":
         from services.migration_service import apply_sqlite_migrations
 
         apply_sqlite_migrations(sqlite_path, os.path.join(basedir, "migrations"))
-    db.create_all()  # Ensure tables are created
+    if not app.config["READ_ONLY"]:
+        db.create_all()  # Ensure tables are created
+        enable_local_wal(app)
+        from services.catalog_import_service import (
+            ImportAlreadyRunning,
+            catalog_import_lock,
+            mark_interrupted_catalog_runs,
+        )
+
+        try:
+            with catalog_import_lock():
+                mark_interrupted_catalog_runs()
+        except ImportAlreadyRunning:
+            app.logger.info(
+                "Catalog import owned by another process; keeping its state"
+            )
     try:
         master_lookup = load_part_lookup()
         app.logger.debug("Master lookup data loaded successfully.")
@@ -320,34 +343,36 @@ app.register_blueprint(admin_sync_bp)
 app.register_blueprint(building_instructions_bp)
 
 # Set up the scheduler for database backup and sync tasks
-scheduler = BackgroundScheduler()
+scheduler = None
+if not app.config["READ_ONLY"]:
+    scheduler = BackgroundScheduler()
 
-# Database backup every 6 hours
-scheduler.add_job(
-    func=backup_database, trigger="interval", hours=6, id="backup_database"
-)
+    # Database backup every 6 hours
+    scheduler.add_job(
+        func=backup_database, trigger="interval", hours=6, id="backup_database"
+    )
 
-# Rebrickable sync tasks every 6 hours (offset by 30 minutes to avoid conflicts)
-scheduler.add_job(
-    func=scheduled_sync_missing_parts,
-    trigger="interval",
-    hours=6,
-    minutes=30,
-    id="sync_missing_parts",
-)
+    # Rebrickable sync tasks every 6 hours (offset by 30 minutes to avoid conflicts)
+    scheduler.add_job(
+        func=scheduled_sync_missing_parts,
+        trigger="interval",
+        hours=6,
+        minutes=30,
+        id="sync_missing_parts",
+    )
 
-scheduler.add_job(
-    func=scheduled_sync_user_sets,
-    trigger="interval",
-    hours=6,
-    minutes=35,
-    id="sync_user_sets",
-)
+    scheduler.add_job(
+        func=scheduled_sync_user_sets,
+        trigger="interval",
+        hours=6,
+        minutes=35,
+        id="sync_user_sets",
+    )
 
-scheduler.start()
+    scheduler.start()
 
-# Shut down the scheduler when exiting the app
-atexit.register(scheduler.shutdown)
+    # Shut down the scheduler when exiting the app
+    atexit.register(scheduler.shutdown)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5001, debug=False)  # nosec B104

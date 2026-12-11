@@ -6,6 +6,53 @@ Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
 Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
 dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
+## Gemeinsames SQLite-Volume und schreibgeschützte Entwicklung
+
+Die Startverträge werden mit echten temporären SQLite-Dateien geprüft:
+`test_readonly_development.py` startet auch den tatsächlichen App-Loader in
+einem Kindprozess. Migrationen, `create_all()` und Scheduler dürfen nicht
+aufgerufen werden; direkte SQL-/ORM-Schreibversuche und POST müssen scheitern,
+die Quelldatei bleibt bytegleich. Ein fehlender Bestand wird nicht neu erzeugt.
+
+`test_collection_volume.py` prüft explizite Initialisierung, Vergleich sämtlicher
+Tabellen, zusätzliche Sicherung, unveränderte Quelle, Ablehnung vorhandener Ziele
+und ungültiger Dateien. Ein absichtlich abgebrochener SQLite-Schreiber erzeugt
+ein echtes Hot Journal; die Initialisierung muss es ausschließlich auf der Kopie
+zurückrollen. `test_backup_service.py` ergänzt die Veröffentlichung eines fertigen
+Snapshots in einen anderen Ordner und den Prüfsummenfehler ohne sichtbaren
+fertigen Backup-Namen.
+
+`test_catalog_staging.py` prüft atomare Katalogübernahme, erhaltene Nutzerzeilen
+und alte referenzierte Katalogeltern, Rollback nach teilweiser Übernahme, leere
+Vorbereitung, Downloadabbruch und einen echten Fehler erst im zweiten CSV-Block.
+Weitere Fälle erhalten führende Nullen und wörtliche `NA`-Kennungen/-Namen und
+weisen nicht numerische Zahlenfelder ohne Verlust der alten Tabelle ab.
+Separate Verbindungen/Threads prüfen parallele WAL-Leser während der Übernahme;
+eine zweite schreibende Verbindung muss während der Abschlussvalidierung frei
+bleiben. Die Importsperre wird zusätzlich zwischen zwei echten Prozessen geprüft.
+
+`test_server_scripts.py` führt die tatsächlichen PowerShell-Einstiege mit
+ersetzten Docker-/HTTP-Grenzen aus: Prüfung vor `up`, Abbruch bei Dockerfehler,
+laufender Writer, schreibgeschützte Quelle und getrenntes Entwicklungsziel.
+Die Laufzeit PowerShell (`pwsh`) ist dafür erforderlich; ohne sie wird diese
+Werkzeuggrenze ausdrücklich als übersprungen gemeldet.
+
+Zusätzlich mit einer lokalen Docker-Engine und einem vorhandenen Laufzeitimage:
+
+```powershell
+$env:BRICK_VOLUME_TEST_IMAGE = "docker.io/kornhaas/bricks_manager:main"
+python tests/integration/sqlite_volume_smoke.py
+```
+
+Der Ablauf benötigt nur Python-Standardbibliothek und Docker. Er verwendet
+ausschließlich synthetische Dateien und eindeutig benannte Test-Volumes/-Container,
+prüft leeres Volume, Initialisierung/Sicherung, Überschreibschutz, Produktion mit
+WAL sowie gleichzeitig gestartete Entwicklung mit physisch schreibgeschütztem
+Mount, Dashboard und Setdetail, 423 auf Änderung und unveränderte Snapshot-Tabelle.
+Er bindet keinen produktiven Datenordner ein und entfernt nur seine eigenen
+Testressourcen. Der veröffentlichende Docker-Workflow führt denselben Ablauf am
+gebauten Image nach dessen Startprüfung aus.
+
 ## CI-Umgebungsisolation
 
 `test_ci_poetry_isolation.py` führt die tatsächlichen Konfigurationsbefehle der

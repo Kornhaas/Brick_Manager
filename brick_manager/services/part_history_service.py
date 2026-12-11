@@ -300,13 +300,9 @@ def finish_catalog_generation(generation_id, *, failed=False):
     generation = db.session.get(CatalogGeneration, generation_id)
     if generation is None:
         raise ValueError("Catalog generation does not exist.")
+    validation = ["import_failed"] if failed else catalog_validation_errors()
     generation.status = "failed" if failed else "completed"
     generation.completed_at = datetime.now()
-    generation.errors = sorted(
-        set(
-            (generation.errors or [])
-            + (["import_failed"] if failed else catalog_validation_errors())
-        )
-    )
+    generation.errors = sorted(set((generation.errors or []) + validation))
     generation.revision += 1
     db.session.commit()

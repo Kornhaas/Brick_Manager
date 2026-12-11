@@ -277,6 +277,50 @@ fehlerhafter/überlappender Lauf hinterlässt keine scheinbar gültige alte Abde
 für gemischte aktuelle Tabellen. Die eigene Planungsprüfung ist an Katalog und
 Planliste gebunden und wird bei Änderungen ungültig.
 
+Der CSV-Import verwendet jetzt `catalog_import_service`: Eine betriebssystemweite
+Dateisperre am Datenbankordner schützt Hintergrundjob und synchronen POST auch
+zwischen Prozessen. CSVs werden in 20.000er-Blöcken in eine temporäre SQLite-Datei
+außerhalb des synchronisierten Ordners eingelesen (SQL-Einfügungen in 2.000er-Blöcken).
+Downloads und Parsing verändern keine aktiven Katalogtabellen. Textspalten werden
+anhand des Modells als Text gelesen; führende Nullen und wörtliche `NA`-Werte bleiben
+erhalten. Zahlen und Wahrheitswerte werden typisiert gelesen; ungültige Werte
+brechen die Vorbereitung ab. Leere Felder bleiben NULL. Leere kritische Tabellen
+werden abgewiesen. Erst nach allen zwölf Dateien übernimmt eine
+`BEGIN IMMEDIATE`-Transaktion sämtliche Katalogtabellen über `ATTACH` und
+`INSERT ... SELECT`. Jede Teilfehler-Publikation wird vollständig zurückgerollt.
+Von aktuellen Nutzerdaten referenzierte alte Katalogzeilen und deren vorhandene
+Eltern werden vor dem Ersetzen erhalten; CSV-Zeilen haben bei vorhandenen Schlüsseln
+Vorrang. Nutzerzeilen und eigene Mengen werden nicht aus einer früheren Vollkopie
+zurückgeschrieben. WAL im lokalen Volume erlaubt parallele Leser; Schreibzugriffe
+können während der Übernahme warten.
+Die konfigurierte SQLite-Verbindungswartezeit beträgt 45 Sekunden; das ist eine
+begrenzte Wartezeit, keine Garantie sofortiger Schreibverfügbarkeit. Die
+Fortschrittsanzeige bleibt pro Prozess, die Importsperre gilt pro Datenbankdatei.
+Dateimanifeste dokumentieren die vorbereiteten Dateien; die gültige Abdeckung
+entsteht erst nach Abschluss. Verknüpfungsfehler
+bleiben sichtbar. Die Abschlussvalidierung läuft vor dem Ändern der Generation,
+damit ORM-Autoflush während dieser Leseprüfung keine Schreibsperre hält.
+
+`runtime_mode_service` setzt im Entwicklungsmodus vor Engine-Erzeugung eine
+schreibgeschützte SQLite-URI und für jede Verbindung `query_only=ON`. Ein
+Request-Guard blockiert POST/PUT/PATCH/DELETE und andere nicht lesende Methoden.
+Dashboard-GETs schreiben in diesem Modus keine Tages-Snapshots. Migrationen und
+Scheduler bleiben aus; die gemeinsame Vorlage kennzeichnet den echten Bestand
+als schreibgeschützte Entwicklung. Compose ergänzt den Schutz durch einen
+schreibgeschützten Datenbank-Mount und eigene temporäre Ausgabeverzeichnisse.
+Der Lesemodus verwendet ein eigenes Session-Cookie, damit Vorschau und Produktion
+auf demselben Host mit verschiedenen Ports ihre Browserzustände nicht überschreiben.
+
+`collection_volume_service` startet keine Flask-App. `seed` kopiert eine gestoppte,
+fertig synchronisierte Quelle mit Journal in einen privaten Arbeitsordner, prüft
+Quell-Prüfsummen vor/nach der Kopie und führt Recovery ausschließlich dort aus.
+Eine konsistente SQLite-Backup-Kopie wird anhand sämtlicher Tabellen verglichen,
+vor dem Start separat gesichert und ohne Überschreiben atomar im Ziel verlinkt.
+Ein Marker dokumentiert die Initialisierung. `check --require-marker` öffnet nur
+lesend und validiert Integrität/Sammlung; vorhandene Fremdschlüsselverletzungen
+werden berichtet, nicht durch Löschen behoben. Die Startskripte brechen bei
+fehlendem/falschem Volume oder einem fehlgeschlagenen Docker-Befehl ab.
+
 Aktuelle Adressen kommen aus dem Aufstellungsmodell. Die Desktop-Lesefelder
 bleiben erhalten und werden additiv um IDs/Mengen/Adressinformationen ergänzt.
 Ein alter PUT auf strukturierte oder mehrdeutige Fundorte antwortet nach gültiger

@@ -90,7 +90,8 @@ def enrich_part(item, master_lookup):
 def dashboard():
     """Display fast collection intelligence metrics and trend charts."""
     metrics = build_dashboard_data()
-    record_daily_snapshot(metrics)
+    if not current_app.config.get("READ_ONLY", False):
+        record_daily_snapshot(metrics)
     history = load_snapshot_history()
     completion_rate = (
         round(metrics["model_owned_parts"] / metrics["model_required_parts"] * 100, 1)

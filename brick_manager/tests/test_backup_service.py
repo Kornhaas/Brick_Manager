@@ -97,6 +97,44 @@ def test_scheduled_backup_preserves_committed_wal_rows(tmp_path):
             db.engine.dispose()
 
 
+def test_backup_publishes_only_a_verified_snapshot_to_separate_directory(tmp_path):
+    from services.backup_service import create_database_backup
+
+    source = tmp_path / "volume/collection.db"
+    seed(source, "outside sync")
+    engine = create_engine(f"sqlite:///{source}")
+    try:
+        target = create_database_backup(engine, directory=tmp_path / "onedrive-backups")
+        assert target.parent == tmp_path / "onedrive-backups"
+        assert values(target) == [("outside sync",)]
+        assert not list(target.parent.glob("*.pending"))
+        assert not list(source.parent.glob(".backup-*"))
+    finally:
+        engine.dispose()
+
+
+def test_failed_backup_publication_never_exposes_a_finished_backup(
+    tmp_path, monkeypatch
+):
+    from services import backup_service
+
+    source = tmp_path / "volume/collection.db"
+    seed(source, "kept")
+    engine = create_engine(f"sqlite:///{source}")
+    monkeypatch.setattr(
+        backup_service, "_sha256", Mock(side_effect=[b"one", b"different"])
+    )
+    try:
+        with pytest.raises(RuntimeError, match="differs"):
+            backup_service.create_database_backup(
+                engine, directory=tmp_path / "onedrive-backups"
+            )
+        assert list((tmp_path / "onedrive-backups").iterdir()) == []
+        assert values(source) == [("kept",)]
+    finally:
+        engine.dispose()
+
+
 def test_scheduled_backup_uses_flask_resolved_relative_database(tmp_path, monkeypatch):
     source = tmp_path / "instance" / "collection.db"
     decoy = tmp_path / "decoy" / "collection.db"

@@ -1,0 +1,34 @@
+# Use together with docker-compose.yml and docker-compose.database-volume.yml.
+services:
+  bricks-manager-dev:
+    image: docker.io/kornhaas/bricks_manager:${BRICK_MANAGER_IMAGE_TAG:-main}
+    container_name: bricks-manager-development
+    restart: "no"
+    profiles: [development]
+    ports:
+      - "5001:5000"
+    volumes:
+      - collection-database:/app/data/instance:ro
+      - ./brick_manager:/app/brick_manager:ro
+      - ./data/instructions:/app/data/instructions:ro
+      - ./data/uploads:/app/data/uploads:ro
+    tmpfs:
+      - /app/data/cache
+      - /app/data/output
+      - /app/data/logs
+    environment:
+      FLASK_APP: brick_manager/app.py
+      FLASK_DEBUG: "0"
+      PYTHONPATH: /app
+      PYTHONDONTWRITEBYTECODE: "1"
+      SQLALCHEMY_DATABASE_URI: sqlite:////app/data/instance/brick_manager.db
+      BRICK_MANAGER_READ_ONLY: "true"
+      BRICK_MANAGER_REQUIRE_EXISTING_DB: "true"
+      SECRET_KEY: development-preview-no-production-session
+      REBRICKABLE_TOKEN: ""
+      BRICK_MANAGER_CLIENT_API_KEY: ""
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

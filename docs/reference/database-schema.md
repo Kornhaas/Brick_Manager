@@ -109,6 +109,22 @@ The catalog tables omitted from the field-level diagram for readability are list
 | `config_settings` | Application settings and encrypted tokens | `key` is unique. `to_dict()` masks values marked as encrypted. |
 | `collection_snapshots` | Daily aggregate history for dashboard trends | One row per date; same-day refreshes update the existing snapshot. No collection detail rows are duplicated. |
 
+### Katalogübernahme ohne Rücksetzen der Sammlung
+
+Der vollständige CSV-Lauf bereitet alle Referenztabellen separat vor und ersetzt
+sie gemeinsam in einer SQLite-Transaktion. Nutzerzeilen werden dabei nicht
+gelöscht oder aus einer früheren Datenbankkopie wiederhergestellt. Fehlt im neuen
+Katalog eine von aktuellen Nutzerzeilen referenzierte alte Katalogzeile, wird
+deren vorhandener alter Wert samt referenzierten Eltern bewahrt. Neue CSV-Zeilen
+haben bei gleichen Schlüsseln Vorrang. Unauflösbare externe Referenzen bleiben
+als Katalogvalidierungsfehler sichtbar; keine erfundenen Stubwerte und keine
+Reparatur durch Entfernen von Sammlungsteilen. Fehlgeschlagene Publikation wird
+vollständig zurückgerollt. Ein unter exklusiver Importsperre erkannter verwaister
+`catalog_generations.status='running'`-Eintrag wird als fehlgeschlagen markiert.
+Keine neue Tabelle, Spalte oder Version einer bereits angewandten Migration.
+Details: [Softwaredesign](../architecture/software-design.md),
+[Betrieb und Sicherungen](../guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung).
+
 ### Lagerplatz der Setbox
 
 `user_sets.storage_location` ist eine optionale Textangabe für den physischen

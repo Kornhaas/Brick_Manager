@@ -200,6 +200,7 @@ def test_regular_import_route_persists_failed_attempt_and_keeps_catalog(
 def test_regular_import_route_publishes_complete_file_manifest(
     catalog, client, monkeypatch
 ):
+    monkeypatch.setattr(importer, "publish_staged_catalog", Mock())
     monkeypatch.setattr(
         importer, "download_and_extract_csv", Mock(side_effect=lambda name: name)
     )

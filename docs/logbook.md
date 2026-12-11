@@ -1867,3 +1867,114 @@ Softwaredesign, Schema- und Testreferenz sind aktualisiert. Lokale Markdown-Link
 werden vor dem Commit geprüft. Kein produktiver App-Start, Serverneustart oder
 Fortsetzen des Syncs. Remote-CI und Image-Veröffentlichung werden am zugehörigen
 Commit verfolgt; die Offline-Prüfung belegt keinen gestarteten Server.
+
+## 2026-12-11 – SQLite-Betrieb und Importvorfall bewerten
+
+Die Betriebsbewertung vergleicht SQLite mit einem eigenen PostgreSQL-Dienst.
+Für die bestehende Nutzung bleibt SQLite eine tragfähige Option, wenn aktive
+Dateien aus OneDrive herausgelöst, große Importphasen kontrolliert und nur
+fertige konsistente Backups synchronisiert werden. PostgreSQL bleibt eine
+Alternative bei stärkerer Schreibparallelität; keine Engine-Umstellung wurde
+beauftragt oder ausgeführt. Der [Vorschlag](plans/architecture-usability-improvements.md#vorschlag-sqlite-betrieb-und-katalogimporte-stabilisieren-11-dezember-2026)
+nennt Komponenten, Abnahme und Rollbackgrenzen. Die
+[Konfigurationsreferenz](reference/configuration.md#laufende-datenbank-und-dateisynchronisierung)
+beschreibt die beobachtete Sync-Grenze. Keine Änderung des aktuellen Schemas,
+App-Startvertrags oder Architektur-Iststands erforderlich.
+
+Nach dem gemeldeten Katalogabbruch lieferte eine Nur-Lese-Verbindung
+`SQLITE_READONLY_ROLLBACK`. Die erste durch stabile Prüfsummen gesicherte Kopie
+außerhalb von OneDrive kombinierte eine 82.907-Seiten-Hauptdatei mit einem
+Journal für ursprünglich 82.920 Seiten; deren Recovery-Prüfung war nicht ok.
+Sie wurde nicht zurückgespielt. Nach Bestätigung des gestoppten Servers und
+abgeschlossenen OneDrive-Syncs wurde eine zweite Kopie erstellt und ausschließlich
+dort SQLite-Recovery geprüft: `integrity_check=ok`, 478 Sets, 319 Lagerplätze,
+Boxnummern bis 483. Die neun verglichenen Sammlung-/Konfigurationstabellen
+stimmen vollständig mit der zuletzt geprüften Sicherung überein. Das aktuelle
+Katalogmanifest enthält alle zwölf Dateien, ist aber noch `running` und markiert
+eine Überlappung; 61 Fremdschlüsselverletzungen sind sichtbar. Das beweist keinen
+neuen Schaden an Sammlungsdaten und ist keine Freigabe der Katalogabdeckung.
+
+Beweiskopien, Prüfsummen und Inspektion liegen außerhalb des synchronisierten
+Ordners unter `.codex/recoveries/brick-manager-20261211-133556` und
+`brick-manager-20261211-133921` im Benutzerprofil. Der Verweis auf die zweite
+Prüffassung steht lokal in `data/output/latest-catalog-recovery.txt`. Originale
+wurden nicht geändert, Journale nicht gelöscht, keine ältere Sicherung eingespielt,
+kein Server gestartet und keine Migration ausgeführt. OneDrive bleibt gemäß
+Nutzervorgabe aktiv. Geprüft wurden vorhandener Code, Compose, Nur-Lese-Zugriffe,
+stabile Kopien und deren Wiederherstellbarkeit; keine neue Anwendungstest-Suite
+für diese Dokumentations-/Betriebsbewertung erforderlich. Die ursprüngliche
+Importexception und der wieder laufende Server sind damit noch nicht verifiziert.
+
+Aus der zweiten Prüffassung wurde zusätzlich per SQLite-Backup-API eine
+eigenständige `verified-current-collection.backup.db` außerhalb von OneDrive
+erzeugt und erneut mit Integritätsprüfung/478 Setkopien geprüft. ORM-Lesen auf
+dieser Datei erfolgte über eine ausdrücklich nur lesende Verbindung ohne
+Produktions-App-Import. Die vorhandene Katalogabschlussprüfung lief dort in
+1,398 Sekunden durch und meldete eine fehlende Teilenummer-Referenz in
+`rebrickable_part_relationships`; der gemeldete Langzeit-Lock wurde dabei nicht
+reproduziert. 85 lokale Markdown-Links/Anker in den drei geänderten Dokumenten
+geprüft, Whitespace-Prüfung bestanden. Keine Umstellung oder Wiederinbetriebnahme
+der Produktion Bestandteil dieses Nachweises.
+
+## 2026-12-11 – SQLite-Volume, gemeinsame Entwicklung und sichere Katalogübernahme
+
+Auf Nutzerauftrag bleibt SQLite erhalten. Die aktive Datenbank wird über ein
+explizit initialisiertes externes Docker-Volume betrieben; große Anleitungen und
+Uploads bleiben am bisherigen Ort eingebunden. Der zusätzliche Entwicklungsdienst
+liest denselben Bestand und den synchronisierten Quellcode, hält Cache/Ausgaben/
+Logs getrennt und kopiert nicht den rund 250 GB großen Datenordner. Die SQLite-
+Datei ist rund 340 MB groß. OneDrive bleibt gemäß Vorgabe aktiv und erhält nur
+fertige konsistente Sicherungen. Der [Betriebsablauf](guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung)
+beschreibt den einmaligen Umzug, das ersetzende PowerShell-Startskript sowie die
+Entwicklung auf Port 5001; die Produktion bleibt auf Port 5000.
+
+`collection_volume_service` prüft Quelle/Journal mit stabilen Prüfsummen,
+Recovery ausschließlich auf einer Arbeitskopie, Integrität und sämtliche
+Tabellen vor einer überschreibungsfreien Installation im Volume. Eine separate
+Sicherung und ein Initialisierungsmarker verhindern das unbemerkte Starten einer
+leeren Sammlung. Die PowerShell-Einstiege prüfen native Docker-Exitcodes und
+den Bestand vor `up`; ein laufender Writer verhindert die Initialisierung.
+Der Lesemodus verwendet `mode=ro`, `query_only=ON` und einen Request-Guard,
+überspringt Migrationen/Tabellenerzeugung/Scheduler und verhindert Dashboard-
+Snapshot-Schreibzugriffe. Der physische Datenbank-Mount ist ebenfalls read-only.
+
+Katalogdateien werden nun in begrenzten Blöcken außerhalb der aktiven Datenbank
+vorbereitet. Eine Prozesssperre schützt Hintergrund- und synchronen Einstieg.
+Erst nach allen Dateien werden die Katalogtabellen gemeinsam in einer Transaktion
+übernommen. Aktuelle Nutzerzeilen bleiben erhalten; referenzierte alte Katalog-
+eltern werden vor dem Ersetzen bewahrt. Fehler rollen die gesamte Übernahme
+zurück. Unterbrochene alte Generationen werden nur bei exklusiv gehaltener Sperre
+als fehlgeschlagen markiert. Abschlussvalidierung läuft vor der Statusmutation,
+damit Autoflush während der Prüfung keinen Writer blockiert. Im lokalen Volume
+wird WAL aktiviert; Leser bleiben möglich, Schreiber können während der Übernahme
+warten (Verbindungswartezeit 45 Sekunden). Das Importfortschrittsregister bleibt
+prozesslokal; es wurde keine verteilte Jobqueue eingeführt.
+
+Verifikation: vollständige Suite **959 bestanden, ein Windows-Symlink-Skip**,
+79,59 % Coverage; BasedPyright ohne Fehler/Warnungen, Ruff/Format grün, 30 Node-
+Tests bestanden und 176 lokale Markdown-Links/Anker in elf Dokumenten geprüft.
+Neue Tests führen die echten
+PowerShell-Skripte mit Docker-/HTTP-Grenzen, echten Hot-Journal-Abbruch, spätes
+CSV-Fehlschlagen, transaktionales Publikations-Rollback, parallele WAL-Leser,
+unblockierte zweite Writer während der Validierung und zwei Prozesse für die
+Importsperre aus. Typisierung erhält führende Nullen und wörtliche `NA`-Kennungen/-Namen;
+ungültige numerische Kennungen werden vor der Veröffentlichung abgewiesen.
+Ein Linux-Docker-Ablauf mit synthetischen Daten bestand:
+leeres Volume abweisen, geprüfte Initialisierung samt Backup, kein Überschreiben,
+gleichzeitige Produktion/Lesemodus-Entwicklung, Setdetail/Dashboard, 423 auf POST
+und keine Snapshot-Schreibänderung. Dieser Standardbibliothek-/Docker-Ablauf ist
+zusätzlich in den veröffentlichenden Image-Workflow aufgenommen.
+
+Ein realistischer Lauf auf einer wegwerfbaren Kopie der geprüften Sammlung
+publizierte **1.576.726 Inventarzeilen in 24,554 Sekunden** (lokales Windows/Python,
+keine Produktions-Latenzzusage). Alle Tabellenzeilenzahlen und sämtliche Inhalte
+außerhalb des Katalogs blieben erhalten, `integrity_check=ok`, dieselben 61
+vorhandenen FK-Verletzungen. Der geprüfte Sicherungsquellstand blieb bytegleich.
+Die lokale Quittung liegt unter `data/output/sqlite-volume-publication-benchmark.json`.
+Architektur, Konfiguration, Tests und Betriebsanleitung sind aktualisiert;
+kein neues Schema, keine Änderung bereits angewandter Migrationen. Die ursprüngliche
+Importexception bleibt unbewiesen; der reproduzierte Autoflush-Writer-Lock und die
+gefährdete synchronisierte Dateiablage sind gezielt adressiert. Der entfernte
+Server wurde nicht gestartet, sein Volume noch nicht eingerichtet und sein
+externes Startskript nicht direkt verändert. Diese Bedienerschritte folgen erst
+mit dem geprüften veröffentlichten Image gemäß Anleitung.
