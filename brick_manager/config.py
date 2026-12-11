@@ -57,6 +57,13 @@ class Config:  # pylint: disable=R0903
     # accept the intended GIF extension advertised by the upload interface.
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "gi"}
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    READ_ONLY = os.getenv("BRICK_MANAGER_READ_ONLY", "false").lower() == "true"
+    SESSION_COOKIE_NAME = "brick_manager_preview" if READ_ONLY else "session"
+    REQUIRE_EXISTING_DATABASE = (
+        os.getenv("BRICK_MANAGER_REQUIRE_EXISTING_DB", "false").lower() == "true"
+    )
+    SQLITE_WAL = os.getenv("BRICK_MANAGER_SQLITE_WAL", "false").lower() == "true"
+    BACKUP_FOLDER = os.getenv("BRICK_MANAGER_BACKUP_FOLDER") or None
     REBRICKABLE_TOKEN = os.getenv("REBRICKABLE_TOKEN", "test-token")
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
     BRICK_MANAGER_CLIENT_API_KEY = os.getenv("BRICK_MANAGER_CLIENT_API_KEY", "")

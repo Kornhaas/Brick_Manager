@@ -8,6 +8,7 @@
         <form id="importDataForm" class="bm-panel" action="{{ url_for('import_rebrickable_data.start_import') }}">
             <h2>Lokaler Teilekatalog</h2>
             <p class="text-muted">Importiere die aktuellen Katalogdaten von Rebrickable. Fortschritt und Ergebnis erscheinen darunter.</p>
+            <p class="text-muted">Der bisherige Katalog bleibt während der Vorbereitung verfügbar. Nach allen zwölf Dateien wird der vorbereitete Stand gemeinsam übernommen; Änderungen können dabei kurz warten.</p>
             <button id="submitButton" type="submit" class="btn btn-primary">Katalog importieren</button>
         </form>
 

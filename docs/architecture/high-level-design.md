@@ -19,6 +19,12 @@ Dieses Dokument beschreibt den bestehenden Systemzuschnitt. Komponenten und Lauf
 
 Der Anwendungsprozess nutzt Flask und APScheduler. Die bestehende Systemgrafik und Komponentenübersicht werden zentral in der [Referenzarchitektur](reference-architecture.md#systemübersicht) gepflegt.
 
+Der optionale Serverbetrieb verwendet ein lokales Docker-Volume für die aktive
+Sammlung. Ein zweiter, schreibgeschützter Entwicklungsprozess kann dieselbe
+Datenbank und denselben großen Anleitungsbestand lesen; er führt keine Migrationen,
+Schreibanfragen oder Hintergrundjobs aus. Nur fertige Sicherungen werden in den
+synchronisierten Ordner veröffentlicht. [Einrichtung und Start](../guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung).
+
 Die [gemeinsame Quellenbibliothek](../reference/shared-library.md) ergänzt die bestehende
 Dateiablage um anwendungsneutrale Identitäten, Quellenzuordnungen und Baugruppen. Bestehende
 PDF-Pfade bleiben erhalten. Creator-generierte Modelle sind vom Originalkorpus getrennt;

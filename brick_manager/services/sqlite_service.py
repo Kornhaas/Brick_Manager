@@ -8,7 +8,7 @@ import logging
 import sqlite3
 
 from flask import current_app
-from models import RebrickablePartCategories, RebrickableParts
+from models import RebrickablePartCategories, RebrickableParts, db
 
 
 def get_category_name_from_db(part_cat_id):
@@ -119,6 +119,8 @@ def get_category_name_from_part_num(part_num):
 def get_connection():
     """Get a SQLite database connection."""
     try:
+        if current_app.config.get("READ_ONLY", False):
+            return db.engine.raw_connection()
         db_uri = current_app.config["SQLALCHEMY_DATABASE_URI"]
         db_path = db_uri.replace("sqlite:///", "")
         return sqlite3.connect(db_path)

@@ -1,0 +1,15 @@
+# Opt-in: initialize the external volume before starting this deployment.
+services:
+  bricks-manager:
+    volumes:
+      - collection-database:/app/data/instance
+      - ./data/backups:/app/data/backups
+    environment:
+      BRICK_MANAGER_REQUIRE_EXISTING_DB: "true"
+      BRICK_MANAGER_SQLITE_WAL: "true"
+      BRICK_MANAGER_BACKUP_FOLDER: /app/data/backups
+
+volumes:
+  collection-database:
+    name: bricks-manager-database
+    external: true

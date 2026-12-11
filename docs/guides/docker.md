@@ -15,6 +15,133 @@ MIT-Lizenzhinweis im gestarteten Testcontainer.
 
 ## Start
 
+Für die vorhandene Sammlung mit OneDrive bitte den folgenden Volume-Ablauf
+verwenden. Der allgemeine Start weiter unten verwendet weiterhin den bisherigen
+Bind-Mount; er führt keinen Bestandsumzug aus.
+
+## SQLite-Volume und gemeinsame Entwicklung
+
+Die aktive SQLite-Datei liegt im lokalen Docker-Volume **`bricks-manager-database`**.
+Der rund 250 GB große übrige Datenbestand bleibt in den bisherigen Verzeichnissen;
+Anleitungen und Uploads werden eingebunden, nicht kopiert. Ein zweiter Container
+liest dieselbe Datenbank und dieselben Dateien schreibgeschützt. OneDrive kann
+weiterlaufen. Die Datenbank selbst wird im Betrieb nicht mehr synchronisiert;
+nur abgeschlossene, geprüfte Backups landen unter `data/backups`.
+
+Das Volume muss auf demselben Docker-Host liegen wie beide Container. Eine aktive
+SQLite-Datei nicht per OneDrive/SMB zwischen Rechnern teilen. Der Entwickler kann
+den Code weiterhin im bisherigen Ordner bearbeiten; die Vorschau läuft auf dem
+Server und lädt den dort angekommenen Quellstand. Produktionscode bleibt im Image.
+
+### Einmalig auf dem Server umziehen
+
+Die folgenden Befehle auf dem Docker-Server ausführen (hier `192.168.178.40`),
+nachdem der aktualisierte `main`-Quellstand und das zugehörige Image bereitstehen.
+Die Umzugssicherung benötigt nur Platz für die Datenbank und temporäre Prüfkopien,
+keine zweite Kopie des gesamten `data`-Ordners.
+
+1. `bricks-manager-app` stoppen. OneDrive darf aktiv bleiben; warten, bis
+   `data/instance/brick_manager.db` und vorhandene Journaldateien vollständig
+   synchronisiert sind. Keine Journaldatei löschen und keine alte Datenbank
+   zurückspielen.
+2. PowerShell im Repository öffnen und einmalig ausführen:
+
+   ```powershell
+   Set-Location "C:\Users\Holge\OneDrive\python\Brick_Manager"
+   .\scripts\Initialize-BrickManagerDatabase.ps1 -SyncCompleted
+   ```
+
+   Der Schalter bestätigt den vorherigen Bedienerschritt. Das Skript verweigert
+   einen laufenden Produktionscontainer oder erkannten Writer auf dem Quellordner,
+   erzeugt das externe Volume und ruft ausschließlich das Volume-Admin auf.
+   Die Quelle wird schreibgeschützt eingebunden. SQLite-Recovery läuft nur auf
+   einer Kopie. Integrität, sämtliche Tabellen und Quell-Prüfsummen werden geprüft;
+   eine eigene Sicherung wird vor dem Start unter `data/backups` angelegt. Ein
+   bestehendes Ziel wird niemals überschrieben. Bei Fehlern nicht mit einer
+   leeren Datenbank weiterstarten; Meldung und unveränderte Quelle aufbewahren.
+3. Nach erfolgreicher Initialisierung starten:
+
+   ```powershell
+   .\scripts\Start-BrickManager.ps1
+   ```
+
+   Das Skript prüft zuerst das vorhandene Volume inklusive Initialisierungsmarker,
+   startet danach ausschließlich die Produktion und prüft `/health` auf Port 5000.
+   WAL wird nur im lokalen beschreibbaren Volume aktiviert. Unterbrochene alte
+   Katalogläufe werden unter Importsperre als fehlgeschlagen gekennzeichnet;
+   Sammlung, Mengen, Status und Etiketten werden dadurch nicht zurückgesetzt.
+
+Die alte Quelldatei bleibt als Rückfallstand liegen. Nach produktiven Änderungen
+ist sie kein aktueller Ersatz für das Volume. Ein Rückwechsel braucht eine frische
+konsistente Sicherung des Volumes; die alte Datei nicht einfach wieder einbinden.
+`docker compose down -v` ist kein Wartungsschritt für Sammlungsdaten. Das Volume
+ist bewusst extern und wird nicht automatisch neu als leere Sammlung angelegt.
+
+### Dein bisheriges Startskript ersetzen
+
+Nach dem einmaligen Umzug genügt als Inhalt deines bisherigen PowerShell-Skripts:
+
+```powershell
+& "C:\Users\Holge\OneDrive\python\Brick_Manager\scripts\Start-BrickManager.ps1" -ImageTag main
+```
+
+Es lädt weiterhin das aktuelle Image, bricht aber auch bei fehlgeschlagenen
+nativen Docker-Kommandos ab. Ein fehlgeschlagener Vorabcheck verhindert `up`.
+Die Gesundheitsprüfung läuft mit einer tatsächlichen Frist von standardmäßig
+120 Sekunden. Beim Fehler werden die letzten Containerlogs angezeigt.
+
+Die verwendeten Compose-Dateien sind `docker-compose.yml`,
+`docker-compose.database-volume.yml` und `docker-compose.development.yml`.
+Das Skript entfernt keine anderen Container und startet die Entwicklung nicht
+nebenbei. Die übrigen Daten-Mounts bleiben erhalten.
+
+### Entwicklung mit demselben großen Bestand
+
+Auf dem Server nach erfolgreichem Produktionsstart:
+
+```powershell
+.\scripts\Start-BrickManagerDevelopment.ps1
+```
+
+Die Vorschau ist unter `http://192.168.178.40:5001` erreichbar, die Produktion
+weiterhin unter Port 5000. Der Entwicklungscontainer bindet `brick_manager/` aus
+dem synchronisierten Repository ein. Nach Python-Änderungen dasselbe Skript
+erneut ausführen; es erstellt nur den Entwicklungscontainer neu. Änderungen in
+Vorlagen/statischen Dateien können unmittelbar sichtbar sein. Ein in OneDrive
+noch nicht angekommener Codezustand kann dort noch nicht getestet werden.
+
+Der Entwicklungsmodus ist sichtbar gekennzeichnet, öffnet SQLite mit `mode=ro`
+und `query_only=ON`, überspringt Migrationen/Tabellenerzeugung/Scheduler und
+antwortet auf Schreibrequests mit 423. Datenbank, Code, Anleitungen und Uploads
+sind zusätzlich schreibgeschützt gemountet. Cache/Ausgaben/Logs liegen temporär
+getrennt; beim Neuerstellen gehen nur diese Entwicklungsartefakte verloren.
+Produktive API-Schlüssel werden nicht per Containerumgebung übernommen.
+
+Schreibende Funktionen und Schemaänderungen bleiben Aufgaben der isolierten
+[Testsuite](testing.md). Eine neue Spalte kann die Vorschau erst lesen, wenn der
+freigegebene Produktionsstand sie besitzt; Entwicklung führt diese Migration
+nicht heimlich aus. Es wird keine zweite vollständige Sammlung oder Anleitungs-
+ablage gepflegt. Für größere Testdaten dürfen gezielte, wegwerfbare Kopien verwendet
+werden, niemals die aktive Sammlung beschreibbar an die Entwicklung hängen.
+
+### Backups und Wiederherstellung
+
+Geplante Sicherungen entstehen weiterhin alle sechs Stunden über die SQLite-
+Backup-API. Zuerst wird lokal ein einzelner Snapshot erzeugt und geprüft, dann
+unter einem temporären Namen ins Backup-Ziel übertragen und per Prüfsumme geprüft.
+Erst danach erscheint der endgültige `.backup.db`-Name. Nur eigene geplante
+Backup-Namen unterliegen der siebentägigen Aufbewahrung; die einmalige
+`before-volume-start-...db`-Sicherung bleibt separat erhalten. Dies sichert die
+Datenbank, nicht erneut alle 250 GB Dateien.
+
+Eine Wiederherstellung wird bei gestoppter Produktion und Entwicklung auf einem
+separaten Prüfziel durchgeführt. Erst Integrität und Sammlung prüfen; das
+vorhandene Volume wird vom Initialisierungsskript grundsätzlich nicht ersetzt.
+Produktive Wiederherstellung und Volume-Löschen sind eigenständige Operationen,
+keine automatischen Fehlerbehebungen des Startskripts.
+
+### Allgemeiner bisheriger Start
+
 ```powershell
 Copy-Item .env.example .env
 # .env mit sicheren Werten ergänzen

@@ -12,6 +12,7 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from copy import deepcopy
+from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
@@ -19,11 +20,20 @@ import pandas as pd
 import requests
 from flask import Blueprint, current_app, jsonify, render_template, request
 from models import db
+from pandas.io.parsers import TextFileReader
+from services.catalog_import_service import (
+    ImportAlreadyRunning,
+    catalog_import_lock,
+    mark_interrupted_catalog_runs,
+    publish_staged_catalog,
+    staged_catalog,
+)
 from services.part_history_service import (
     finish_catalog_generation,
     record_catalog_file,
     start_catalog_generation,
 )
+from sqlalchemy.engine import Engine
 
 # pylint: disable=C0301
 import_rebrickable_data_bp = Blueprint("import_rebrickable_data", __name__)
@@ -49,6 +59,12 @@ FILES = [
 # Lazy import to avoid circular dependency issues
 MODEL_MAP = None
 _CURRENT_GENERATION = ContextVar("catalog_generation", default=None)
+_CURRENT_STAGING: ContextVar[Engine | None] = ContextVar(
+    "catalog_staging", default=None
+)
+_CURRENT_DOWNLOAD_DIR: ContextVar[str | None] = ContextVar(
+    "catalog_download_dir", default=None
+)
 
 _IMPORT_EXECUTOR = ThreadPoolExecutor(
     max_workers=1, thread_name_prefix="catalog-import"
@@ -101,6 +117,44 @@ def _run_import_job(application, job_id):
     global _ACTIVE_IMPORT_JOB_ID  # pylint: disable=global-statement
 
     with application.app_context():
+        try:
+            with catalog_import_lock(), staged_catalog() as staging:
+                token = _CURRENT_STAGING.set(staging)
+                if staging.url.database is None:
+                    raise RuntimeError("Staging database path is missing")
+                download_token = _CURRENT_DOWNLOAD_DIR.set(
+                    str(Path(staging.url.database).parent)
+                )
+                try:
+                    _execute_import_job(application, job_id)
+                finally:
+                    _CURRENT_DOWNLOAD_DIR.reset(download_token)
+                    _CURRENT_STAGING.reset(token)
+        except ImportAlreadyRunning:
+            _update_import_job(
+                job_id,
+                status="error",
+                message="Another catalog import is already running",
+            )
+            with _IMPORT_JOBS_LOCK:
+                if job_id == _ACTIVE_IMPORT_JOB_ID:
+                    _ACTIVE_IMPORT_JOB_ID = None
+        except Exception:
+            db.session.rollback()
+            logging.exception("Catalog preparation or failure reporting failed")
+            _update_import_job(
+                job_id,
+                status="error",
+                message="Import failed; the prepared catalog was not completed",
+            )
+            with _IMPORT_JOBS_LOCK:
+                if job_id == _ACTIVE_IMPORT_JOB_ID:
+                    _ACTIVE_IMPORT_JOB_ID = None
+
+
+def _execute_import_job(application, job_id):
+    global _ACTIVE_IMPORT_JOB_ID
+    with application.app_context():
         generation_id = None
         generation_token = None
         try:
@@ -108,6 +162,7 @@ def _run_import_job(application, job_id):
                 job_id, status="running", message="Checking database tables"
             )
             ensure_table_structure()
+            mark_interrupted_catalog_runs()
             generation_id = start_catalog_generation(job_id)
             generation_token = _CURRENT_GENERATION.set(generation_id)
             model_map = _get_model_map()
@@ -125,7 +180,11 @@ def _run_import_job(application, job_id):
                     job_id, message=f"Importing {_display_name(file_name)}"
                 )
                 record_count = import_csv_to_sqlite(csv_path, model_map[file_name])
-                record_catalog_file(generation_id, file_name, record_count)
+                record_catalog_file(
+                    generation_id,
+                    file_name,
+                    record_count if isinstance(record_count, int) else None,
+                )
 
                 _update_import_file(
                     job_id,
@@ -139,6 +198,8 @@ def _run_import_job(application, job_id):
                     percent=round(index / len(FILES) * 100),
                 )
 
+            _update_import_job(job_id, message="Applying the prepared catalog")
+            publish_staged_catalog(_CURRENT_STAGING.get(), model_map)
             finish_catalog_generation(generation_id)
             _update_import_job(
                 job_id,
@@ -216,10 +277,11 @@ def download_and_extract_csv(file_name):
     Returns:
         str: Path to the extracted CSV file
     """
-    os.makedirs(IMPORT_DIR, exist_ok=True)
+    directory = _CURRENT_DOWNLOAD_DIR.get() or IMPORT_DIR
+    os.makedirs(directory, exist_ok=True)
 
-    gz_path = os.path.join(IMPORT_DIR, file_name)
-    csv_path = os.path.join(IMPORT_DIR, file_name.replace(".gz", ""))
+    gz_path = os.path.join(directory, file_name)
+    csv_path = os.path.join(directory, file_name.replace(".gz", ""))
     partial_gz_path = f"{gz_path}.part"
     partial_csv_path = f"{csv_path}.part"
     url = f"{BASE_URL}/{file_name}"
@@ -276,25 +338,30 @@ def import_csv_to_sqlite(csv_path, model_class):
     """
     logging.info(f"Importing {csv_path} into {model_class.__tablename__} ...")
 
-    # Read the CSV data
-    df = pd.read_csv(csv_path)
-
-    # First, ensure the table exists with proper SQLAlchemy constraints
-    # This will create the table with correct primary keys, foreign keys, etc.
-    db.create_all()
-
+    target = _CURRENT_STAGING.get()
+    if target is None:
+        db.create_all()
     standalone_generation = None
     if _CURRENT_GENERATION.get() is None:
         standalone_generation = start_catalog_generation(uuid4().hex)
-
-    # Replace one catalog table in a single transaction. If the append fails,
-    # the previous reference data remains intact.
+    records = 0
     try:
-        with db.engine.begin() as connection:
+        with (target or db.engine).begin() as connection:
             connection.execute(model_class.__table__.delete())
-            df.to_sql(
-                model_class.__tablename__, connection, if_exists="append", index=False
-            )
+            reader = pd.read_csv(csv_path, chunksize=20000)
+            try:
+                for frame in reader:
+                    frame.to_sql(
+                        model_class.__tablename__,
+                        connection,
+                        if_exists="append",
+                        index=False,
+                        chunksize=2000,
+                    )
+                    records += len(frame)
+            finally:
+                if isinstance(reader, TextFileReader):
+                    reader.close()
     except Exception:
         if standalone_generation is not None:
             finish_catalog_generation(standalone_generation, failed=True)
@@ -302,7 +369,7 @@ def import_csv_to_sqlite(csv_path, model_class):
     db.session.expire_all()
     if standalone_generation is not None:
         record_catalog_file(
-            standalone_generation, os.path.basename(csv_path) + ".gz", len(df)
+            standalone_generation, os.path.basename(csv_path) + ".gz", records
         )
         finish_catalog_generation(standalone_generation)
 
@@ -310,9 +377,9 @@ def import_csv_to_sqlite(csv_path, model_class):
     os.remove(csv_path)
 
     logging.info(
-        f"Successfully imported {len(df)} records into {model_class.__tablename__}"
+        f"Successfully imported {records} records into {model_class.__tablename__}"
     )
-    return len(df)
+    return records
 
 
 @import_rebrickable_data_bp.post("/import_data/start")
@@ -339,7 +406,17 @@ def start_import():
         _ACTIVE_IMPORT_JOB_ID = job_id
 
     application = current_app.app_context().app
-    _IMPORT_EXECUTOR.submit(_run_import_job, application, job_id)
+    try:
+        _IMPORT_EXECUTOR.submit(_run_import_job, application, job_id)
+    except Exception:
+        logging.exception("Could not schedule catalog import")
+        _update_import_job(
+            job_id, status="error", message="Import could not be started"
+        )
+        with _IMPORT_JOBS_LOCK:
+            if job_id == _ACTIVE_IMPORT_JOB_ID:
+                _ACTIVE_IMPORT_JOB_ID = None
+        return jsonify(status="error", message="Import could not be started"), 503
     return jsonify({"status": "queued", "job_id": job_id}), 202
 
 
@@ -366,44 +443,23 @@ def import_data():
     Handles POST requests to fetch and store categories, parts, colors, and themes in the database.
     """
     if request.method == "POST":
-        generation_id = None
-        generation_token = None
-        try:
-            # First ensure all tables have proper structure
-            ensure_table_structure()
-            generation_id = start_catalog_generation(uuid4().hex)
-            generation_token = _CURRENT_GENERATION.set(generation_id)
-            model_map = _get_model_map()
-            for file in FILES:
-                csv_path = download_and_extract_csv(file)
-                records = import_csv_to_sqlite(csv_path, model_map[file])
-                record_catalog_file(
-                    generation_id, file, records if isinstance(records, int) else None
-                )
-            finish_catalog_generation(generation_id)
-            return (
-                jsonify(
-                    {"status": "success", "message": "CSV data imported into SQLite!"}
-                ),
-                200,
-            )
-        except Exception as e:
-            logging.error("Unexpected error: %s", str(e))
-            db.session.rollback()
-            if generation_id is not None:
-                finish_catalog_generation(generation_id, failed=True)
-            return (
-                jsonify(
-                    {
-                        "status": "error",
-                        "message": "An unexpected error occurred. Changes rolled back.",
-                    }
-                ),
-                500,
-            )
-        finally:
-            if generation_token is not None:
-                _CURRENT_GENERATION.reset(generation_token)
+        global _ACTIVE_IMPORT_JOB_ID
+        with _IMPORT_JOBS_LOCK:
+            if _ACTIVE_IMPORT_JOB_ID:
+                return jsonify(status="running", job_id=_ACTIVE_IMPORT_JOB_ID), 409
+            job_id = uuid4().hex
+            _IMPORT_JOBS[job_id] = _new_import_job(job_id)
+            _ACTIVE_IMPORT_JOB_ID = job_id
+        _run_import_job(current_app.app_context().app, job_id)
+        with _IMPORT_JOBS_LOCK:
+            succeeded = _IMPORT_JOBS[job_id]["status"] == "completed"
+        if succeeded:
+            return jsonify(
+                status="success", message="CSV data imported into SQLite!"
+            ), 200
+        return jsonify(
+            status="error", message="An unexpected error occurred. Changes rolled back."
+        ), 500
     return render_template("import_data.html")
 
 
@@ -416,23 +472,13 @@ def main():
     """
     logging.basicConfig(level=logging.INFO)
 
-    ensure_table_structure()
-    generation_id = start_catalog_generation(uuid4().hex)
-    token = _CURRENT_GENERATION.set(generation_id)
-    try:
-        model_map = _get_model_map()
-        for file in FILES:
-            csv_path = download_and_extract_csv(file)
-            records = import_csv_to_sqlite(csv_path, model_map[file])
-            record_catalog_file(generation_id, file, records)
-        finish_catalog_generation(generation_id)
-    except Exception:
-        db.session.rollback()
-        finish_catalog_generation(generation_id, failed=True)
-        raise
-    finally:
-        _CURRENT_GENERATION.reset(token)
-    logging.info("All CSV files imported successfully.")
+    # The standalone CLI needs an application context supplied by its caller.
+    job_id = uuid4().hex
+    with _IMPORT_JOBS_LOCK:
+        _IMPORT_JOBS[job_id] = _new_import_job(job_id)
+    _run_import_job(current_app.app_context().app, job_id)
+    if _IMPORT_JOBS[job_id]["status"] != "completed":
+        raise RuntimeError("Catalog import failed")
 
 
 if __name__ == "__main__":

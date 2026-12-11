@@ -12,6 +12,10 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 | `SQLALCHEMY_DATABASE_URI` | SQLite-/SQLAlchemy-Verbindung | lokaler bzw. Docker-Standardpfad |
 | `FLASK_ENV`, `FLASK_DEBUG` | Flask-Umgebung | insbesondere im Docker-Compose gesetzt |
 | `LOG_LEVEL` | derzeit für Betriebsumgebungen reserviert | wird von `Config` nicht ausgewertet |
+| `BRICK_MANAGER_READ_ONLY` | Schreibgeschützte Entwicklung mit SQLite-URI `mode=ro` und Query-Guard | `false`; bei `true` keine Migrationen, Schemaerstellung, Scheduler oder Schreibrequests |
+| `BRICK_MANAGER_REQUIRE_EXISTING_DB` | Start bei fehlender/leerer Datenbank verhindern | `false`; im Volume-Betrieb `true` |
+| `BRICK_MANAGER_SQLITE_WAL` | WAL für eine lokale beschreibbare SQLite-Datei aktivieren | `false`; im lokalen Volume `true`, im Lesemodus wirkungslos |
+| `BRICK_MANAGER_BACKUP_FOLDER` | Ablage fertig geprüfter SQLite-Sicherungen | `backups` neben der aktiven Datenbank; im Volume-Betrieb `/app/data/backups` als eigener Bind-Mount |
 
 Die Desktop-API akzeptiert ausschließlich `Authorization: Bearer <key>`. Sie ist für einen vertrauenswürdigen Client im privaten Netz gedacht. Für nicht-lokale Bereitstellung sind HTTPS, Firewall- und Zugriffsschutz erforderlich.
 
@@ -94,8 +98,48 @@ Migrationstests verwenden eine wegwerfbare Kopie. Produktionsinspektion erfolgt
 
 ## Geplante SQLite-Sicherungen
 
+### Laufende Datenbank und Dateisynchronisierung
+
+Eine Dateisynchronisierung des laufenden Datenbankordners ist keine
+SQLite-konsistente Sicherung. Datenbank und Rollback-Journal beziehungsweise
+WAL können getrennt übertragen werden. Beim Vorfall vom 11. Dezember 2026 war
+die zunächst synchronisierte Hauptdatei älter als das zugehörige Journal; erst
+nach vollständigem Sync war eine konsistente Kopie prüfbar. Dies belegt die
+Gefahr einer gemischten lokalen Kopie, nicht automatisch einen Schaden der
+Originaldatei auf dem Server.
+
+Wenn OneDrive organisatorisch aktiv bleiben muss, soll die aktive Datenbank
+außerhalb seines Verzeichnisbaums liegen. Nur vollständig erzeugte und geprüfte
+Sicherungen werden in den synchronisierten Ordner veröffentlicht. Das gilt auch
+für die Datenverzeichnisse eines vorgeschlagenen PostgreSQL-Dienstes. Der
+Standard-Compose verwendet weiterhin `./data/instance`; das optionale
+[Volume-Profil](../guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung)
+und die Start-/Umzugsskripte sind implementiert. Die Umstellung auf dem
+Produktionsserver bleibt ein ausdrücklicher Bedienerschritt. Ein Wechsel des Mounts ohne explizite Übernahme und
+Prüfung der vorhandenen Sammlung würde eine leere Datenbank bereitstellen und
+ist keine sichere Umstellung.
+
+Für eine Incident-Prüfung bei gestopptem Server das zusammengehörige Dateipaar
+unverändert sichern. Ein Journal nicht manuell löschen. Muss eine Kopie aus
+einem aktiven Sync-Ordner stammen, Dateimenge und Prüfsummen vor/nach der Kopie
+vergleichen und SQLite-Recovery ausschließlich auf einer separaten Kopie
+ausführen. Gleiche Prüfsummen während der Kopie beweisen nur eine unveränderte
+Übertragung; die zeitliche Zusammengehörigkeit der Dateien muss zusätzlich
+über Integrität und fachliche Vergleiche geprüft werden. Keine Reparatur oder
+Wiederherstellung der Produktion aus einer fehlgeschlagenen Prüffassung.
+
+Grundlagen: [SQLite-Sicherungs-API](https://www.sqlite.org/backup.html),
+[Rollback-Journal und Sperren](https://www.sqlite.org/lockingv3.html).
+
 Der vorhandene Sechs-Stunden-Job sichert die tatsächliche, von Flask aufgelöste
 SQLite-Datei über die SQLite-Backup-API einschließlich bestätigter WAL-Daten.
+
+Die Sicherung entsteht zuerst lokal neben der aktiven Datei in einem temporären
+Arbeitsordner. Nach `integrity_check`, vollständiger Übertragung und SHA-256-Vergleich
+wird sie atomar unter dem endgültigen Namen im Backup-Ziel veröffentlicht. Bei
+Fehlern bleibt kein scheinbar fertiger Snapshot zurück. Der Lesemodus startet
+keinen Sicherungsjob. Aufbewahrung: weiterhin sieben Tage für die eigenen
+geplanten Backup-Namen; die einmalige Umzugssicherung wird dadurch nicht entfernt.
 Relative SQLite-URLs werden nicht relativ zum Prozessverzeichnis interpretiert.
 Nicht dateibasierte/in-memory oder Nicht-SQLite-Konfigurationen werden für diesen
 Job übersprungen. Quelle und Laufzeit werden dabei nicht automatisch umgestellt.

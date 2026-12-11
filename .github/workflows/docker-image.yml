@@ -129,6 +129,12 @@ jobs:
         # Clean up
         docker stop test-container
 
+    - name: 🧪 Test shared collection and read-only development
+      if: github.event_name != 'pull_request'
+      env:
+        BRICK_VOLUME_TEST_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+      run: python3 tests/integration/sqlite_volume_smoke.py
+
     - name: 📊 Image summary
       if: github.event_name != 'pull_request'
       run: |

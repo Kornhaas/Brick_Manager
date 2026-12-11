@@ -63,9 +63,27 @@ Die vollständige Tabellenreferenz steht in [Datenbankschema](../reference/datab
 
 ## Start- und Hintergrundverhalten
 
+Im optionalen Volume-Betrieb liegt `/app/data/instance` im externen lokalen
+Volume `bricks-manager-database`. `docker-compose.database-volume.yml` ersetzt
+nur diesen Mount; große Dateien bleiben in bestehenden Bind-Mounts. Die
+Entwicklung aus `docker-compose.development.yml` liest dasselbe Volume, Code,
+Anleitungen und Uploads schreibgeschützt auf Port 5001 und hält Cache/Ausgaben/Logs
+getrennt in temporären Mounts. Ihre Datenbankverbindung nutzt SQLite `mode=ro`
+und `query_only=ON`; Requests mit Schreibmethoden werden mit 423 abgewiesen.
+Diese Konfiguration ist kein eigener Datenbestand und kein Ersatz für isolierte
+Schreib-/Migrationstests. Der Standard-Compose ohne Zusatzdateien bleibt der
+bisherige Bind-Mount-Betrieb; ein Bestandsumzug erfolgt ausschließlich explizit.
+
 Beim Import von `app.py` werden vor ORM-Zugriffen die versionierten Migrationen der ausgewählten SQLite-Datenbank ausgeführt und Tabellen für neue Installationen angelegt, Lookup-Daten geladen, Blueprints registriert und ein Scheduler gestartet. Der Scheduler legt einen Backup-Job im Sechs-Stunden-Intervall sowie Jobs für fehlende Teile und Benutzer-Sets in Intervallen von sechs Stunden und 30 beziehungsweise 35 Minuten an. Deshalb importieren Routen- und Modelltests nicht die Produktiv-App, sondern verwenden `brick_manager/tests/conftest.py`.
 
 Das ist Ist-Verhalten, keine Empfehlung für einen ungetesteten App-Factory-Umbau. Eine Änderung daran benötigt Charakterisierungstests und eine explizite Architekturentscheidung.
+
+`READ_ONLY` überspringt Migrationen, `create_all()` und Scheduler vollständig.
+Die Startprüfung verhindert dort das Erzeugen einer fehlenden Datenbank. Im
+normalen Betrieb werden verwaiste Katalogläufe nur unter exklusiver Importsperre
+als unterbrochen markiert; besitzt ein anderer Prozess diese Sperre, bleibt
+sein Zustand erhalten. Die drei PowerShell-Einstiege und der eigenständige
+Volume-Admin verwenden dieselben [dokumentierten Betriebsverträge](../guides/docker.md#sqlite-volume-und-gemeinsame-entwicklung).
 
 ## Erweiterungsregeln
 
