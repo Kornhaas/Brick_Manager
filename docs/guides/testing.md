@@ -25,6 +25,8 @@ fertigen Backup-Namen.
 `test_catalog_staging.py` prüft atomare Katalogübernahme, erhaltene Nutzerzeilen
 und alte referenzierte Katalogeltern, Rollback nach teilweiser Übernahme, leere
 Vorbereitung, Downloadabbruch und einen echten Fehler erst im zweiten CSV-Block.
+Weitere Fälle erhalten führende Nullen und wörtliche `NA`-Kennungen/-Namen und
+weisen nicht numerische Zahlenfelder ohne Verlust der alten Tabelle ab.
 Separate Verbindungen/Threads prüfen parallele WAL-Leser während der Übernahme;
 eine zweite schreibende Verbindung muss während der Abschlussvalidierung frei
 bleiben. Die Importsperre wird zusätzlich zwischen zwei echten Prozessen geprüft.

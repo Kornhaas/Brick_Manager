@@ -1950,14 +1950,16 @@ wird WAL aktiviert; Leser bleiben möglich, Schreiber können während der Über
 warten (Verbindungswartezeit 45 Sekunden). Das Importfortschrittsregister bleibt
 prozesslokal; es wurde keine verteilte Jobqueue eingeführt.
 
-Verifikation: vollständige Suite **957 bestanden, ein Windows-Symlink-Skip**,
-79,56 % Coverage; BasedPyright ohne Fehler/Warnungen, Ruff/Format grün, 30 Node-
+Verifikation: vollständige Suite **959 bestanden, ein Windows-Symlink-Skip**,
+79,59 % Coverage; BasedPyright ohne Fehler/Warnungen, Ruff/Format grün, 30 Node-
 Tests bestanden und 176 lokale Markdown-Links/Anker in elf Dokumenten geprüft.
 Neue Tests führen die echten
 PowerShell-Skripte mit Docker-/HTTP-Grenzen, echten Hot-Journal-Abbruch, spätes
 CSV-Fehlschlagen, transaktionales Publikations-Rollback, parallele WAL-Leser,
 unblockierte zweite Writer während der Validierung und zwei Prozesse für die
-Importsperre aus. Ein Linux-Docker-Ablauf mit synthetischen Daten bestand:
+Importsperre aus. Typisierung erhält führende Nullen und wörtliche `NA`-Kennungen/-Namen;
+ungültige numerische Kennungen werden vor der Veröffentlichung abgewiesen.
+Ein Linux-Docker-Ablauf mit synthetischen Daten bestand:
 leeres Volume abweisen, geprüfte Initialisierung samt Backup, kein Überschreiben,
 gleichzeitige Produktion/Lesemodus-Entwicklung, Setdetail/Dashboard, 423 auf POST
 und keine Snapshot-Schreibänderung. Dieser Standardbibliothek-/Docker-Ablauf ist

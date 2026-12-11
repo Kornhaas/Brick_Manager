@@ -227,6 +227,29 @@ def test_large_csv_failure_in_later_chunk_keeps_previous_table(tmp_path):
     assert path.exists()
 
 
+def test_csv_preserves_text_identifiers_and_literal_na_names(tmp_path):
+    db.session.add(RebrickablePartCategories(id=1, name="Parts"))
+    db.session.commit()
+    path = tmp_path / "parts.csv"
+    path.write_text(
+        "part_num,name,part_cat_id\n0001,NA,1\nNA,Literal identifier,1\n",
+        encoding="utf-8",
+    )
+    assert importer.import_csv_to_sqlite(str(path), RebrickableParts) == 2
+    assert db.session.get(RebrickableParts, "0001").name == "NA"
+    assert db.session.get(RebrickableParts, "NA").name == "Literal identifier"
+
+
+def test_csv_rejects_non_numeric_catalog_ids_without_erasing_current_data(tmp_path):
+    db.session.add(RebrickablePartCategories(id=1, name="Kept"))
+    db.session.commit()
+    path = tmp_path / "part_categories.csv"
+    path.write_text("id,name\nnot-a-number,Invalid\n")
+    with pytest.raises(ValueError):
+        importer.import_csv_to_sqlite(str(path), RebrickablePartCategories)
+    assert RebrickablePartCategories.query.one().name == "Kept"
+
+
 def test_import_lock_and_abandoned_state_are_explicit():
     stale = CatalogGeneration(import_id="old", status="running", files={}, errors=[])
     db.session.add(stale)

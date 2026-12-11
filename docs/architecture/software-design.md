@@ -281,8 +281,11 @@ Der CSV-Import verwendet jetzt `catalog_import_service`: Eine betriebssystemweit
 Dateisperre am Datenbankordner schützt Hintergrundjob und synchronen POST auch
 zwischen Prozessen. CSVs werden in 20.000er-Blöcken in eine temporäre SQLite-Datei
 außerhalb des synchronisierten Ordners eingelesen (SQL-Einfügungen in 2.000er-Blöcken).
-Downloads und Parsing verändern keine aktiven Katalogtabellen. Leere kritische
-Tabellen werden abgewiesen. Erst nach allen zwölf Dateien übernimmt eine
+Downloads und Parsing verändern keine aktiven Katalogtabellen. Textspalten werden
+anhand des Modells als Text gelesen; führende Nullen und wörtliche `NA`-Werte bleiben
+erhalten. Zahlen und Wahrheitswerte werden typisiert gelesen; ungültige Werte
+brechen die Vorbereitung ab. Leere Felder bleiben NULL. Leere kritische Tabellen
+werden abgewiesen. Erst nach allen zwölf Dateien übernimmt eine
 `BEGIN IMMEDIATE`-Transaktion sämtliche Katalogtabellen über `ATTACH` und
 `INSERT ... SELECT`. Jede Teilfehler-Publikation wird vollständig zurückgerollt.
 Von aktuellen Nutzerdaten referenzierte alte Katalogzeilen und deren vorhandene

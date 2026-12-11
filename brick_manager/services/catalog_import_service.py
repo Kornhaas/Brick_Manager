@@ -6,11 +6,32 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from models import CatalogGeneration, db
-from sqlalchemy import create_engine
+from sqlalchemy import Boolean, Float, Integer, String, create_engine
 
 
 class ImportAlreadyRunning(RuntimeError):
     pass
+
+
+def catalog_csv_options(model):
+    """Keep external text IDs exact and reject invalid numeric/boolean values."""
+    dtypes = {}
+    for column in model.__table__.columns:
+        if isinstance(column.type, String):
+            dtypes[column.name] = str
+        elif isinstance(column.type, Boolean):
+            dtypes[column.name] = "boolean"
+        elif isinstance(column.type, Integer):
+            dtypes[column.name] = "Int64"
+        elif isinstance(column.type, Float):
+            dtypes[column.name] = "float64"
+    return {
+        "dtype": dtypes,
+        "keep_default_na": False,
+        "na_values": [""],
+        "true_values": ["True", "true", "T", "t", "1"],
+        "false_values": ["False", "false", "F", "f", "0"],
+    }
 
 
 @contextmanager

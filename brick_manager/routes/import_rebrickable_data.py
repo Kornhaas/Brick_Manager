@@ -23,6 +23,7 @@ from models import db
 from pandas.io.parsers import TextFileReader
 from services.catalog_import_service import (
     ImportAlreadyRunning,
+    catalog_csv_options,
     catalog_import_lock,
     mark_interrupted_catalog_runs,
     publish_staged_catalog,
@@ -348,7 +349,9 @@ def import_csv_to_sqlite(csv_path, model_class):
     try:
         with (target or db.engine).begin() as connection:
             connection.execute(model_class.__table__.delete())
-            reader = pd.read_csv(csv_path, chunksize=20000)
+            reader = pd.read_csv(
+                csv_path, chunksize=20000, **catalog_csv_options(model_class)
+            )
             try:
                 for frame in reader:
                     frame.to_sql(
