@@ -43,6 +43,28 @@ def http(url, *, timeout=5, data=None):
         return error.code, error.read().decode("utf-8")
 
 
+def restore_fixture_ownership(path):
+    """Return only this test's backup directory to the non-root Linux runner."""
+    getuid, getgid = getattr(os, "getuid", None), getattr(os, "getgid", None)
+    if getuid is None or getgid is None:
+        return
+    path = path.resolve()
+    if path.name != "backups" or not path.parent.name.startswith("brick-volume-smoke-"):
+        raise ValueError("Refusing ownership changes outside the private test fixture")
+    docker(
+        "run",
+        "--rm",
+        "--entrypoint",
+        "chown",
+        "--mount",
+        f"type=bind,source={path},target=/fixture-cleanup",
+        IMAGE,
+        "-R",
+        f"{getuid()}:{getgid()}",
+        "/fixture-cleanup",
+    )
+
+
 def main():
     prefix = "brick-volume-smoke-" + uuid4().hex[:12]
     volume = prefix + "-database"
@@ -254,6 +276,7 @@ e.dispose()
             docker("rm", "-f", development, production, check=False)
             assert volume.startswith("brick-volume-smoke-")
             docker("volume", "rm", volume, check=False)
+            restore_fixture_ownership(backups)
 
 
 if __name__ == "__main__":
