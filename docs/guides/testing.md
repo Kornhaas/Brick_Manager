@@ -53,6 +53,15 @@ Er bindet keinen produktiven Datenordner ein und entfernt nur seine eigenen
 Testressourcen. Der veröffentlichende Docker-Workflow führt denselben Ablauf am
 gebauten Image nach dessen Startprüfung aus.
 
+Unter Linux kann der Container den Besitzer des temporären Backup-Bind-Mounts
+auf seinen Anwendungsnutzer ändern. Vor dem Entfernen der Testdateien wird nur
+dieser private `brick-volume-smoke-*/backups`-Ordner auf UID/GID des Runners
+zurückgesetzt. `test_docker_smoke_cleanup.py` prüft den tatsächlichen Helper mit
+ersetzter Docker-Grenze und die Ablehnung fremder Pfade. Auf Windows ohne
+POSIX-UID/GID ist dieser Besitzwechsel nicht nötig. Fehler werden weiterhin
+gemeldet; die Bereinigung ignoriert keine Rechtefehler und fasst keine
+produktiven Datenordner an.
+
 ## CI-Umgebungsisolation
 
 `test_ci_poetry_isolation.py` führt die tatsächlichen Konfigurationsbefehle der

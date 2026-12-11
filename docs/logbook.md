@@ -1978,3 +1978,26 @@ gefährdete synchronisierte Dateiablage sind gezielt adressiert. Der entfernte
 Server wurde nicht gestartet, sein Volume noch nicht eingerichtet und sein
 externes Startskript nicht direkt verändert. Diese Bedienerschritte folgen erst
 mit dem geprüften veröffentlichten Image gemäß Anleitung.
+
+## 2026-12-11 – Linux-Berechtigungen der Docker-Testbereinigung korrigieren
+
+[PR #35](https://github.com/Kornhaas/Brick_Manager/pull/35) wurde nach vier grünen
+PR-Workflows auf `main` übernommen (`5c7b5f9abaf46aed165a4d27c5ad0b0a8a64e653`).
+Der anschließende veröffentlichende Linux-Lauf bestand Container-Start sowie
+sämtliche Prüfungen für Initialisierung, gemeinsamen Bestand und Lesemodus.
+Der Gesamtjob scheiterte danach bei `TemporaryDirectory.cleanup()`: Der
+Container hatte den temporären Backup-Bind-Mount auf seinen Anwendungsnutzer
+übereignet; der nicht privilegierte GitHub-Runner konnte dort keine Dateien
+entfernen. Unter Docker Desktop/Windows war dieser Eigentümerkonflikt im lokalen
+Test nicht aufgetreten. Es war kein Fehler der Produktivdatenbank oder der
+Anwendungsprüfungen; kein Serverbetrieb wurde gestartet.
+
+Der Docker-Test setzt nun vor seiner lokalen Dateibereinigung ausschließlich
+seinen eigenen `brick-volume-smoke-*/backups`-Ordner per kurzlebigem Container
+auf die UID/GID des ausführenden Linux-Nutzers zurück. Andere Pfade werden
+abgewiesen; keine unterdrückten Fehler, keine Rechteänderung an produktiven
+Ordnern. Zwei Regressionen für Argumente/Mount und Fremdpfad-Abweisung bestanden,
+Ruff/Format ebenfalls. Die [Testanleitung](guides/testing.md) ist aktualisiert.
+Keine Anwendungs-/Schema-/Produktionskonfiguration verändert; weitere
+Architekturreferenzen benötigen deshalb keine Anpassung. Der erneute Linux-
+Workflow ist der abschließende Nachweis der echten Bereinigung.
