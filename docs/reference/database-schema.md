@@ -102,6 +102,7 @@ The catalog tables omitted from the field-level diagram for readability are list
 | Table | Purpose | Important behavior |
 | --- | --- | --- |
 | `user_sets` | One physical copy of an owned set | Multiple rows may reference the same `set_num`; this represents multiple copies. Child parts and minifigures are deleted with the copy. |
+| `set_location_plans` | Reviewed set-box moves and applied receipts | The UUID identifies an immutable list of box IDs, set numbers and raw before/after locations. Creation and application timestamps are Unix seconds. Applying a plan updates its timestamp and all affected boxes atomically. Applied receipts survive deletion of a box. |
 | `user_parts` | Required and owned part quantities for one set copy | Part, color, quantity, owned quantity, and spare status are tracked separately. |
 | `user_minifigures` | Minifigure instances belonging to a set copy | References a Rebrickable minifigure and its owning `user_set`. |
 | `user_minifigure_parts` | Required and owned parts belonging to a minifigure | References both the owning set and the specific `user_minifigure`. |

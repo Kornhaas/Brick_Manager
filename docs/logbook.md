@@ -1,5 +1,21 @@
 # Projektlogbuch
 
+## 2026-12-14 — Setboxen mit Codex umräumen
+
+Die Lagerplatz-API sucht Boxen und bereitet bestätigbare Umzüge vor. Vor und bei
+der Übernahme prüft sie den Platz aller betroffenen Boxen. Ein gespeicherter
+Beleg macht einen wiederholten Aufruf eindeutig. Der lokale MCP-Adapter verwendet
+einen eigenen Schlüssel. Anleitung, Berechtigungen und Tabellenvertrag stehen in
+[Setboxen per API und Codex umräumen](guides/set-location-api.md) und im
+[Datenbankschema](reference/database-schema.md).
+
+Auf temporären Datenbanken wurden Migration, konkurrierende Bestätigungen,
+Rollback nach einem Schreibfehler und Zugriffsgrenzen geprüft. Der hier für
+Codex registrierte Prozess hat über stdio und die echte Flask-API einen
+Beispielumzug angezeigt, eine unbestätigte Übernahme abgewiesen, den bestätigten
+Plan angewendet und beim Wiederholen denselben Beleg geliefert. Der laufende
+Server antwortete beim Lesen des neuen Pfads vor der Bereitstellung mit 404.
+
 ## 2026-11-29 — Schreibgeschützter Katalogabgleich im Creator
 
 Die bestehende Sammlung wurde für den ausdrücklich gewünschten Creator-Vergleich ausschließlich

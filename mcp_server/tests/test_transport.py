@@ -1,0 +1,231 @@
+"""Round trip over stdio into a local HTTP double. Run with Python unittest."""
+
+import json
+import os
+import queue
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "set_locations.py"
+
+
+class FixtureAPI(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def handle_api(self):
+        auth = self.headers["Authorization"]
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.server.calls.append(
+            (self.command, self.path, auth, json.loads(body) if body else None)
+        )
+        code = 200
+        reply = {
+            "items": [{"box_id": 7, "tower": 1, "position": 3}],
+            "next_offset": None,
+        }
+        if self.path.endswith("/preview"):
+            reply = {
+                "plan_id": "preview-1",
+                "changes": [
+                    {
+                        "box_id": 7,
+                        "before": None,
+                        "after": "Turm 01 / Position 03 von unten",
+                    }
+                ],
+            }
+        elif self.path.endswith("/apply"):
+            reply = {"applied": True}
+        elif "box_id=99" in self.path:
+            code, reply = (
+                409,
+                {
+                    "error": "Platz belegt. " + auth,
+                    "code": "occupied",
+                    "details": {
+                        "box_ids": [99, 12],
+                        "tower": 8,
+                        "position": 3,
+                        "debug": auth,
+                    },
+                    "headers": {"Authorization": auth},
+                },
+            )
+        elif "box_id=98" in self.path:
+            code, reply = 307, {}
+        self.send_response(code)
+        if code == 307:
+            self.send_header("Location", "/untrusted")
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(reply).encode())
+
+    do_GET = handle_api
+    do_POST = handle_api
+
+
+class TestAdapter(unittest.TestCase):
+    def test_stdio_tools_and_confirmation(self):
+        with (
+            tempfile.TemporaryDirectory() as temp,
+            ThreadingHTTPServer(("127.0.0.1", 0), FixtureAPI) as api,
+        ):
+            api.calls = []
+            keyfile = Path(temp, "key")
+            keyfile.write_text("test-only-token", encoding="utf-8")
+            thread = threading.Thread(target=api.serve_forever, daemon=True)
+            thread.start()
+            env = dict(
+                os.environ,
+                BRICK_MANAGER_SET_LOCATION_KEY_FILE=str(keyfile),
+                BRICK_MANAGER_URL=f"http://127.0.0.1:{api.server_port}",
+            )
+            env.pop("BRICK_MANAGER_SET_LOCATION_API_KEY", None)
+            with subprocess.Popen(
+                [
+                    shutil.which("uv") or "uv",
+                    "run",
+                    "--locked",
+                    "--script",
+                    str(SCRIPT),
+                ],
+                env=env,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            ) as process:
+                # Bound handshake time even when a client sends invalid messages.
+                output = queue.Queue()
+
+                def read_output():
+                    for line in process.stdout:
+                        output.put(line)
+
+                threading.Thread(target=read_output, daemon=True).start()
+                request_id = 0
+
+                def send(method, params=None, *, notification=False):
+                    nonlocal request_id
+                    packet = {"jsonrpc": "2.0", "method": method}
+                    if params is not None:
+                        packet["params"] = params
+                    if not notification:
+                        request_id += 1
+                        packet["id"] = request_id
+                    process.stdin.write(json.dumps(packet) + "\n")
+                    process.stdin.flush()
+                    if not notification:
+                        while True:
+                            reply = json.loads(output.get(timeout=60))
+                            if reply.get("id") == request_id:
+                                return reply["result"]
+
+                def call(name, **args):
+                    return send("tools/call", {"name": name, "arguments": args})
+
+                try:
+                    negotiated = send(
+                        "initialize",
+                        {
+                            "protocolVersion": "2025-11-25",
+                            "capabilities": {},
+                            "clientInfo": {"name": "test", "version": "1"},
+                        },
+                    )
+                    self.assertIn("tools", negotiated["capabilities"])
+                    send("notifications/initialized", notification=True)
+                    tools = {t["name"]: t for t in send("tools/list")["tools"]}
+                    self.assertEqual(
+                        set(tools),
+                        {
+                            "list_set_locations",
+                            "preview_set_locations",
+                            "apply_set_locations",
+                        },
+                    )
+                    self.assertTrue(
+                        tools["list_set_locations"]["annotations"]["readOnlyHint"]
+                    )
+                    self.assertTrue(
+                        tools["apply_set_locations"]["annotations"]["destructiveHint"]
+                    )
+                    self.assertFalse(
+                        call("list_set_locations", box_id=7, limit=1)["isError"]
+                    )
+                    self.assertEqual(
+                        api.calls[-1][:3],
+                        (
+                            "GET",
+                            "/api/v1/set-locations?box_id=7&limit=1&offset=0",
+                            "Bearer test-only-token",
+                        ),
+                    )
+                    change = {
+                        "box_id": 7,
+                        "tower": 1,
+                        "position": 3,
+                        "set_num": "123-1",
+                    }
+                    plan = call("preview_set_locations", changes=[change])[
+                        "structuredContent"
+                    ]
+                    self.assertEqual(
+                        api.calls[-1][1::2],
+                        ("/api/v1/set-locations/preview", {"changes": [change]}),
+                    )
+                    for missing in ({}, {"confirmed": False}, {"confirmed": "true"}):
+                        self.assertTrue(
+                            call(
+                                "apply_set_locations",
+                                plan_id=plan["plan_id"],
+                                **missing,
+                            )["isError"]
+                        )
+                    self.assertEqual(len(api.calls), 2)
+                    self.assertFalse(
+                        call(
+                            "apply_set_locations",
+                            plan_id=plan["plan_id"],
+                            confirmed=True,
+                        )["isError"]
+                    )
+                    self.assertEqual(
+                        api.calls[-1][1::2],
+                        (
+                            "/api/v1/set-locations/apply",
+                            {"plan_id": "preview-1", "confirmed": True},
+                        ),
+                    )
+                    failure = call("list_set_locations", box_id=99)
+                    self.assertTrue(failure["isError"])
+                    self.assertIn("Platz belegt", failure["content"][0]["text"])
+                    self.assertEqual(failure["structuredContent"]["status"], 409)
+                    self.assertEqual(failure["structuredContent"]["code"], "occupied")
+                    self.assertEqual(
+                        failure["structuredContent"]["details"],
+                        {"box_ids": [99, 12], "tower": 8, "position": 3},
+                    )
+                    self.assertNotIn("test-only-token", json.dumps(failure))
+                    self.assertTrue(call("list_set_locations", box_id=98)["isError"])
+                    self.assertEqual(
+                        len(api.calls), 5, "Redirect must never be followed."
+                    )
+                finally:
+                    process.stdin.close()
+                    try:
+                        process.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                    api.shutdown()
+                    thread.join(timeout=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

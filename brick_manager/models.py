@@ -55,6 +55,17 @@ class CollectionSnapshot(db.Model):
         return f"<CollectionSnapshot {self.captured_on}>"
 
 
+class SetLocationPlan(db.Model):
+    """Reviewed set-box positions and the receipt for their atomic application."""
+
+    __tablename__ = "set_location_plans"
+
+    plan_id = db.Column(Text, primary_key=True, nullable=False)
+    created_at = db.Column(Integer, nullable=False)
+    applied_at = db.Column(Integer, nullable=True)
+    changes_json = db.Column(Text, nullable=False)
+
+
 class User_Set(db.Model):
     """Represents a user's collection of sets."""
 

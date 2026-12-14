@@ -97,6 +97,7 @@ def create_test_app():
         from routes.part_location import part_location_bp
         from routes.part_lookup import part_lookup_bp
         from routes.rebrickable_sync import rebrickable_sync_bp
+        from routes.set_location_api import set_location_api_bp
         from routes.set_maintain import set_maintain_bp
         from routes.set_search import set_search_bp
         from routes.storage import storage_bp
@@ -119,6 +120,7 @@ def create_test_app():
         app.register_blueprint(box_maintenance_bp)
         app.register_blueprint(token_management_bp)
         app.register_blueprint(client_api_bp)
+        app.register_blueprint(set_location_api_bp)
         app.register_blueprint(rebrickable_sync_bp)
         app.register_blueprint(admin_sync_bp)
         app.register_blueprint(building_instructions_bp)
