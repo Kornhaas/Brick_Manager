@@ -30,7 +30,7 @@ Ist-Verhalten und Vorschläge klar kennzeichnen. Inhalte an genau einer fachlich
 - [KI-Zusammenarbeit und Agenten](guides/ai-collaboration.md)
 - [Tests](guides/testing.md)
 - [Lagerverwaltung](guides/warehouse.md): Erfassung, Umlagerung, Archivprüfung und Teileaufnahme.
-- [Setboxen per API und Codex umräumen](guides/set-location-api.md): Lagerplätze suchen, einen Umzug prüfen und die bestätigte Vorschau übernehmen.
+- [Setboxen per API und Codex umräumen](guides/set-location-api.md) erklärt Turmabgleich, Fehlteile je Setbox, Teileboxinventur und bestätigte Umzüge.
 - [Docker-Betrieb](guides/docker.md): SQLite-Volume, einmaliger Bestandsumzug, Server-Startskript und gemeinsame schreibgeschützte Entwicklung ohne Kopie der großen Dateiablage.
 - [Anwendungsfunktionen](guides/user-guide.md)
 - [Zentrale Anleitungs- und Modellablage](guides/reference-library.md): gemeinsame Quellen für Brick Manager und Creator, Dateistruktur, Importprüfung und derzeitige Anzeigegrenzen.

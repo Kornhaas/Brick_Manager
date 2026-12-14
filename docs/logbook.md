@@ -1,5 +1,21 @@
 # Projektlogbuch
 
+## 2026-12-14 — Turmabgleich und Inventarauskunft über MCP
+
+Codex kann abgelesene Etiketten einem Turm zuordnen und für eine einzelne Setbox
+fehlende Haupt- und Ersatzteile getrennt ausgeben. Für Teileboxen stehen eine
+Inhaltsliste und ein Vergleich mit gezählten Mengen zur Verfügung. Beide Wege
+unterstützen vorhandene Lagerdaten ohne Schemaänderung. Der
+[API-Vertrag](guides/set-location-api.md) beschreibt Beobachtungen,
+Mehrdeutigkeiten, unbekannte Mengen und die Bestätigung vorgeschlagener Umzüge.
+
+Die Produktions-API lieferte lesend elf Boxen für Turm 28. Mit diesen
+Platzangaben und einer isolierten Datenbank bestätigte der registrierte
+MCP-Adapter über die neue Flask-Route Box 479 und Box 480 gemeinsam auf
+Position 4. Die Änderungsliste war leer. Die lokale Testsuite meldete 1001
+bestandene und einen übersprungenen Test. Der separate MCP-Transporttest
+bestand ebenfalls. Die neuen Endpunkte wurden lokal geprüft.
+
 ## 2026-12-14 — Setboxen mit Codex umräumen
 
 Die Lagerplatz-API sucht Boxen und bereitet bestätigbare Umzüge vor. Vor und bei

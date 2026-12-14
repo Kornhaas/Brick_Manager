@@ -2,14 +2,19 @@
 
 from flask import Blueprint, current_app, jsonify, request
 from services import set_location_batch_service as locations
+from services import tower_reconciliation_service
+from services.set_box_info_service import set_box_info
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import BadRequest
 
 from routes.api_auth import require_bearer_key
+from routes.api_json import payload as _payload
+from routes.part_box_api import part_box_api_bp
 
 set_location_api_bp = Blueprint(
     "set_location_api", __name__, url_prefix="/api/v1/set-locations"
 )
+set_location_api_bp.register_blueprint(part_box_api_bp)
 
 
 @set_location_api_bp.before_request
@@ -33,27 +38,6 @@ def handle_bad_request(error):
 def handle_database_error(_error):
     current_app.logger.error("Set location API could not access the collection")
     return jsonify(error="Unable to access set locations", code="database_error"), 503
-
-
-def _unique_fields(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise BadRequest("Duplicate JSON fields are not allowed")
-    return fields
-
-
-def _payload(*fields):
-    if not request.is_json:
-        raise BadRequest("A JSON object is required")
-    try:
-        body = current_app.json.loads(
-            request.get_data(), object_pairs_hook=_unique_fields
-        )
-    except (ValueError, RecursionError) as error:
-        raise BadRequest("Invalid JSON object") from error
-    if not isinstance(body, dict) or set(body) != set(fields):
-        raise BadRequest(f"Expected fields: {', '.join(fields)}")
-    return body
 
 
 def _integer_filter(key: str, raw: str) -> int:
@@ -96,3 +80,20 @@ def preview_set_locations():
 def apply_set_locations():
     body = _payload("plan_id", "confirmed")
     return jsonify(locations.apply(body["plan_id"], body["confirmed"]))
+
+
+@set_location_api_bp.post("/reconcile")
+def reconcile_set_tower():
+    if request.args:
+        raise BadRequest("Unexpected query parameters")
+    body = _payload("tower", "observations")
+    return jsonify(
+        tower_reconciliation_service.reconcile(body["tower"], body["observations"])
+    )
+
+
+@set_location_api_bp.get("/boxes/<int:box_id>")
+def get_set_box_info(box_id):
+    if request.args:
+        raise BadRequest("Unexpected query parameters")
+    return jsonify(set_box_info(box_id))

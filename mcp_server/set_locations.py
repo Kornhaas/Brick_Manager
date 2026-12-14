@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["mcp>=1.30,<2", "httpx>=0.28,<1", "pydantic>=2.10,<3"]
 # ///
-"""Codex stdio adapter for the Brick Manager set-box location API."""
+"""Codex stdio adapter for the Brick Manager box inventory and location API."""
 
 import json
 import os
@@ -28,6 +28,24 @@ class LocationChange(BaseModel):
     tower: Coordinate
     position: Coordinate
     set_num: str | None = None
+
+
+class SetBoxObservation(BaseModel):
+    """Gelesenes Etikett an einer Position. Unlesbare Kennungen weglassen."""
+
+    model_config = ConfigDict(extra="forbid")
+    position: Coordinate
+    box_id: BoxId | None = None
+    set_num: str | None = None
+
+
+class PartObservation(BaseModel):
+    """Gezählte Stückzahl eines Teils in genau einer Farbe."""
+
+    model_config = ConfigDict(extra="forbid")
+    part_num: Annotated[str, Field(min_length=1)]
+    color_id: Annotated[int, Field(strict=True)] | None
+    quantity: Annotated[int, Field(strict=True, ge=0, le=2147483647)]
 
 
 def api_origin() -> str:
@@ -147,6 +165,78 @@ def list_set_locations(
     }
     return request_api(
         "GET", params={k: v for k, v in filters.items() if v is not None}
+    )
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def reconcile_set_tower(
+    tower: Coordinate,
+    observations: Annotated[list[SetBoxObservation], Field(max_length=500)],
+) -> CallToolResult:
+    """Vergleicht gelesene Etiketten mit dem Turm. Position 1 ist unten.
+
+    Für eine Belegungsprüfung ohne Etiketten eine leere Liste übergeben.
+    Mehrere Boxen auf einem Platz einzeln melden. Mehrdeutige Treffer
+    und Konflikte mit den betroffenen Boxnummern ausgeben.
+    """
+    return request_api(
+        "POST",
+        "/reconcile",
+        payload={
+            "tower": tower,
+            "observations": [obs.model_dump(exclude_none=True) for obs in observations],
+        },
+    )
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def get_set_box_info(box_id: BoxId) -> CallToolResult:
+    """Liest Lagerplatz, Setstatus und die fehlenden Haupt- und Ersatzteile einer Setbox."""
+    return request_api("GET", f"/boxes/{box_id}")
+
+
+def part_box_address(
+    unit_id: int | None, location: str | None, level: str | None, box: str | None
+) -> tuple[str, dict | None]:
+    fields = {"location": location, "level": level, "box": box}
+    if unit_id is not None and all(value is None for value in fields.values()):
+        return f"/part-boxes/{unit_id}", None
+    if unit_id is None and all(value and value.strip() for value in fields.values()):
+        return "/part-boxes/legacy", fields
+    raise ValueError("Bitte entweder unit_id oder location, level und box angeben.")
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def get_part_box_info(
+    unit_id: BoxId | None = None,
+    location: str | None = None,
+    level: str | None = None,
+    box: str | None = None,
+) -> CallToolResult:
+    """Liest Teile, Farben und Mengen einer Teilebox per Lager-ID oder Standort, Ebene und Box."""
+    suffix, params = part_box_address(unit_id, location, level, box)
+    return request_api("GET", suffix, params=params)
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def reconcile_part_box(
+    observations: Annotated[list[PartObservation], Field(max_length=500)],
+    unit_id: BoxId | None = None,
+    location: str | None = None,
+    level: str | None = None,
+    box: str | None = None,
+) -> CallToolResult:
+    """Vergleicht gezählte Teile je Farbe mit dem Bestand einer Teilebox.
+
+    Adresse per Lager-ID oder Standort, Ebene und Box angeben. Bei unbekannter
+    Farbe color_id auf null setzen. Nur tatsächlich gezählte Mengen melden.
+    """
+    suffix, params = part_box_address(unit_id, location, level, box)
+    return request_api(
+        "POST",
+        suffix + "/reconcile",
+        params=params,
+        payload={"observations": [obs.model_dump() for obs in observations]},
     )
 
 

@@ -10,6 +10,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 SCRIPT = Path(__file__).resolve().parents[1] / "set_locations.py"
 
@@ -42,6 +43,8 @@ class FixtureAPI(BaseHTTPRequestHandler):
             }
         elif self.path.endswith("/apply"):
             reply = {"applied": True}
+        elif urlsplit(self.path).path in self.server.box_responses:
+            reply = self.server.box_responses[urlsplit(self.path).path]
         elif "box_id=99" in self.path:
             code, reply = (
                 409,
@@ -77,6 +80,7 @@ class TestAdapter(unittest.TestCase):
             ThreadingHTTPServer(("127.0.0.1", 0), FixtureAPI) as api,
         ):
             api.calls = []
+            api.box_responses = {}
             keyfile = Path(temp, "key")
             keyfile.write_text("test-only-token", encoding="utf-8")
             thread = threading.Thread(target=api.serve_forever, daemon=True)
@@ -146,13 +150,22 @@ class TestAdapter(unittest.TestCase):
                         set(tools),
                         {
                             "list_set_locations",
+                            "reconcile_set_tower",
+                            "get_set_box_info",
+                            "get_part_box_info",
+                            "reconcile_part_box",
                             "preview_set_locations",
                             "apply_set_locations",
                         },
                     )
-                    self.assertTrue(
-                        tools["list_set_locations"]["annotations"]["readOnlyHint"]
-                    )
+                    for read_tool in (
+                        "list_set_locations",
+                        "reconcile_set_tower",
+                        "get_set_box_info",
+                        "get_part_box_info",
+                        "reconcile_part_box",
+                    ):
+                        self.assertTrue(tools[read_tool]["annotations"]["readOnlyHint"])
                     self.assertTrue(
                         tools["apply_set_locations"]["annotations"]["destructiveHint"]
                     )
@@ -217,6 +230,8 @@ class TestAdapter(unittest.TestCase):
                     self.assertEqual(
                         len(api.calls), 5, "Redirect must never be followed."
                     )
+                    self.check_set_box_tools(call, api)
+                    self.check_part_box_tools(call, api)
                 finally:
                     process.stdin.close()
                     try:
@@ -225,6 +240,76 @@ class TestAdapter(unittest.TestCase):
                         process.kill()
                     api.shutdown()
                     thread.join(timeout=3)
+
+    def check_set_box_tools(self, call, api):
+        prefix = "/api/v1/set-locations"
+        observations = [
+            {"position": 4, "box_id": 479},
+            {"position": 4, "box_id": 480, "set_num": "60333-1"},
+            {"position": 5},
+        ]
+        shared = {"position": 4, "box_ids": [479, 480]}
+        api.box_responses[prefix + "/reconcile"] = {"shared_positions": [shared]}
+        result = call("reconcile_set_tower", tower=28, observations=observations)
+        self.assertFalse(result["isError"])
+        self.assertEqual(result["structuredContent"]["shared_positions"], [shared])
+        self.assertEqual(
+            api.calls[-1],
+            (
+                "POST",
+                prefix + "/reconcile",
+                "Bearer test-only-token",
+                {"tower": 28, "observations": observations},
+            ),
+        )
+        missing = {
+            "main": {"quantity": 2, "items": [{"part_num": "3001"}]},
+            "spare": {"quantity": 1, "items": [{"part_num": "3001"}]},
+        }
+        api.box_responses[prefix + "/boxes/7"] = {"box_id": 7, "missing_parts": missing}
+        result = call("get_set_box_info", box_id=7)
+        self.assertEqual(result["structuredContent"]["missing_parts"], missing)
+        self.assertEqual(api.calls[-1][:2], ("GET", prefix + "/boxes/7"))
+
+    def check_part_box_tools(self, call, api):
+        prefix = "/api/v1/set-locations/part-boxes"
+        address = {"location": "Regal & Tür", "level": "2", "box": "B/1"}
+        observations = [
+            {"part_num": "3001", "color_id": None, "quantity": 0},
+            {"part_num": "3001", "color_id": 0, "quantity": 4},
+        ]
+        api.box_responses[prefix + "/3"] = {"items": observations}
+        result = call("get_part_box_info", unit_id=3)
+        self.assertEqual(result["structuredContent"]["items"], observations)
+        self.assertEqual(api.calls[-1][:2], ("GET", prefix + "/3"))
+        for args, path in (({"unit_id": 3}, "/3"), (address, "/legacy")):
+            expected = {"address": args, "observations": [], "unobserved": []}
+            api.box_responses[prefix + path + "/reconcile"] = expected
+            result = call("reconcile_part_box", observations=observations, **args)
+            self.assertFalse(result["isError"])
+            self.assertEqual(result["structuredContent"], expected)
+            method, url, _, payload = api.calls[-1]
+            self.assertEqual(
+                (method, urlsplit(url).path), ("POST", prefix + path + "/reconcile")
+            )
+            self.assertEqual(payload, {"observations": observations})
+            query = {
+                key: values[0] for key, values in parse_qs(urlsplit(url).query).items()
+            }
+            self.assertEqual(query, address if args == address else {})
+        self.assertFalse(call("get_part_box_info", **address)["isError"])
+        self.assertEqual(urlsplit(api.calls[-1][1]).path, prefix + "/legacy")
+        previous_count = len(api.calls)
+        for invalid in ({}, {"location": "R"}, {"unit_id": 3, **address}):
+            self.assertTrue(call("get_part_box_info", **invalid)["isError"])
+        self.assertTrue(
+            call(
+                "reconcile_part_box",
+                unit_id=3,
+                observations=[dict(observations[0], quantity=-1)],
+            )["isError"]
+        )
+        self.assertEqual(len(api.calls), previous_count)
 
 
 if __name__ == "__main__":
