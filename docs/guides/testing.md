@@ -11,6 +11,9 @@ dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 Für Set-Lagerplätze prüfen `test_set_location_api.py` und
 `test_set_location_plan_migration.py` Authentifizierung, Vorschau, Konflikte,
 Bestätigung, Wiederholung und SQLite-Transaktionen auf Testbeständen.
+`test_tower_reconciliation.py` prüft auch den geteilten Platz 4 in Turm 28.
+`test_set_box_info_api.py` und `test_part_box_info_api.py` prüfen getrennte
+Fehlteile, physische Boxadressen und den Umgang mit offenen Mengen.
 Mit installiertem `uv` startet `python -m unittest discover -s mcp_server/tests`
 den echten MCP-Prozess über stdio gegen einen lokalen HTTP-Testserver.
 Die [Betriebsanleitung](set-location-api.md) beschreibt den Zugang für Codex.
