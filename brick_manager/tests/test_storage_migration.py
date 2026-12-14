@@ -82,10 +82,10 @@ def test_fresh_database_migrates_and_works_through_sqlalchemy(tmp_path):
         assert session.scalar(select(StorageLocation.label)) == "Test area"
     engine.dispose()
     with sqlite3.connect(path) as connection:
-        assert (
-            connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-            == 5
-        )
+        assert {
+            row[0]
+            for row in connection.execute("SELECT version FROM schema_migrations")
+        } == {p.name for p in MIGRATIONS.glob("[0-9]*")}
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 

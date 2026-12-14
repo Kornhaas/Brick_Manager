@@ -15,6 +15,9 @@ Codex registrierte Prozess hat über stdio und die echte Flask-API einen
 Beispielumzug angezeigt, eine unbestätigte Übernahme abgewiesen, den bestätigten
 Plan angewendet und beim Wiederholen denselben Beleg geliefert. Der laufende
 Server antwortete beim Lesen des neuen Pfads vor der Bereitstellung mit 404.
+Die Migration lief zweimal auf einer separaten Sicherungskopie mit 478 Setboxen.
+Alle Boxzeilen und die 61 bekannten Fremdschlüsselmeldungen waren anschließend
+identisch, der SQLite-Integritätstest ergab `ok`.
 
 ## 2026-11-29 — Schreibgeschützter Katalogabgleich im Creator
 
