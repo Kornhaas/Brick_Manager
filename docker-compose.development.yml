@@ -27,6 +27,7 @@ services:
       SECRET_KEY: development-preview-no-production-session
       REBRICKABLE_TOKEN: ""
       BRICK_MANAGER_CLIENT_API_KEY: ""
+      BRICK_MANAGER_SET_LOCATION_API_KEY: ""
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
       interval: 30s

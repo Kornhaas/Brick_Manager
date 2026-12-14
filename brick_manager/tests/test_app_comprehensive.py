@@ -311,6 +311,7 @@ class TestAppInitialization:
             "box_maintenance",
             "token_management",
             "client_api",
+            "set_location_api",
             "rebrickable_sync",
             "admin_sync",
             "building_instructions",

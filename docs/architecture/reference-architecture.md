@@ -43,7 +43,7 @@ Ressourcen und Komponenten gemäß [UI-Konzept](ui-design-system.md).
 | Präsentation | `brick_manager/templates/`, `brick_manager/static/` | Gemeinsamer Jinja-Rahmen `base.html`, UI-Makros und zentrale Design-Komponenten; Fachansichten mit CSS und Vanilla JavaScript |
 | Tests | `brick_manager/tests/`, `tests/js/` | Flask-/SQLite-Verträge und isolierte JavaScript-Checks |
 
-`app.py` registriert 18 Blueprints. Der Desktop-Client ist auf `/api/v1` beschränkt und verlangt einen Bearer-Key. Die UI-Routen sind nicht automatisch durch diesen Key geschützt; ein öffentliches Deployment braucht eine passende Netzwerk- und Zugriffsabsicherung.
+`app.py` registriert 19 Blueprints. Der Desktop-Client und der Zugang für Set-Lagerplätze verwenden getrennte Bearer-Keys unter `/api/v1`. Der lokale MCP-Adapter ruft ausschließlich den Lagerplatz-Blueprint auf. Die UI-Routen sind nicht automatisch durch diese Keys geschützt; ein öffentliches Deployment braucht eine passende Netzwerk- und Zugriffsabsicherung. [Lagerplatz-API und MCP](../guides/set-location-api.md)
 
 ## Persistenz und Ownership
 
@@ -112,7 +112,7 @@ Suggestion-Services trennen physische Änderungen von historischen Empfehlungen
 und setbezogenem Besitz. Details stehen im [Softwaredesign](software-design.md).
 
 Die Browser-Schreiboperationen erfordern ein Sitzungstoken. Der dedizierte
-Desktop-Bearer-Key schützt weiterhin `/api/v1`; die Authentifizierung wird vor
+Desktop-Bearer-Key schützt weiterhin die Teile-Endpunkte unter `/api/v1`; die Authentifizierung wird vor
 der Prüfung einer mehrdeutigen Lageränderung ausgeführt. Bestehende eindeutige
 unstrukturierte Legacy-Zuordnungen bleiben nutzbar; strukturierte oder mehrdeutige
 Schreib-/Löschversuche werden mit 409 abgefangen. Das gilt auch bei deaktivierter

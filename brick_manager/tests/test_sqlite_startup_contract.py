@@ -38,10 +38,10 @@ with patch('apscheduler.schedulers.background.BackgroundScheduler'):
     assert result.returncode == 0, result.stderr
     assert "/warehouse" in result.stdout
     with sqlite3.connect(selected) as connection:
-        assert (
-            connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-            == 5
-        )
+        assert {
+            row[0]
+            for row in connection.execute("SELECT version FROM schema_migrations")
+        } == {p.name for p in (root / "brick_manager/migrations").glob("[0-9]*")}
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
         assert (
             connection.execute("SELECT COUNT(*) FROM part_storage").fetchone()[0] == 0

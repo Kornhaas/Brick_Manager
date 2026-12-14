@@ -97,6 +97,9 @@ with patch('services.migration_service.apply_sqlite_migrations') as migration, \
         assert db.session.execute(text('SELECT id FROM user_sets')).scalar()==17
         assert db.session.execute(text('PRAGMA query_only')).scalar()==1
     assert app.test_client().post('/import_data/start').status_code==423
+    for action in ('preview', 'apply'):
+        response = app.test_client().post(f'/api/v1/set-locations/{action}')
+        assert response.status_code == 423 and response.json['status'] == 'read_only'
     assert app.test_client().get('/health').status_code==200
 """
     result = subprocess.run(

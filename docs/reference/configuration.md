@@ -8,7 +8,9 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 | --- | --- | --- |
 | `SECRET_KEY` | Signiert Flask-Sitzungen | Entwicklungswert aus `Config`; in Produktion zwingend ersetzen |
 | `REBRICKABLE_TOKEN` | Rebrickable-API-Zugang | Entwicklungswert; für echte Synchronisierung einen echten Token setzen |
-| `BRICK_MANAGER_CLIENT_API_KEY` | Bearer-Key für `/api/v1` | leer; die Desktop-API antwortet dann mit `503` |
+| `BRICK_MANAGER_CLIENT_API_KEY` | Bearer-Key für die Teilefunktionen der Desktop-API | leer; die Desktop-API antwortet dann mit `503` |
+| `BRICK_MANAGER_SET_LOCATION_API_KEY` | Eigener Bearer-Key für `/api/v1/set-locations` | Bei fehlendem Lagerplatzschlüssel ist dieser Zugang deaktiviert. Identische Schlüssel für beide APIs sperren beide Zugänge. |
+| `BRICK_MANAGER_URL`, `BRICK_MANAGER_SET_LOCATION_KEY_FILE` | Serveradresse und lokale Schlüsseldatei des MCP-Adapters | Für Codex bei der Registrierung setzen. Alternativ kann der Adapter den Schlüssel aus `BRICK_MANAGER_SET_LOCATION_API_KEY` lesen. |
 | `SQLALCHEMY_DATABASE_URI` | SQLite-/SQLAlchemy-Verbindung | lokaler bzw. Docker-Standardpfad |
 | `FLASK_ENV`, `FLASK_DEBUG` | Flask-Umgebung | insbesondere im Docker-Compose gesetzt |
 | `LOG_LEVEL` | derzeit für Betriebsumgebungen reserviert | wird von `Config` nicht ausgewertet |

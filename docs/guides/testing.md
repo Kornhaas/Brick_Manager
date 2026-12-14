@@ -8,6 +8,13 @@ dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
 ## Gemeinsames SQLite-Volume und schreibgeschützte Entwicklung
 
+Für Set-Lagerplätze prüfen `test_set_location_api.py` und
+`test_set_location_plan_migration.py` Authentifizierung, Vorschau, Konflikte,
+Bestätigung, Wiederholung und SQLite-Transaktionen auf Testbeständen.
+Mit installiertem `uv` startet `python -m unittest discover -s mcp_server/tests`
+den echten MCP-Prozess über stdio gegen einen lokalen HTTP-Testserver.
+Die [Betriebsanleitung](set-location-api.md) beschreibt den Zugang für Codex.
+
 Die Startverträge werden mit echten temporären SQLite-Dateien geprüft:
 `test_readonly_development.py` startet auch den tatsächlichen App-Loader in
 einem Kindprozess. Migrationen, `create_all()` und Scheduler dürfen nicht

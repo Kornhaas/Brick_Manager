@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import hmac
-
 from flask import Blueprint, current_app, jsonify, request
 from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
 from services.storage_service import content_dict, legacy_guard
@@ -12,23 +10,15 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import Conflict
 
+from routes.api_auth import require_bearer_key
+
 client_api_bp = Blueprint("client_api", __name__, url_prefix="/api/v1")
 
 
 @client_api_bp.before_request
 def require_client_api_key():
     """Fail closed unless a dedicated client API key is configured."""
-    expected = current_app.config.get("BRICK_MANAGER_CLIENT_API_KEY", "")
-    if not expected:
-        return jsonify({"error": "Client API is not configured"}), 503
-
-    authorization = request.headers.get("Authorization", "")
-    scheme, _, supplied = authorization.partition(" ")
-    if scheme.lower() != "bearer" or not supplied:
-        return jsonify({"error": "Authentication required"}), 401
-    if not hmac.compare_digest(supplied, expected):
-        return jsonify({"error": "Invalid credentials"}), 401
-    return None
+    return require_bearer_key("BRICK_MANAGER_CLIENT_API_KEY", "Client API")
 
 
 @client_api_bp.get("/parts/<part_num>")
