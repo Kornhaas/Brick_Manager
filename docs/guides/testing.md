@@ -426,6 +426,11 @@ Beim Drucken A4 und 100 % / tatsächliche Größe ohne Seitenanpassung wählen.
 Die X-/Y-Korrektur verschiebt nur den gesamten Bogen; sie korrigiert keine
 Skalierung oder abweichende Etikettenabstände.
 
+Für den quadratischen QR-Bogen prüfen `test_warehouse_qr_pdf.py`,
+`test_warehouse_qr_targets.py` und `test_warehouse_qr_print.py` unter anderem
+das A4-Raster, den weißen Rand des QR-Codes, die Auswahl aus aktuellen und
+historischen Lagerplätzen und den Seitenwechsel nach dem letzten Feld.
+
 ```powershell
 poetry run pytest --no-cov -q brick_manager/tests/test_storage_route_contracts.py brick_manager/tests/test_label_service_contracts.py
 ```

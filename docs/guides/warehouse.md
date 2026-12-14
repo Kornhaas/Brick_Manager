@@ -17,6 +17,7 @@ Lageränderung in Gang.
 | **Aufräumen** (`/warehouse/reorganize`) | Fach auf Archivkandidaten prüfen, Teilmengen oder ganze Boxen verschieben und Aufträge bestätigen |
 | **Boxgrößen** (`/warehouse/box-types`) | Behältertypen und ihre Maße anlegen oder ändern; zusätzliche Stapelregeln bei Bedarf öffnen |
 | **Regale & Fächer** (`/warehouse/locations`) | Zonen, Regale und Fächer pflegen, Fachmaße ändern und Fachbeschriftung drucken |
+| **QR-Etiketten** (`/warehouse/qr-labels`) | Alle Fächer eines Regals, ausgewählte Teileboxen oder Türme auf Avery L7131-10 drucken |
 | **Bestand erfassen** (`/warehouse/capture`) | Vorhandene Boxen, Aufstellungen und Inhalte erstmalig erfassen beziehungsweise zählen |
 | **Regeln** (`/warehouse/settings-page`) | Kategorieziele, geplante Sets und Archivkriterien verwalten |
 
@@ -44,10 +45,8 @@ ein Ladefehler mit Hinweis auf die Aktualisierung der Anwendung. Ein Neuimport
 ist dafür nicht erforderlich. Nach Laden des aktuellen Servercodes die Seite
 neu laden; die vorhandenen Namen werden wieder angeboten.
 
-Fachlabels enthalten die lesbare Lageradresse. In **Fächer** die gewünschten
-Fächer auswählen und die Druckansicht öffnen. Sie ist für normales Papier und
-anschließendes Zuschneiden gedacht; die Avery-Bögen für Boxetiketten bleiben
-auf der bestehenden Etikettendruckseite verfügbar.
+Für frei zuschneidbare Fachschilder auf normalem Papier unter **Regale & Fächer**
+einzelne Fächer wählen. Die quadratischen Aufkleber haben eine eigene Druckseite.
 
 1. Unter **Boxgrößen → Mit Standardgrößen starten → Standardtypen ergänzen** die im Lagerplan genannten Behältertypen anlegen, ohne vorhandene Typen zu überschreiben. Die übernommenen Produktmaße sind noch keine bestätigten Vor-Ort-Messungen.
 2. Zone (Aktiv oder Archiv), Regal und Fach mit den vorhandenen Beschriftungen anlegen. Das reale Pilotfach ist frei wählbar; Regal 1/Fach 5 ist nur ein Beispiel.
@@ -58,6 +57,31 @@ auf der bestehenden Etikettendruckseite verfügbar.
 Eine Beschriftungsgruppe öffnet ihre Teile, Farben, Notizen und Mengen; unbekannte Mengen heißen „ungezählt“. Über „Behälter zuordnen“ wird die bestehende Inhaltszeile im Erfassungsformular ausgewählt. Erst nach physischer Prüfung einen erfassten Behälter wählen und speichern. Listen zeigen zunächst 24 Gruppen bzw. 50 Inhaltszeilen; weitere Einträge lassen sich einblenden, größere Gruppenlisten nach Beschriftung durchsuchen. Regal-, Fach- und Boxnummern werden numerisch sortiert, ohne die Originaletiketten umzuschreiben. Auch die vollständigen Lagerort-Auswahllisten (etwa für Kategorieziele) folgen dieser Reihenfolge: Bereich, Regalnummer, darunter die zugehörigen Fächer; 2 steht vor 10.
 
 Neue physische Zugänge über den Auftragstyp „Bricks aufnehmen“ buchen. Erst planen, anschließend die tatsächliche Einlagerung bestätigen. Die Zählkorrektur dient dem Bestandsabgleich und ist keine Umlagerung. Beide verändern keine `have_quantity`-Werte eigener Sets.
+
+## QR-Etiketten auf Avery Zweckform L7131-10 drucken
+
+1. In der Lagerverwaltung **QR-Etiketten → Regalfächer** öffnen und das Regal
+   wählen. Jedes zugehörige Fach erhält einen QR-Code und eine lesbare
+   Beschriftung mit Regal und Fach. Auch erfasste leere Fächer und vollständige
+   Regal-/Fachangaben aus bisherigen Lageradressen stehen zur Verfügung.
+2. Für Boxetiketten **Teileboxen** öffnen und die gewünschten Einträge anhaken.
+   Die Suche filtert die Liste. Bereits gewählte Boxen bleiben beim Filtern
+   ausgewählt. Ein erfasster Behälter trägt seine dauerhafte ID im QR-Code.
+   Bei einem Eintrag mit „bisherige Adresse“ enthält der Code Regal, Fach und
+   Boxbeschriftung und bezeichnet diesen Platz. Unter **Türme** lassen sich
+   mehrere Turmnummern auf einmal wählen.
+3. **Erstes freies Etikett** auf 1 lassen oder bei einem angebrochenen Bogen
+   das nächste freie Feld eingeben. Die Felder zählen oben links beginnend
+   zeilenweise bis 96. Weitere Seiten beginnen wieder bei Feld 1.
+4. **Druck-PDF herunterladen** und im Druckdialog **A4**, **Hochformat** und
+   **Tatsächliche Größe / 100 %** einstellen. Das Bogenraster hat acht Spalten
+   und zwölf Reihen mit 20 × 20 mm großen Etiketten.
+   [Avery-Vorlage L7131](https://www.avery-zweckform.com/vorlage-l7131)
+
+Den Fachcode an der festen Regalkante und den Code eines erfassten Behälters
+auf der beweglichen Box anbringen. Die QR-Codes lassen sich als Text auslesen.
+Bei langen Bezeichnungen enthält der Code den vollständigen Wert, auch wenn
+die Druckbeschriftung gekürzt wird.
 
 ## Regalfront, Stapel und Schubladen
 

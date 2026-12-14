@@ -19,6 +19,20 @@ Die Migration lief zweimal auf einer separaten Sicherungskopie mit 478 Setboxen.
 Alle Boxzeilen und die 61 bekannten Fremdschlüsselmeldungen waren anschließend
 identisch, der SQLite-Integritätstest ergab `ok`.
 
+## 2026-12-14 — QR-Etiketten für die Lagerverwaltung
+
+Auf Avery L7131-10 lassen sich die Fächer eines Regals in einem Arbeitsgang
+beschriften. Teileboxen und Türme sind einzeln oder gemeinsam innerhalb ihrer
+Etikettenart wählbar. Der Druck verwendet die vorhandenen Lagerdaten und
+berücksichtigt begonnene Bögen. Die [Lageranleitung](guides/warehouse.md)
+beschreibt die Auswahl und die Druckeinstellungen.
+
+Mit einer isolierten Datenbank wurden alle drei PDF-Downloads in Edge auf
+390 Pixel Breite geprüft, einschließlich Tastaturbedienung und Seitenwechsel
+nach Feld 96. Aus mit 300 dpi gerasterten PDF-Seiten wurden Fach-, Boxplatz-
+und Turmcode einschließlich Umlaut und führender Nullen zurückgelesen.
+Die Druckpositionen wurden digital geprüft. Ein physischer Probedruck steht aus.
+
 ## 2026-11-29 — Schreibgeschützter Katalogabgleich im Creator
 
 Die bestehende Sammlung wurde für den ausdrücklich gewünschten Creator-Vergleich ausschließlich
