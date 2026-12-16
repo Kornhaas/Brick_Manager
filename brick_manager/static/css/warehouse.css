@@ -78,6 +78,10 @@ body { background: #f4f6f9; }
 .warehouse-nav a { text-decoration: none; padding: .7rem 1rem; border-radius: .45rem; color: #24415f; min-height: 44px; }
 .warehouse-nav a:hover { background: #e4ebf4; }
 .warehouse-nav a[aria-current="page"] { color: white; background: #163e69; font-weight: 600; }
+.qr-target-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); max-height: 22rem; overflow: auto; border: 1px solid #b7c2cf; padding: .5rem; }
+.qr-target { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding-inline: .5rem; cursor: pointer; }
+.qr-target input[type="checkbox"] { min-height: auto; flex-shrink: 0; }
+.qr-target:focus-within { outline: 2px solid #b85e00; outline-offset: -2px; }
 .warehouse-intro { max-inline-size: 65rem; color: #52657b; font-size: 1.05rem; }
 .warehouse-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .warehouse-feedback p { margin: 0; flex: 1 1 25rem; font-size: .9rem; }

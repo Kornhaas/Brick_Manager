@@ -23,6 +23,7 @@ from services import (
     storage_move_service,
     storage_service,
     storage_suggestion_service,
+    warehouse_qr_targets,
 )
 from services.label_service import (
     LABEL_FORMATS,
@@ -31,6 +32,7 @@ from services.label_service import (
     create_label_sheet_pdf,
 )
 from services.part_history_service import part_history
+from services.warehouse_qr_pdf import render_sheet
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import BadRequest, HTTPException, NotFound
 
@@ -65,7 +67,13 @@ def protect_storage_writes():
         return None
     expected = session.get("warehouse_csrf")
     supplied = request.headers.get("X-CSRF-Token", "")
-    if not expected or not hmac.compare_digest(expected, supplied):
+    if request.endpoint == "warehouse.qr_labels" and not supplied:
+        supplied = request.form.get("csrf_token", "")
+    if (
+        not expected
+        or not supplied.isascii()
+        or not hmac.compare_digest(expected, supplied)
+    ):
         return jsonify({"error": "Sitzung abgelaufen. Seite neu laden."}), 403
     return None
 
@@ -94,12 +102,25 @@ def warehouse_database_error(error):
 @warehouse_bp.get("/capture", defaults={"page": "capture"})
 @warehouse_bp.get("/settings-page", defaults={"page": "settings"})
 def warehouse_page(page="overview"):
+    return render_template(
+        "warehouse.html",
+        warehouse_csrf=_warehouse_token(),
+        warehouse_asset_version=_warehouse_asset_version(),
+        warehouse_page=page,
+    )
+
+
+def _warehouse_token():
     token = session.get("warehouse_csrf")
     if not token:
         token = secrets.token_urlsafe(32)
         session["warehouse_csrf"] = token
+    return token
+
+
+def _warehouse_asset_version():
     static_folder = current_app.static_folder
-    version = (
+    return (
         max(
             (Path(static_folder) / "js" / "warehouse.js").stat().st_mtime_ns,
             (Path(static_folder) / "css" / "warehouse.css").stat().st_mtime_ns,
@@ -107,12 +128,48 @@ def warehouse_page(page="overview"):
         if static_folder
         else 0
     )
+
+
+@warehouse_bp.route("/qr-labels", methods=["GET", "POST"])
+def qr_labels():
+    kind = request.args.get("kind", "rack")
+    if kind not in {"rack", "box", "tower"}:
+        raise BadRequest("Unbekannte Etikettenart.")
+    selected = request.form.getlist("target")
+    start = request.form.get("start", "1")
+    error = None
+    if request.method == "POST":
+        try:
+            if (
+                not start.isascii()
+                or not start.isdigit()
+                or len(start) > 2
+                or not 1 <= int(start) <= 96
+            ):
+                raise ValueError("Bitte ein Startfeld zwischen 1 und 96 wählen.")
+            if kind == "rack" and len(selected) != 1:
+                raise ValueError("Bitte ein Regal auswählen.")
+            labels = warehouse_qr_targets.labels_for(kind, selected)
+            pdf = render_sheet(labels, start=int(start))
+            return send_file(
+                pdf,
+                mimetype="application/pdf",
+                download_name="Lageretiketten-L7131.pdf",
+                as_attachment=True,
+            )
+        except ValueError as exc:
+            error = str(exc)
     return render_template(
-        "warehouse.html",
-        warehouse_csrf=token,
-        warehouse_asset_version=version,
-        warehouse_page=page,
-    )
+        "warehouse_qr_labels.html",
+        warehouse_page="qr-labels",
+        warehouse_csrf=_warehouse_token(),
+        warehouse_asset_version=_warehouse_asset_version(),
+        kind=kind,
+        choices=warehouse_qr_targets.options(kind),
+        selected=set(selected),
+        start=start,
+        error=error,
+    ), 400 if error else 200
 
 
 @warehouse_bp.get("/data")

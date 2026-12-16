@@ -1,0 +1,6 @@
+  <nav class="warehouse-nav bm-subnav" aria-label="Lagerverwaltung">
+    {% set page_icons = {'overview': 'warehouse', 'intake': 'intake', 'reorganize': 'reorganize', 'box-types': 'sets', 'locations': 'warehouse', 'capture': 'bricks', 'settings': 'settings', 'qr-labels': 'label'} %}
+    {% for page, label in [('overview', 'Übersicht'), ('intake', 'Einlagern'), ('reorganize', 'Aufräumen'), ('box-types', 'Boxgrößen'), ('locations', 'Regale & Fächer'), ('qr-labels', 'QR-Etiketten'), ('capture', 'Bestand erfassen'), ('settings', 'Regeln')] %}
+    <a href="{{ '/warehouse' if page == 'overview' else '/warehouse/settings-page' if page == 'settings' else '/warehouse/' ~ page }}"{% if warehouse_page == page %} aria-current="page"{% endif %}>{{ icon(page_icons[page], 18) }} {{ label }}</a>
+    {% endfor %}
+  </nav>

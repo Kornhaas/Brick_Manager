@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "ui_macros.html" import page_header, icon %}
+{% set types = {'rack': 'Regalfächer', 'box': 'Teileboxen', 'tower': 'Türme'} %}
+{% block title %}QR-Etiketten drucken{% endblock %}
+{% block page_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/warehouse.css', v=warehouse_asset_version) }}">
+{% endblock %}
+{% block content %}
+<div class="warehouse">
+  {{ page_header('QR-Etiketten drucken', 'Lagerverwaltung', 'Avery Zweckform L7131-10 · 20 × 20 mm · 96 Etiketten pro A4-Bogen', 'label') }}
+  {% include "warehouse_nav.html" %}
+  <section class="warehouse-panel" aria-label="Etikettenauswahl">
+    <nav class="bm-subnav mb-3" aria-label="Etikettenart">
+      {% for key, name in types.items() %}
+      <a href="{{ url_for('warehouse.qr_labels', kind=key) }}"{% if kind == key %} aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    {% if error %}<p role="alert" class="alert alert-danger">{{ error }}</p>{% endif %}
+    {% if choices %}
+    <form method="post" action="{{ url_for('warehouse.qr_labels', kind=kind) }}">
+      <input type="hidden" name="csrf_token" value="{{ warehouse_csrf }}">
+      {% if kind == 'rack' %}
+      <label for="qr-rack" class="form-label">Regal auswählen</label>
+      <select id="qr-rack" name="target" class="form-select" required aria-describedby="rack-hint">
+        <option value="">Regal wählen</option>
+        {% for value, name in choices %}<option value="{{ value }}"{% if value in selected %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      <p class="form-text" id="rack-hint">Jedes Fach dieses Regals erhält ein Etikett mit Regal- und Fachbezeichnung.</p>
+      {% else %}
+      <fieldset id="qr-targets">
+        <legend>{{ types[kind] }} auswählen</legend>
+        <div class="warehouse-toolbar" id="qr-filter-tools" hidden>
+          <label for="qr-search">Liste filtern <input type="search" id="qr-search"></label>
+          <button type="button" id="qr-select-visible">Alle sichtbaren auswählen</button>
+          <button type="button" id="qr-clear">Auswahl aufheben</button>
+        </div>
+        <div class="qr-target-list">
+          {% for value, name in choices %}
+          <label class="qr-target"><input type="checkbox" name="target" value="{{ value }}"{% if value in selected %} checked{% endif %}> {{ name }}</label>
+          {% endfor %}
+        </div>
+        <p id="qr-selection" role="status" class="form-text"></p>
+      </fieldset>
+      {% endif %}
+      <div class="warehouse-form">
+        <label>Erstes freies Etikett <input name="start" type="number" min="1" max="96" step="1" value="{{ start }}" required aria-describedby="qr-start-hint"></label>
+        <button type="submit">Druck-PDF herunterladen</button>
+      </div>
+      <p id="qr-start-hint" class="form-text">Feld 1 liegt oben links. Pro Reihe von links nach rechts zählen. Das PDF auf A4 bei 100 % bzw. „Tatsächliche Größe“ drucken.</p>
+    </form>
+    {% else %}
+    <p>{{ {'rack': 'Es sind noch keine Regale mit Fächern erfasst.', 'box': 'Es sind noch keine Teileboxen erfasst.', 'tower': 'Es stehen keine Türme zur Auswahl.'}[kind] }}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block page_scripts %}
+{% if choices and kind != 'rack' %}<script defer src="{{ url_for('static', filename='js/warehouse_qr_labels.js') }}"></script>{% endif %}
+{% endblock %}

@@ -9,7 +9,7 @@ Diese Übersicht beschreibt die dauerhaft vorhandenen Bereiche der Webanwendung.
 | Fehlteile | `/missing_parts` | Fehlende reguläre, Ersatz- und Minifigurenteile ermitteln und Mengen erfassen |
 | Physisches Lager | `/warehouse` | Behälter, Stapel, Mengen, bestätigte Bewegungen und manuelle Archivprüfung; [Anleitung](warehouse.md) |
 | Teile und Lagerorte | `/lookup_part`, `/part_location`, `/box_maintenance` | Teile finden, Lagerplätze pflegen und Boxen verwalten |
-| Etiketten | Set- und Boxpflege | Set- und Boxetiketten direkt als PDF erzeugen, Druckstatus führen |
+| Etiketten | Set- und Boxpflege, Lagerverwaltung | Set- und Boxetiketten als PDF erzeugen. Unter [QR-Etiketten](warehouse.md#qr-etiketten-auf-avery-zweckform-l7131-10-drucken) Regalfächer, Teileboxen und Türme für Avery L7131-10 wählen. |
 | Datenimport und Synchronisierung | `/import_data`, `/admin/sync` | Rebrickable-Katalog importieren und bewusst angestoßene Abgleiche ausführen |
 | Konfiguration | `/token_management` | API-Tokens verwalten |
 | Bauanleitungen | `/building_instructions` | Lokale Anleitungsdateien bereitstellen |

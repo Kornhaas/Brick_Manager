@@ -13,12 +13,7 @@
   {% call page_header(titles[warehouse_page], 'Lagerverwaltung', descriptions[warehouse_page], 'warehouse') %}
     <a class="btn btn-outline-light" href="{{ url_for('box_maintenance.box_maintenance_page') }}#marked-labels">{{ icon('label', 18) }} Boxetiketten drucken</a>
   {% endcall %}
-  <nav class="warehouse-nav bm-subnav" aria-label="Lagerverwaltung">
-    {% set page_icons = {'overview': 'warehouse', 'intake': 'intake', 'reorganize': 'reorganize', 'box-types': 'sets', 'locations': 'warehouse', 'capture': 'bricks', 'settings': 'settings'} %}
-    {% for page, label in [('overview', 'Übersicht'), ('intake', 'Einlagern'), ('reorganize', 'Aufräumen'), ('box-types', 'Boxgrößen'), ('locations', 'Regale & Fächer'), ('capture', 'Bestand erfassen'), ('settings', 'Regeln')] %}
-    <a href="{{ '/warehouse' if page == 'overview' else '/warehouse/settings-page' if page == 'settings' else '/warehouse/' ~ page }}"{% if warehouse_page == page %} aria-current="page"{% endif %}>{{ icon(page_icons[page], 18) }} {{ label }}</a>
-    {% endfor %}
-  </nav>
+  {% include "warehouse_nav.html" %}
 
   <div class="warehouse-feedback">
   <p id="warehouse-status" role="status" aria-live="polite">Lager wird geladen …</p>
