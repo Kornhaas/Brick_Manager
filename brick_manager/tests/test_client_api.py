@@ -170,3 +170,84 @@ def test_update_storage_rejects_non_string_fields(client, part_records):
 def test_invalid_color_filter_is_rejected(client):
     response = client.get("/api/v1/parts/3001/sets?color_id=red", headers=HEADERS)
     assert response.status_code == 400
+
+
+def test_offline_bricklink_alias(client, part_records):
+    db.session.add(
+        RebrickableParts(
+            part_num="65096", name="Body", part_cat_id=part_records["part"].part_cat_id
+        )
+    )
+    db.session.commit()
+    response = client.get("/api/v1/parts/18929c02", headers=HEADERS)
+    assert response.status_code == 200
+    assert response.json["part_num"] == "65096"
+    assert response.json["name"] == "Body"
+
+
+@pytest.fixture
+def bricklink_lookup(app, monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.setitem(app.config, "REBRICKABLE_TOKEN", "mock-key")
+    get = Mock()
+    monkeypatch.setattr("requests.get", get)
+    get.return_value.status_code = 200
+    return get
+
+
+def test_bricklink_lookup(client, part_records, bricklink_lookup):
+    bricklink_lookup.return_value.json.return_value = {
+        "count": 1,
+        "next": None,
+        "results": [{"part_num": "3001", "external_ids": {"BrickLink": ["bl123"]}}],
+    }
+    assert client.get("/api/v1/parts/bl123").status_code == 401
+    assert client.get("/api/v1/parts/3001", headers=HEADERS).status_code == 200
+    bricklink_lookup.assert_not_called()
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.json["part_num"] == "3001"
+    assert response.json["name"] == "Brick 2 x 4"
+    bricklink_lookup.assert_called_once_with(
+        "https://rebrickable.com/api/v3/lego/parts/",
+        params={"bricklink_id": "bl123", "inc_part_details": 1, "page_size": 2},
+        headers={"Authorization": "key mock-key", "Accept": "application/json"},
+        timeout=3,
+        allow_redirects=False,
+    )
+
+
+@pytest.mark.parametrize(
+    "count, next_page, number, ids",
+    [
+        (2, None, "3001", ["bl123"]),
+        (1, "more", "3001", ["bl123"]),
+        (1, None, "3001", ["other"]),
+        (1, None, "unknown", ["bl123"]),
+    ],
+)
+def test_unresolved_bricklink_lookup(
+    client, part_records, bricklink_lookup, count, next_page, number, ids
+):
+    bricklink_lookup.return_value.json.return_value = {
+        "count": count,
+        "next": next_page,
+        "results": [{"part_num": number, "external_ids": {"BrickLink": ids}}],
+    }
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.status_code == 404
+    assert response.json == {"error": "Part not found"}
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500, 200, None])
+def test_bricklink_unavailable(client, bricklink_lookup, status):
+    import requests
+
+    if status is None:
+        bricklink_lookup.side_effect = requests.Timeout()
+    bricklink_lookup.return_value.status_code = status
+    bricklink_lookup.return_value.json.side_effect = ValueError()
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.status_code == 503
+    assert response.json == {"error": "Part lookup unavailable"}
+    assert bricklink_lookup.call_count == 1

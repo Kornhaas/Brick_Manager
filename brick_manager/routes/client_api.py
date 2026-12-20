@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, request
 from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
+from services.bricklink_lookup import LookupUnavailable, resolve_bricklink
 from services.storage_service import content_dict, legacy_guard
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -24,11 +25,17 @@ def require_client_api_key():
 @client_api_bp.get("/parts/<part_num>")
 def get_part(part_num: str):
     """Return one catalog part together with its category metadata."""
-    part = (
-        RebrickableParts.query.options(joinedload(RebrickableParts.category))
-        .filter_by(part_num=part_num)
-        .first()
-    )
+    catalog = RebrickableParts.query.options(joinedload(RebrickableParts.category))
+    part = catalog.filter_by(part_num=part_num).first()
+    if part is None:
+        try:
+            canonical = resolve_bricklink(
+                part_num, current_app.config.get("REBRICKABLE_TOKEN")
+            )
+        except LookupUnavailable:
+            return jsonify({"error": "Part lookup unavailable"}), 503
+        if canonical:
+            part = catalog.filter_by(part_num=canonical).first()
     if part is None:
         return jsonify({"error": "Part not found"}), 404
 

@@ -2034,3 +2034,13 @@ Ruff/Format ebenfalls. Die [Testanleitung](guides/testing.md) ist aktualisiert.
 Keine Anwendungs-/Schema-/Produktionskonfiguration verändert; weitere
 Architekturreferenzen benötigen deshalb keine Anpassung. Der erneute Linux-
 Workflow ist der abschließende Nachweis der echten Bereinigung.
+
+## 2026-12-20 – BrickLink-Nummern in der Desktop-Teilesuche
+
+Der Katalogaufruf für 18929c02 lieferte im Regressionstest zunächst 404.
+Die API löst diese Nummer offline zu 65096 auf und prüft weitere unbekannte
+Nummern über Rebrickable, damit der Client mit der lokalen Teilenummer weiterarbeitet.
+Softwaredesign, Referenzarchitektur, Konfiguration und Testanleitung ergänzt.
+Auf Basis von main bestanden 57 Tests der Desktop-, Lagerkompatibilitäts- und Standort-API mit
+isolierter Datenbank ohne Coverage-Messung. BasedPyright prüfte Route und Dienst
+ohne Befund. Keine Live-Abfrage bei Rebrickable und kein Deployment.

@@ -588,3 +588,18 @@ App-Initialisierung und Schedulerkonfiguration wurden dabei nicht umgebaut.
 
 Weitere bestätigte Altlasten und ihre noch nicht umgesetzten Prüfungen stehen im
 [Verbesserungsplan](../plans/architecture-usability-improvements.md).
+
+## BrickLink-Nummern im Desktop-Katalog
+
+`GET /api/v1/parts/{part_num}` sucht zuerst exakt im lokalen Rebrickable-Katalog.
+Bei einem Fehltreffer prüft `services/bricklink_lookup.py` zuerst bestätigte
+Offline-Zuordnungen wie [18929c02](https://www.bricklink.com/v2/catalog/catalogitem.page?P=18929c02)
+auf `65096`. Für weitere Nummern fragt der Dienst mit konfiguriertem Token
+`GET /api/v3/lego/parts/` mit `bricklink_id` und `inc_part_details=1` ab.
+Nur ein einzelner Treffer ohne Folgeseite, dessen `external_ids.BrickLink`
+die angefragte Nummer enthält, kommt infrage. Das Ziel muss lokal vorhanden sein.
+
+Der Client verwendet die zurückgegebene `part_num` für Sets, Lager und Änderungen.
+Diese Folgeendpunkte übersetzen selbst keine Nummern. Fehlende oder mehrdeutige
+Zuordnungen liefern weiterhin 404. Bei Timeout, ungültigem JSON oder einem
+HTTP-Fehler außer 404 liefert die Katalogsuche 503 mit `Part lookup unavailable`.

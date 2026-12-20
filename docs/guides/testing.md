@@ -693,3 +693,9 @@ bestanden. Wheel und Quellpaket wurden aus einem isolierten Quellbaum
 Controller sind enthalten, alle enthaltenen Pythondateien kompilieren und keine
 Datenbank oder `.env` liegt im Paket. Der lokale Paketbuild prüft keinen
 Multiarch-Container und löst keine CI-Veröffentlichung aus.
+
+## BrickLink-Zuordnung
+
+`poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py -k bricklink`
+prüft den Offline-Fall 18929c02, lokale Priorität, Authentifizierung, eindeutige
+und unsichere Treffer sowie API-Ausfälle mit simulierten HTTP-Antworten.
