@@ -2057,3 +2057,7 @@ zwei Uploads in einem temporären Container genau einen Datensatz. Am aktiven
 Dienst wurden Authentifizierung und Ablehnung unvollständiger Daten geprüft.
 Client auf ALIENPC gestartet, Kamera 0 dort nicht verfügbar. Kein Test mit
 echtem Teil und kein Modelltraining.
+
+## 2026-12-22 – Fachliste für den Erkennungsclient
+
+Die Desktop-API liefert bis zu drei Kategoriefächer für die manuelle Platzwahl. 23 isolierte Routentests bestanden, einschließlich Rangfolge, Gleichstand und leerer Liste. Die produktive Prüfung erfolgt beim Rollout. Details im [Softwaredesign](architecture/software-design.md).

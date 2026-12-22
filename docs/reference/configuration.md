@@ -162,3 +162,5 @@ zur [Zuordnung](../architecture/software-design.md#bricklink-nummern-im-desktop-
 an Rebrickable. Pro Suche erfolgt höchstens eine Anfrage mit drei Sekunden
 Verbindungs- und Lesetimeout. Ohne Token oder mit dem Vorgabewert `test-token`
 funktionieren lokale Treffer und hinterlegte Offline-Zuordnungen weiterhin.
+
+Die authentifizierte Desktop-Teileauskunft liefert Fachvorschläge über den vorhandenen Client-Schlüssel. Weitere Einstellungen sind dafür nicht erforderlich.

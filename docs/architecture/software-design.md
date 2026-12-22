@@ -603,3 +603,7 @@ Der Client verwendet die zurückgegebene `part_num` für Sets, Lager und Änderu
 Diese Folgeendpunkte übersetzen selbst keine Nummern. Fehlende oder mehrdeutige
 Zuordnungen liefern weiterhin 404. Bei Timeout, ungültigem JSON oder einem
 HTTP-Fehler außer 404 liefert die Katalogsuche 503 mit `Part lookup unavailable`.
+
+## Fachvorschläge für den Desktop-Client
+
+Die Teileauskunft liefert unter `category_shelves` bis zu drei klassische Regal-/Fach-Kombinationen mit anderen Teilen derselben Kategorie. Je Fach zählt jede andere Teilenummer einmal. Einträge mit Menge null Stück oder fehlender Adresse werden ausgelassen. Bei Gleichstand entscheidet die textuelle Sortierung nach Regal und Fach. Eine unbekannte Menge ist zulässig. Die Fachliste ist eine Orientierung bei der Platzwahl.

@@ -251,3 +251,39 @@ def test_bricklink_unavailable(client, bricklink_lookup, status):
     assert response.status_code == 503
     assert response.json == {"error": "Part lookup unavailable"}
     assert bricklink_lookup.call_count == 1
+
+
+def test_category_shelves_rank_distinct_other_parts(client, part_records):
+    url = "/api/v1/parts/3001"
+    assert client.get(url, headers=HEADERS).json["category_shelves"] == []
+    category = part_records["part"].part_cat_id
+    other = RebrickablePartCategories(name="Other")
+    db.session.add(other)
+    db.session.flush()
+    for num in ("a", "b", "c"):
+        db.session.add(
+            RebrickableParts(
+                part_num=num, name=num, part_cat_id=other.id if num == "c" else category
+            )
+        )
+    db.session.flush()
+    for num, shelf, qty in [
+        ("a", "4", None),
+        ("a", "4", 2),
+        ("b", "4 ", 1),
+        ("c", "4", 1),
+        ("a", "1", 1),
+        ("a", "2", 1),
+        ("a", "3", 1),
+        ("b", "1", 0),
+        ("b", " ", 1),
+    ]:
+        db.session.add(
+            PartStorage(part_num=num, location=shelf, level="2", quantity=qty)
+        )
+    db.session.commit()
+    assert client.get(url, headers=HEADERS).json["category_shelves"] == [
+        {"location": "4", "level": "2", "part_count": 2},
+        {"location": "1", "level": "2", "part_count": 1},
+        {"location": "2", "level": "2", "part_count": 1},
+    ]

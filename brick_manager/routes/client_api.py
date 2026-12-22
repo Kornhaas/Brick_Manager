@@ -6,6 +6,7 @@ from __future__ import annotations
 from flask import Blueprint, current_app, jsonify, request
 from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
 from services.bricklink_lookup import LookupUnavailable, resolve_bricklink
+from services.category_shelves import category_shelves
 from services.storage_service import content_dict, legacy_guard
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -45,6 +46,7 @@ def get_part(part_num: str):
             "name": part.name,
             "part_cat_id": part.part_cat_id,
             "category_name": part.category.name if part.category else None,
+            "category_shelves": category_shelves(part) if part.category else [],
             "part_material": part.part_material,
             "part_img_url": part.part_img_url,
             "part_url": part.part_url,

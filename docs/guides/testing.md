@@ -699,3 +699,5 @@ Multiarch-Container und löst keine CI-Veröffentlichung aus.
 `poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py -k bricklink`
 prüft den Offline-Fall 18929c02, lokale Priorität, Authentifizierung, eindeutige
 und unsichere Treffer sowie API-Ausfälle mit simulierten HTTP-Antworten.
+
+Der Routentest `test_category_shelves_rank_distinct_other_parts` prüft die leere Liste, eindeutige Teilenummern, die Kategoriegrenze, Mengenfilter und die Reihenfolge der drei Kategoriefächer.

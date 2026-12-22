@@ -159,3 +159,5 @@ Nach der Authentifizierung kann die Teileabfrage bei lokal unbekannten Nummern
 eine lesende Rebrickable-Anfrage auslösen. Die lokale Datenbank liefert alle
 Antwortfelder. Die [Auflösung der BrickLink-Nummer](software-design.md#bricklink-nummern-im-desktop-katalog)
 schreibt weder Katalogdaten noch Lagerzuordnungen.
+
+Die Desktop-Teileauskunft ermittelt Kategoriefächer lesend aus Katalog und Lagerzuordnungen. Siehe [Fachvorschläge](software-design.md#fachvorschläge-für-den-desktop-client).
