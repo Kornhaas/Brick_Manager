@@ -169,3 +169,16 @@ und bisheriger PDF-Vertrag bleiben unverändert.
 5. Erst bei konkurrierenden Schreibern einen gemeinsamen Writer/API und Jobablauf einführen.
    Erst nach Verbraucherumstellung eine physische Umbenennung/Verschiebung mit Aliasen und
    Wiederherstellungsprüfung planen. Neue Docker-/DB-Dienste sind dafür heute nicht eingerichtet.
+
+## Fotobox ab 22. Dezember 2026
+
+Der Desktop-Client überträgt ausdrücklich bestätigte Aufnahmen an einen
+separaten Dienst auf PlexServer. Der Dienst schreibt ausschließlich in
+`D:\BrickKnowledge\library\recognition\samples`. Er greift weder auf den
+Creator-Katalog noch auf die Sammlungsdatenbank zu. Die Route
+`POST /api/v1/recognition/samples` gehört zum Fotodienst auf dem lokalen
+Serverport 8097. Für den SSH-Tunnel und den eigenen Upload-Schlüssel gilt die
+[Betriebsanleitung des Clients](https://github.com/Kornhaas/brick_manager_client/blob/3d1f3dd/docs/learning.md).
+Gespeichert werden der Bildausschnitt, die vollständige Aufnahme, die bestätigte
+Teilenummer und die Erkennungsvorschläge. Die spätere Trennung von Test- und
+Trainingsbildern steht noch aus.

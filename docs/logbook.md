@@ -2044,3 +2044,16 @@ Softwaredesign, Referenzarchitektur, Konfiguration und Testanleitung ergänzt.
 Auf Basis von main bestanden 57 Tests der Desktop-, Lagerkompatibilitäts- und Standort-API mit
 isolierter Datenbank ohne Coverage-Messung. BasedPyright prüfte Route und Dienst
 ohne Befund. Keine Live-Abfrage bei Rebrickable und kein Deployment.
+
+## 2026-12-22 · Bestätigte Fotobox-Aufnahmen sammeln
+
+Der Client speichert nach „OK, lernen“ die Auswahl samt Bildpaar lokal und
+überträgt sie an den getrennten [Fotodienst](reference/shared-library.md).
+So lassen sich im Sortierablauf reale Beispiele ohne Bestandsänderung sammeln.
+Keine Änderungen an Flask, Datenbankschema oder Manager-API. Die Betriebsdetails
+liegen im Client-Projekt. Auf dem isolierten Release-Stand bestanden 115 Client-
+und 8 Servertests. Ruff und mypy waren fehlerfrei. Auf PlexServer lieferten
+zwei Uploads in einem temporären Container genau einen Datensatz. Am aktiven
+Dienst wurden Authentifizierung und Ablehnung unvollständiger Daten geprüft.
+Client auf ALIENPC gestartet, Kamera 0 dort nicht verfügbar. Kein Test mit
+echtem Teil und kein Modelltraining.
