@@ -6,6 +6,17 @@ Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
 Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
 dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
+## Fachwechsel und Etiketten
+
+`poetry run python -m pytest brick_manager/tests/test_shelf_reorganization.py brick_manager/tests/test_label_reprint_queue.py mcp_server/tests/test_transport.py`
+prüft Fachwechsel, Druckvormerkung und die lokale MCP-Verbindung mit Testdaten.
+
+## Fotoabgleich und gemischte Druckliste
+
+`node --test tests/js/label_marks.cjs` prüft die Auswahl und Bestätigung nach Format.
+`brick_manager/tests/test_shelf_reorganization.py` prüft zusätzlich Teilfotos,
+falsche Beschriftungen, Auslagerung, Neunummerierung und beide PDF-Formate.
+
 ## Gemeinsames SQLite-Volume und schreibgeschützte Entwicklung
 
 Für Set-Lagerplätze prüfen `test_set_location_api.py` und

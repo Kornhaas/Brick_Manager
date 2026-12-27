@@ -37,6 +37,20 @@ def _target(data):
     return dict(zip(("location", "level", "box"), values, strict=True))
 
 
+def stage_label(target, label_format):
+    """Add one legacy mark within the caller's transaction."""
+    key = _key(target)
+    row = ConfigSettings.query.filter_by(key=key).first()
+    if row is None:
+        row = ConfigSettings(key=key, encrypted=False)
+        db.session.add(row)
+    elif json.loads(row.value).get("label_format") == label_format:
+        return
+    row.value = _json(
+        dict(target=target, generation=uuid4().hex, label_format=label_format)
+    )
+
+
 def set_mark(data):
     if not isinstance(data.get("marked"), bool):
         raise BadRequest("marked muss ein Wahrheitswert sein.")
@@ -139,7 +153,13 @@ def selected(data):
 
 
 def label_infos(data):
-    return [_info(entry["target"]) for entry in selected(data)]
+    entries = selected(data)
+    if any(
+        entry.get("label_format") not in (None, data.get("label_format", "avery_3474"))
+        for entry in entries
+    ):
+        raise Conflict("Bitte die Vormerkungen nach Etikettenformat trennen.")
+    return [_info(entry["target"]) for entry in entries]
 
 
 def confirm(data):

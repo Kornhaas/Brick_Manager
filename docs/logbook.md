@@ -2061,3 +2061,15 @@ echtem Teil und kein Modelltraining.
 ## 2026-12-22 – Fachliste für den Erkennungsclient
 
 Die Desktop-API liefert bis zu drei Kategoriefächer für die manuelle Platzwahl. 23 isolierte Routentests bestanden, einschließlich Rangfolge, Gleichstand und leerer Liste. Die produktive Prüfung erfolgt beim Rollout. Details im [Softwaredesign](architecture/software-design.md).
+
+## 2026-12-27 · Fotoabgleich und Etiketten für Teilefächer
+
+Die Teilebox-API und der MCP-Adapter prüfen vollständige Fächer vor einer
+bestätigten Änderung. Teilfotos ergeben keine ausführbaren Pläne. Ein fehlender
+Fundort entfernt keine Stückzahlen. Die Druckliste trennt kleine und große
+Etiketten im bestehenden Layout. Fotos bleiben beim Client. Die API verarbeitet
+nur strukturierte Angaben. Keine neue Migration oder Abhängigkeit.
+
+58 gezielte Tests einschließlich MCP-Transport, Ablauf, Rollback und PDF-Erzeugung
+sowie der JavaScript-Test zur getrennten Bestätigung bestanden. Ruff geprüft.
+Die Bildauswertung und ein physischer Ausdruck sind nicht automatisiert getestet.

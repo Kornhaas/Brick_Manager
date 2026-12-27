@@ -21,3 +21,18 @@ Diese Entscheidungen gelten, bis sie durch einen neuen, datierten Eintrag ersetz
 | 2026-11-15 | Lagerverwaltung mit separaten physischen Identitäten und explizit bestätigten Bewegungen implementieren. | Additives Schema, versionierte atomare Migrationen, konservative Einheitenreservierung und unbekannte statt geschätzter Maße/Mengen. Eigene Planliste getrennt von Besitz; automatisierte Abnahme nutzt repräsentative Testfächer. Siehe [Abnahme](../plans/storage-acceptance.md). |
 | 2026-11-15 | Mengenidentität aus Datensatztyp und ID bilden; Batches vor Mutation vollständig auflösen. | Reguläre und Minifigurenteile verwenden getrennte Integer-ID-Räume. Eindeutige Altpayloads bleiben gültig, mehrdeutige werden mit 409 zurückgewiesen. Browser-Speichervorgänge werden serialisiert; unabhängige Browser bleiben zunächst ohne optimistic locking. |
 | 2026-11-15 | Setlisten über seitenspezifische SQL-Summen und geplante Backups über SQLite-API stabilisieren. | Keine Inventarobjekte für reine Listensummen laden. SQLite-WAL nicht per Dateikopie sichern; die konfigurierte Engine bestimmt die Quelle. Keine App-Factory-/Schemaumstellung in dieser Welle. |
+
+## 2026-12-16 · Reviewed legacy shelf changes
+
+Reuse the authenticated location API and plan table with a separate `shelf-` namespace.
+Set moves only accept canonical UUIDs. Compare the reviewed shelf under the SQLite
+writer lock and commit address changes, label marks and receipt together.
+Keep photo interpretation in the client and never infer counts or physical unit identity.
+
+
+## 2026-12-27 · Fotoabgleich mit getrennten Etikettenformaten
+
+Die Bildauswertung bleibt beim Client. Die API speichert die strukturierten Angaben
+und den selektiven Nachdruck im vorhandenen Fachplan. Unvollständige Beobachtungen
+erzeugen keinen übernehmbaren Plan. Der PDF-Endpunkt prüft die Formatbindung
+serverseitig. Ältere Vormerkungen ohne Format bleiben frei wählbar.
