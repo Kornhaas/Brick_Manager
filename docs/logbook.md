@@ -2088,3 +2088,17 @@ nur strukturierte Angaben. Keine neue Migration oder Abhängigkeit.
 58 gezielte Tests einschließlich MCP-Transport, Ablauf, Rollback und PDF-Erzeugung
 sowie der JavaScript-Test zur getrennten Bestätigung bestanden. Ruff geprüft.
 Die Bildauswertung und ein physischer Ausdruck sind nicht automatisiert getestet.
+
+
+## 2026-12-27 · Abhängigkeiten und Trivy-Protokoll
+
+Der Workflow prüft den Build-Digest, zeigt Paketmeldungen aus dem SARIF-Bericht
+auch bei fehlgeschlagenem Scan an und lädt den Bericht weiterhin hoch. Sonstige
+Treffer werden ohne sensible Fundtexte protokolliert. Alle Schweregrade bleiben
+blockierend. Für die PDF-Tests ist pypdf 7.4.2 die neue Mindestversion.
+
+Lauf 210 am veröffentlichten Image mit Trivy 0.77.0 nachvollzogen und die Ausgabe
+mit echtem SARIF geprüft. 74 Workflow- und PDF-Tests bestanden. pip-audit meldete
+für pypdf 7.4.2 keine bekannten Befunde. Für Pillow 13.0.0 ist CVE-2026-137940
+offen. Es liegt noch keine korrigierte Veröffentlichung vor. Die direkte Verwendung
+von ImageMath wurde im Anwendungscode nicht gefunden.
