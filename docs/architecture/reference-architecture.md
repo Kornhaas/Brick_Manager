@@ -161,3 +161,9 @@ Antwortfelder. Die [Auflösung der BrickLink-Nummer](software-design.md#bricklin
 schreibt weder Katalogdaten noch Lagerzuordnungen.
 
 Die Desktop-Teileauskunft ermittelt Kategoriefächer lesend aus Katalog und Lagerzuordnungen. Siehe [Fachvorschläge](software-design.md#fachvorschläge-für-den-desktop-client).
+
+## Einlagern aus dem Scanner-Client
+
+Der Scanner liest freie Boxnummern über die Desktop-API. Einlagerung und
+Druckvormerkung speichert der Server gemeinsam in SQLite. Die Boxpflege liest
+dieselbe Druckwarteschlange. [API-Vertrag](software-design.md#boxnummer-und-etikett-beim-einlagern)

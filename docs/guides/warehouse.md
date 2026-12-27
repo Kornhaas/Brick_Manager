@@ -140,6 +140,17 @@ Die Inhaltstabellen in den Behälterdetails zeigen ebenfalls eine Bildspalte mit
 
 ## Etiketten zum Neudruck vormerken
 
+Im Scanner-Client wird nach Eingabe von Regal und Fach die kleinste freie
+Boxnummer ab 1 vorgeschlagen, sofern das Boxfeld leer ist. Eine vorhandene
+Boxnummer kann weiterverwendet oder von Hand geändert werden. Beim Speichern
+prüft Brick Manager, ob ein übernommener Vorschlag noch frei ist.
+
+Mit **Kleines Etikett** (Avery 3657) oder **Großes Etikett** (Avery 3474) wird
+die Box beim Speichern unter **Boxpflege → Zum Neudruck vorgemerkt** eingereiht.
+Bei geöffnetem Browser aktualisiert **Neu laden** die Liste. Zum PDF-Download
+das gewünschte Format im Abschnitt **Etikettendruck** auswählen und
+**Vorgemerkte drucken – PDF** verwenden.
+
 Jede Boxkarte hat eine separate Checkbox **„Etikett neu drucken“**. Die Vormerkung
 bleibt über Seitenwechsel, Browserneustart und Serverneustart erhalten. Sie ändert
 weder Fundort noch Menge und ist vom bisherigen Druckstatus getrennt. Unvollständige
@@ -147,9 +158,9 @@ Altfundorte benötigen zuerst eine Schrank-/Fach-/Boxzuordnung. Gleich beschrift
 bestätigte Behälter werden anhand ihrer internen IDs unterschieden.
 
 Der Link **„Vorgemerkte Etiketten gesammelt drucken“** führt zur bestehenden
-Etikettendruckseite. Dort erstellt **„Alle vorgemerkten drucken · PDF“** einen
-mehrseitigen Avery-3474-Bogen (bis zu 1000 Vormerkungen je Download). Startposition
-und Druckversatz werden aus den vorhandenen Bogendruck-Einstellungen übernommen.
+Etikettendruckseite. Der PDF-Export übernimmt Vormerkungen für das ausgewählte
+Format und Vormerkungen ohne festes Format (bis zu 1000 je Download).
+Startposition und Druckversatz werden aus den Bogendruck-Einstellungen übernommen.
 Ein Download entfernt keine Vormerkung und gilt noch nicht als erfolgreicher Druck.
 Erst **„Erfolgreichen Druck bestätigen“** setzt den Druckstatus der ausgewählten
 Boxen und entfernt genau deren Vormerkungen. Nach Neuladen der Druckseite ist für
