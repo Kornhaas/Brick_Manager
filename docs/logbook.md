@@ -2140,3 +2140,14 @@ Im separaten Arbeitsverzeichnis auf Basis von main bestanden 94 gezielte
 Python-Tests und drei Node-Tests. Ruff, Formatprüfung und BasedPyright für
 die betroffenen Module erfolgreich. Die Prüfung umfasst keine vollständige
 Testsuite und keinen physischen Ausdruck.
+
+## 2026-12-27 · Neues Etikettenlayout auf PlexServer aktiviert
+
+Die geprüften Etikettenänderungen wurden in main integriert und der
+Etikettendienst im bestehenden Produktionsimage aktualisiert, damit
+die bisherigen lokalen Erweiterungen bestehen bleiben. Die [Betriebsanleitung](guides/docker.md)
+beschreibt die zusätzliche Compose-Datei. Health erfolgreich. Auf einem
+Testbogen des Servers mit 40 kleinen Etiketten wurden zehn Boxen geprüft.
+Die PDF enthält alle zugehörigen Teilenummern, auch bei einem Teil ohne
+eigenes Bild. Die Vormerkungen blieben nach dem Download erhalten.
+Kein physischer Druck und keine Druckbestätigung.

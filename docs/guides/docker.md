@@ -223,3 +223,15 @@ libcrypto3, libssl3 und zlib aktualisiert; neue Advisories erfordern neue Builds
 - Der optionale Nginx-Dienst läuft nur mit dem Profil `production`; seine referenzierte Nginx-Konfiguration muss vor Aktivierung bereitgestellt werden.
 - Die Compose-Defaults für Tokens und `SECRET_KEY` sind nur Platzhalter. In Produktion zwingend durch eigene Werte ersetzen.
 - Live-Synchronisierung und Wiederherstellung sind zustandsverändernde Vorgänge und werden nicht als Routine-Healthcheck ausgeführt.
+
+## Etikettenlayout auf PlexServer (27.12.2026)
+
+Das lokale Image `brick-manager-instructions:etiketten-20261227-01` übernimmt
+`brick-manager-instructions:vollbogen-20261227-01` und ersetzt den Etikettendienst
+aus Commit `422e2f2`. Die vorhandene Compose-Dateiliste für das Projekt
+`brick_manager` einschließlich des Vollbogen-Overrides und der bisherigen
+Umgebung beibehalten. Als letzte Datei `etiketten-20261227-01/local.yml`
+aus dem Brick-Control-Center-Verzeichnis ergänzen. Nur den Dienst
+`bricks-manager` aktualisieren und Health sowie einen PDF-Download prüfen.
+Für eine Rückkehr zum vorherigen Layout nur das letzte Override weglassen.
+Die Druckwarteschlange bleibt im Datenbankvolume erhalten.
