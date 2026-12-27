@@ -7,7 +7,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 import httpx
@@ -263,6 +263,108 @@ def apply_set_locations(plan_id: str, confirmed: StrictBool) -> CallToolResult:
         raise ValueError("Der angezeigte Plan muss zuerst bestätigt werden.")
     return request_api(
         "POST", "/apply", payload={"plan_id": plan_id, "confirmed": True}
+    )
+
+
+class PhotoBox(BaseModel):
+    """Sichere Zielbox und Teilenummer getrennt vom gelesenen Aufdruck. Unklar = null."""
+
+    model_config = ConfigDict(extra="forbid")
+    box: str | None
+    part_num: str | None
+    label_box: str | None
+    label_part: str | None
+    condition: Literal[
+        "good", "handwritten", "damaged", "missing", "incorrect", "illegible", "unknown"
+    ]
+    size: Literal["small", "large", "unknown"]
+
+
+@server.tool(annotations=ToolAnnotations(destructiveHint=False, openWorldHint=False))
+def preview_shelf_photo(
+    location: str,
+    level: str,
+    observations: Annotated[list[PhotoBox], Field(min_length=1, max_length=500)],
+    complete: StrictBool,
+    renumber: StrictBool = False,
+) -> CallToolResult:
+    """Fotos je Fach abgleichen. Boxen rechts unten beginnend stapelweise nach oben, dann links.
+    Sichtbare Etiketten auf Handschrift, Schäden, falsche Angaben und Lesbarkeit prüfen.
+    Größe aus Boxfront und Vergleichsboxen schätzen, im Zweifel unknown. Keine Inhalte raten.
+    Bei verdeckten Boxen oder Ausschnitten complete=false. Nur auf Wunsch neu nummerieren.
+    Bei Konflikten mit dem Bestand nachfragen. Alle Änderungen, Auslagerungen und Nachdrucke
+    vor apply_shelf_reorganization zeigen und ausdrückliche Bestätigung abwarten.
+    """
+    return request_api(
+        "POST",
+        "/part-boxes/shelf/photo",
+        payload=dict(
+            location=location,
+            level=level,
+            observations=[o.model_dump() for o in observations],
+            complete=complete,
+            renumber=renumber,
+        ),
+    )
+
+
+class ShelfBox(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    box: str
+    part_num: str
+
+
+@server.tool(annotations=ToolAnnotations(destructiveHint=False, openWorldHint=False))
+def preview_shelf_reorganization(
+    location: str,
+    level: str,
+    boxes: Annotated[list[ShelfBox], Field(min_length=1, max_length=500)],
+    queue_labels: StrictBool = False,
+) -> CallToolResult:
+    """Vollständiges Fach ohne Lager-IDs aus Foto prüfen. Nur sichere Box- und Teilenummern,
+    keine Mengen raten. Bei Lücken nachfragen. Alle Änderungen zeigen, insbesondere
+    after=null (Adresse entfällt) und entfernte Druckaufträge. Optional kleine Etiketten.
+    """
+    return request_api(
+        "POST",
+        "/part-boxes/shelf/preview",
+        payload=dict(
+            location=location,
+            level=level,
+            boxes=[box.model_dump() for box in boxes],
+            queue_labels=queue_labels,
+        ),
+    )
+
+
+@server.tool(
+    annotations=ToolAnnotations(
+        destructiveHint=True, idempotentHint=True, openWorldHint=False
+    )
+)
+def apply_shelf_reorganization(plan_id: str, confirmed: StrictBool) -> CallToolResult:
+    """Nur nach ausdrücklicher Bestätigung des vollständigen Fachplans übernehmen."""
+    if not confirmed:
+        raise ValueError("Vorschau zuerst bestätigen.")
+    return request_api(
+        "POST", "/part-boxes/shelf/apply", payload=dict(plan_id=plan_id, confirmed=True)
+    )
+
+
+@server.tool(annotations=ToolAnnotations(destructiveHint=False, openWorldHint=False))
+def queue_box_labels(
+    location: str,
+    level: str,
+    boxes: Annotated[list[str], Field(min_length=1, max_length=500)],
+    confirmed: StrictBool,
+) -> CallToolResult:
+    """Nach Bestätigung kleine Etiketten für bestehende Boxnummern eines Fachs vormerken."""
+    if not confirmed:
+        raise ValueError("Druckvormerkung zuerst bestätigen.")
+    return request_api(
+        "POST",
+        "/part-boxes/shelf/labels",
+        payload=dict(location=location, level=level, boxes=boxes, confirmed=True),
     )
 
 

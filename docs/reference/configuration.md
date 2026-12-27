@@ -21,6 +21,10 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 
 Die Desktop-API akzeptiert ausschließlich `Authorization: Bearer <key>`. Sie ist für einen vertrauenswürdigen Client im privaten Netz gedacht. Für nicht-lokale Bereitstellung sind HTTPS, Firewall- und Zugriffsschutz erforderlich.
 
+Der Scanner verwendet denselben Schlüssel für den
+[Boxnummernvorschlag und die Druckvormerkung](../architecture/software-design.md#boxnummer-und-etikett-beim-einlagern).
+Beide Funktionen benötigen den zugehörigen Serverstand.
+
 ## Laufzeitpfade
 
 | Umgebung | Datenbank | Weitere Laufzeitdaten |
@@ -154,3 +158,13 @@ UUID werden ebenfalls erkannt; fremde/manuelle Sicherungen und Symlinks bleiben
 erhalten. Fehler werden protokolliert, ein fehlgeschlagenes Backup löst keine
 Rotation aus. Keine Wiederherstellung und kein automatischer Produktions-Rollout
 sind Teil dieser Änderung.
+
+## BrickLink-Suche im Desktop-Client
+
+Mit gültigem `REBRICKABLE_TOKEN` sendet der Server lokal unbekannte Teilenummern
+zur [Zuordnung](../architecture/software-design.md#bricklink-nummern-im-desktop-katalog)
+an Rebrickable. Pro Suche erfolgt höchstens eine Anfrage mit drei Sekunden
+Verbindungs- und Lesetimeout. Ohne Token oder mit dem Vorgabewert `test-token`
+funktionieren lokale Treffer und hinterlegte Offline-Zuordnungen weiterhin.
+
+Die authentifizierte Desktop-Teileauskunft liefert Fachvorschläge über den vorhandenen Client-Schlüssel. Weitere Einstellungen sind dafür nicht erforderlich.

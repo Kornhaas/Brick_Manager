@@ -10,6 +10,9 @@ from models import (
     RebrickableParts,
     RebrickableSets,
     RebrickableThemes,
+    StorageLocation,
+    StoragePlacement,
+    StorageUnit,
     User_Parts,
     User_Set,
     db,
@@ -75,6 +78,97 @@ def part_records(app):
 def test_client_api_requires_bearer_key(client):
     response = client.get("/api/v1/parts/3001")
     assert response.status_code == 401
+
+
+def test_scanner_suggests_first_gap_across_legacy_and_stacked_boxes(
+    client, part_records
+):
+    legacy = part_records["storage"]
+    legacy.location, legacy.level, legacy.box = "4", "2", "01"
+    rack = StorageLocation(kind="rack", label="4")
+    db.session.add(rack)
+    db.session.flush()
+    shelf = StorageLocation(kind="shelf", label="2", parent_id=rack.id)
+    base = StorageUnit(label="2")
+    stacked = StorageUnit(label="4")
+    db.session.add_all([shelf, base, stacked])
+    db.session.flush()
+    db.session.add_all(
+        [
+            StoragePlacement(unit_id=base.id, shelf_id=shelf.id),
+            StoragePlacement(
+                unit_id=stacked.id, support_unit_id=base.id, relation_kind="stacked"
+            ),
+        ]
+    )
+    db.session.commit()
+
+    url = "/api/v1/storage/next-box"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=HEADERS).status_code == 400
+    assert client.get(f"{url}?location=4&level=1", headers=HEADERS).json == {"box": "1"}
+    response = client.get(f"{url}?location=4&level=2", headers=HEADERS)
+    assert response.json == {"box": "3"}
+    assert response.cache_control.no_store
+
+    # Filling the gap must also skip the stacked box on the next lookup.
+    legacy.box = "3"
+    db.session.add(
+        PartStorage(part_num=legacy.part_num, location="4", level="2", box="1")
+    )
+    db.session.commit()
+    assert client.get(f"{url}?location=4&level=2", headers=HEADERS).json == {"box": "5"}
+
+
+@pytest.mark.parametrize("label_format", ["avery_3657", "avery_3474"])
+def test_scanner_assignment_marks_selected_format_and_is_retryable(
+    client, part_records, label_format
+):
+    from services.label_queue_service import marks
+
+    url = "/api/v1/parts/3001/storage/assignment"
+    payload = dict(
+        color_id=5,
+        location="4",
+        level="2",
+        box="1",
+        notes="",
+        require_free=True,
+        label_format=label_format,
+    )
+    assert client.put(url, json=payload).status_code == 401
+    assert client.put(url, headers=HEADERS, json=payload).status_code == 200
+    [mark] = marks()
+    assert mark["target"] == {"location": "4", "level": "2", "box": "1"}
+    assert mark["label_format"] == label_format
+    assert mark["error"] is None
+    assert client.put(url, headers=HEADERS, json=payload).status_code == 200
+    assert marks() == [mark]
+    assert not part_records["storage"].label_printed
+
+
+def test_scanner_assignment_rejects_stale_suggestion_without_saving(
+    client, part_records
+):
+    from services.label_queue_service import marks
+
+    db.session.add(PartStorage(part_num="3001", location="4", level="2", box="01"))
+    db.session.commit()
+    response = client.put(
+        "/api/v1/parts/3001/storage/assignment",
+        headers=HEADERS,
+        json=dict(
+            color_id=5,
+            location="4",
+            level="2",
+            box="1",
+            require_free=True,
+            label_format="avery_3657",
+        ),
+    )
+    assert response.status_code == 409
+    assert part_records["storage"].box == "B-07"
+    assert not marks()
 
 
 def test_client_api_rejects_wrong_key(client):
@@ -170,3 +264,120 @@ def test_update_storage_rejects_non_string_fields(client, part_records):
 def test_invalid_color_filter_is_rejected(client):
     response = client.get("/api/v1/parts/3001/sets?color_id=red", headers=HEADERS)
     assert response.status_code == 400
+
+
+def test_offline_bricklink_alias(client, part_records):
+    db.session.add(
+        RebrickableParts(
+            part_num="65096", name="Body", part_cat_id=part_records["part"].part_cat_id
+        )
+    )
+    db.session.commit()
+    response = client.get("/api/v1/parts/18929c02", headers=HEADERS)
+    assert response.status_code == 200
+    assert response.json["part_num"] == "65096"
+    assert response.json["name"] == "Body"
+
+
+@pytest.fixture
+def bricklink_lookup(app, monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.setitem(app.config, "REBRICKABLE_TOKEN", "mock-key")
+    get = Mock()
+    monkeypatch.setattr("requests.get", get)
+    get.return_value.status_code = 200
+    return get
+
+
+def test_bricklink_lookup(client, part_records, bricklink_lookup):
+    bricklink_lookup.return_value.json.return_value = {
+        "count": 1,
+        "next": None,
+        "results": [{"part_num": "3001", "external_ids": {"BrickLink": ["bl123"]}}],
+    }
+    assert client.get("/api/v1/parts/bl123").status_code == 401
+    assert client.get("/api/v1/parts/3001", headers=HEADERS).status_code == 200
+    bricklink_lookup.assert_not_called()
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.json["part_num"] == "3001"
+    assert response.json["name"] == "Brick 2 x 4"
+    bricklink_lookup.assert_called_once_with(
+        "https://rebrickable.com/api/v3/lego/parts/",
+        params={"bricklink_id": "bl123", "inc_part_details": 1, "page_size": 2},
+        headers={"Authorization": "key mock-key", "Accept": "application/json"},
+        timeout=3,
+        allow_redirects=False,
+    )
+
+
+@pytest.mark.parametrize(
+    "count, next_page, number, ids",
+    [
+        (2, None, "3001", ["bl123"]),
+        (1, "more", "3001", ["bl123"]),
+        (1, None, "3001", ["other"]),
+        (1, None, "unknown", ["bl123"]),
+    ],
+)
+def test_unresolved_bricklink_lookup(
+    client, part_records, bricklink_lookup, count, next_page, number, ids
+):
+    bricklink_lookup.return_value.json.return_value = {
+        "count": count,
+        "next": next_page,
+        "results": [{"part_num": number, "external_ids": {"BrickLink": ids}}],
+    }
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.status_code == 404
+    assert response.json == {"error": "Part not found"}
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500, 200, None])
+def test_bricklink_unavailable(client, bricklink_lookup, status):
+    import requests
+
+    if status is None:
+        bricklink_lookup.side_effect = requests.Timeout()
+    bricklink_lookup.return_value.status_code = status
+    bricklink_lookup.return_value.json.side_effect = ValueError()
+    response = client.get("/api/v1/parts/bl123", headers=HEADERS)
+    assert response.status_code == 503
+    assert response.json == {"error": "Part lookup unavailable"}
+    assert bricklink_lookup.call_count == 1
+
+
+def test_category_shelves_rank_distinct_other_parts(client, part_records):
+    url = "/api/v1/parts/3001"
+    assert client.get(url, headers=HEADERS).json["category_shelves"] == []
+    category = part_records["part"].part_cat_id
+    other = RebrickablePartCategories(name="Other")
+    db.session.add(other)
+    db.session.flush()
+    for num in ("a", "b", "c"):
+        db.session.add(
+            RebrickableParts(
+                part_num=num, name=num, part_cat_id=other.id if num == "c" else category
+            )
+        )
+    db.session.flush()
+    for num, shelf, qty in [
+        ("a", "4", None),
+        ("a", "4", 2),
+        ("b", "4 ", 1),
+        ("c", "4", 1),
+        ("a", "1", 1),
+        ("a", "2", 1),
+        ("a", "3", 1),
+        ("b", "1", 0),
+        ("b", " ", 1),
+    ]:
+        db.session.add(
+            PartStorage(part_num=num, location=shelf, level="2", quantity=qty)
+        )
+    db.session.commit()
+    assert client.get(url, headers=HEADERS).json["category_shelves"] == [
+        {"location": "4", "level": "2", "part_count": 2},
+        {"location": "1", "level": "2", "part_count": 1},
+        {"location": "2", "level": "2", "part_count": 1},
+    ]

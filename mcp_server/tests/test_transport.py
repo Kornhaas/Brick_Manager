@@ -156,6 +156,10 @@ class TestAdapter(unittest.TestCase):
                             "reconcile_part_box",
                             "preview_set_locations",
                             "apply_set_locations",
+                            "preview_shelf_reorganization",
+                            "apply_shelf_reorganization",
+                            "preview_shelf_photo",
+                            "queue_box_labels",
                         },
                     )
                     for read_tool in (
@@ -232,6 +236,58 @@ class TestAdapter(unittest.TestCase):
                     )
                     self.check_set_box_tools(call, api)
                     self.check_part_box_tools(call, api)
+                    for name, suffix, args in [
+                        (
+                            "preview_shelf_photo",
+                            "photo",
+                            dict(
+                                location="2",
+                                level="4",
+                                complete=False,
+                                renumber=False,
+                                observations=[
+                                    dict(
+                                        box="2",
+                                        part_num=None,
+                                        label_box="2",
+                                        label_part=None,
+                                        size="unknown",
+                                        condition="illegible",
+                                    )
+                                ],
+                            ),
+                        ),
+                        (
+                            "preview_shelf_reorganization",
+                            "preview",
+                            dict(
+                                location="2",
+                                level="4",
+                                boxes=[dict(box="10", part_num="2744")],
+                                queue_labels=True,
+                            ),
+                        ),
+                        (
+                            "apply_shelf_reorganization",
+                            "apply",
+                            dict(plan_id="shelf-test", confirmed=True),
+                        ),
+                        (
+                            "queue_box_labels",
+                            "labels",
+                            dict(location="2", level="4", boxes=["10"], confirmed=True),
+                        ),
+                    ]:
+                        self.assertFalse(call(name, **args)["isError"])
+                        self.assertEqual(
+                            api.calls[-1],
+                            (
+                                "POST",
+                                "/api/v1/set-locations/part-boxes/shelf/" + suffix,
+                                "Bearer test-only-token",
+                                args,
+                            ),
+                        )
                 finally:
                     process.stdin.close()
                     try:

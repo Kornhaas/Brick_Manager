@@ -588,3 +588,40 @@ App-Initialisierung und Schedulerkonfiguration wurden dabei nicht umgebaut.
 
 Weitere bestätigte Altlasten und ihre noch nicht umgesetzten Prüfungen stehen im
 [Verbesserungsplan](../plans/architecture-usability-improvements.md).
+
+## Boxnummer und Etikett beim Einlagern
+
+`GET /api/v1/storage/next-box?location=4&level=2` liefert beispielsweise
+`{"box":"3"}`. Der Server sucht die kleinste freie positive Nummer in dem
+beschrifteten Fach. Er berücksichtigt bestehende Legacy-Adressen und aktive
+physische Behälter, einschließlich gestapelter Boxen. Der Vorschlag wird
+beim Lesen nicht reserviert.
+
+`PUT /api/v1/parts/{part_num}/storage/assignment` übernimmt die bisherigen
+Lagerortfelder und optional `require_free` und `label_format`. Mit
+`require_free: true` prüft der Server die Nummer unter einer SQLite-Schreibsperre
+erneut und meldet eine inzwischen belegte Nummer mit HTTP 409. Eine optionale
+Vormerkung (`avery_3657` oder `avery_3474`) wird gemeinsam mit dem Fundort
+gespeichert. Wiederholte Speicherung derselben Box im selben Format erzeugt
+keine doppelte Vormerkung. Der bisherige PUT bleibt für manuelle Änderungen
+ohne Druckvormerkung verfügbar. Strukturierte und mehrdeutige Fundorte werden
+weiterhin über die Lagerverwaltung bearbeitet.
+
+## BrickLink-Nummern im Desktop-Katalog
+
+`GET /api/v1/parts/{part_num}` sucht zuerst exakt im lokalen Rebrickable-Katalog.
+Bei einem Fehltreffer prüft `services/bricklink_lookup.py` zuerst bestätigte
+Offline-Zuordnungen wie [18929c02](https://www.bricklink.com/v2/catalog/catalogitem.page?P=18929c02)
+auf `65096`. Für weitere Nummern fragt der Dienst mit konfiguriertem Token
+`GET /api/v3/lego/parts/` mit `bricklink_id` und `inc_part_details=1` ab.
+Nur ein einzelner Treffer ohne Folgeseite, dessen `external_ids.BrickLink`
+die angefragte Nummer enthält, kommt infrage. Das Ziel muss lokal vorhanden sein.
+
+Der Client verwendet die zurückgegebene `part_num` für Sets, Lager und Änderungen.
+Diese Folgeendpunkte übersetzen selbst keine Nummern. Fehlende oder mehrdeutige
+Zuordnungen liefern weiterhin 404. Bei Timeout, ungültigem JSON oder einem
+HTTP-Fehler außer 404 liefert die Katalogsuche 503 mit `Part lookup unavailable`.
+
+## Fachvorschläge für den Desktop-Client
+
+Die Teileauskunft liefert unter `category_shelves` bis zu drei klassische Regal-/Fach-Kombinationen mit anderen Teilen derselben Kategorie. Je Fach zählt jede andere Teilenummer einmal. Einträge mit Menge null Stück oder fehlender Adresse werden ausgelassen. Bei Gleichstand entscheidet die textuelle Sortierung nach Regal und Fach. Eine unbekannte Menge ist zulässig. Die Fachliste ist eine Orientierung bei der Platzwahl.

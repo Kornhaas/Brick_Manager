@@ -3,8 +3,14 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from flask import Blueprint, current_app, jsonify, request
 from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
+from services.bricklink_lookup import LookupUnavailable, resolve_bricklink
+from services.category_shelves import category_shelves
+from services.label_queue_service import stage_label
+from services.scanner_storage import next_box_number, occupied_box_numbers
 from services.storage_service import content_dict, legacy_guard
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -24,11 +30,17 @@ def require_client_api_key():
 @client_api_bp.get("/parts/<part_num>")
 def get_part(part_num: str):
     """Return one catalog part together with its category metadata."""
-    part = (
-        RebrickableParts.query.options(joinedload(RebrickableParts.category))
-        .filter_by(part_num=part_num)
-        .first()
-    )
+    catalog = RebrickableParts.query.options(joinedload(RebrickableParts.category))
+    part = catalog.filter_by(part_num=part_num).first()
+    if part is None:
+        try:
+            canonical = resolve_bricklink(
+                part_num, current_app.config.get("REBRICKABLE_TOKEN")
+            )
+        except LookupUnavailable:
+            return jsonify({"error": "Part lookup unavailable"}), 503
+        if canonical:
+            part = catalog.filter_by(part_num=canonical).first()
     if part is None:
         return jsonify({"error": "Part not found"}), 404
 
@@ -38,6 +50,7 @@ def get_part(part_num: str):
             "name": part.name,
             "part_cat_id": part.part_cat_id,
             "category_name": part.category.name if part.category else None,
+            "category_shelves": category_shelves(part) if part.category else [],
             "part_material": part.part_material,
             "part_img_url": part.part_img_url,
             "part_url": part.part_url,
@@ -151,8 +164,57 @@ def update_user_part_quantity(user_part_id: int):
     )
 
 
+@client_api_bp.get("/storage/next-box")
+def suggest_next_box():
+    location = request.args.get("location", "").strip()
+    level = request.args.get("level", "").strip()
+    if not location or not level or len(location) > 200 or len(level) > 200:
+        return jsonify({"error": "Regal und Fach sind erforderlich."}), 400
+    response = jsonify({"box": next_box_number(location, level)})
+    response.cache_control.no_store = True
+    return response
+
+
+@client_api_bp.put("/parts/<part_num>/storage/assignment")
+def assign_scanner_storage(part_num: str):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+    label_format = payload.get("label_format")
+    if label_format not in (None, "avery_3474", "avery_3657"):
+        return jsonify({"error": "Ungültiges Etikettenformat."}), 400
+    require_free = payload.get("require_free", False)
+    if not isinstance(require_free, bool):
+        return jsonify({"error": "require_free must be a boolean"}), 400
+    address = {key: payload.get(key) for key in ("location", "level", "box")}
+    if not all(isinstance(value, str) and value.strip() for value in address.values()):
+        return jsonify({"error": "Regal, Fach und Box sind erforderlich."}), 400
+    if require_free:
+        box = cast(str, address["box"]).strip()
+        if not (
+            box.isascii()
+            and box.isdecimal()
+            and len(box) <= 10
+            and 1 <= int(box) <= 2_147_483_647
+        ):
+            return jsonify({"error": "Ungültige vorgeschlagene Boxnummer."}), 400
+    try:
+        db.session.execute(db.text("BEGIN IMMEDIATE"))
+        result = update_part_storage(
+            part_num, label_format=label_format, require_free=require_free
+        )
+    except SQLAlchemyError:
+        current_app.logger.exception("Scanner storage assignment failed")
+        return jsonify({"error": "Unable to update storage"}), 500
+    finally:
+        db.session.rollback()
+    return result
+
+
 @client_api_bp.put("/parts/<part_num>/storage")
-def update_part_storage(part_num: str):
+def update_part_storage(
+    part_num: str, *, label_format: str | None = None, require_free: bool = False
+):
     """Create or update the selected storage location for a catalog part."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
@@ -185,12 +247,21 @@ def update_part_storage(part_num: str):
         storage = legacy_guard(part_num=part_num, color_id=color_id, exact_color=True)
     except Conflict as error:
         return jsonify({"error": error.description, "warehouse_url": "/warehouse"}), 409
+    address = {key: values[key] for key in ("location", "level", "box")}
+    if require_free and int(address["box"] or "0") in occupied_box_numbers(
+        address["location"],
+        address["level"],
+        exclude_storage_id=storage.id if storage is not None else None,
+    ):
+        return jsonify({"error": "Boxnummer inzwischen belegt."}), 409
     if storage is None:
         storage = PartStorage(part_num=part_num, color_id=color_id)
         db.session.add(storage)
 
     for field, value in values.items():
         setattr(storage, field, value)
+    if label_format is not None:
+        stage_label(address, label_format)
     if not _commit_or_respond():
         return jsonify({"error": "Unable to update storage"}), 500
 

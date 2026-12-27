@@ -6,6 +6,17 @@ Der Backup-Symlinktest wird unter Windows ausschließlich bei fehlendem
 Symlink-Recht (WinError 1314) als übersprungen ausgewiesen. Unter Linux läuft
 dieser Schutztest vollständig; andere Symlinkfehler werden nicht unterdrückt.
 
+## Fachwechsel und Etiketten
+
+`poetry run python -m pytest brick_manager/tests/test_shelf_reorganization.py brick_manager/tests/test_label_reprint_queue.py mcp_server/tests/test_transport.py`
+prüft Fachwechsel, Druckvormerkung und die lokale MCP-Verbindung mit Testdaten.
+
+## Fotoabgleich und gemischte Druckliste
+
+`node --test tests/js/label_marks.cjs` prüft die Auswahl und Bestätigung nach Format.
+`brick_manager/tests/test_shelf_reorganization.py` prüft zusätzlich Teilfotos,
+falsche Beschriftungen, Auslagerung, Neunummerierung und beide PDF-Formate.
+
 ## Gemeinsames SQLite-Volume und schreibgeschützte Entwicklung
 
 Für Set-Lagerplätze prüfen `test_set_location_api.py` und
@@ -429,6 +440,11 @@ Beim Drucken A4 und 100 % / tatsächliche Größe ohne Seitenanpassung wählen.
 Die X-/Y-Korrektur verschiebt nur den gesamten Bogen; sie korrigiert keine
 Skalierung oder abweichende Etikettenabstände.
 
+Für den quadratischen QR-Bogen prüfen `test_warehouse_qr_pdf.py`,
+`test_warehouse_qr_targets.py` und `test_warehouse_qr_print.py` unter anderem
+das A4-Raster, den weißen Rand des QR-Codes, die Auswahl aus aktuellen und
+historischen Lagerplätzen und den Seitenwechsel nach dem letzten Feld.
+
 ```powershell
 poetry run pytest --no-cov -q brick_manager/tests/test_storage_route_contracts.py brick_manager/tests/test_label_service_contracts.py
 ```
@@ -691,3 +707,18 @@ bestanden. Wheel und Quellpaket wurden aus einem isolierten Quellbaum
 Controller sind enthalten, alle enthaltenen Pythondateien kompilieren und keine
 Datenbank oder `.env` liegt im Paket. Der lokale Paketbuild prüft keinen
 Multiarch-Container und löst keine CI-Veröffentlichung aus.
+
+## Einlagern aus dem Scanner-Client
+
+`poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py brick_manager/tests/test_client_api_error_contracts.py brick_manager/tests/test_label_reprint_queue.py`
+prüft unter anderem die Nummernsuche über Legacy- und gestapelte physische
+Boxen, eine inzwischen belegte Nummer und die wiederholbare Druckvormerkung
+in beiden Formaten mit isolierter SQLite-Datenbank.
+
+## BrickLink-Zuordnung
+
+`poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py -k bricklink`
+prüft den Offline-Fall 18929c02, lokale Priorität, Authentifizierung, eindeutige
+und unsichere Treffer sowie API-Ausfälle mit simulierten HTTP-Antworten.
+
+Der Routentest `test_category_shelves_rank_distinct_other_parts` prüft die leere Liste, eindeutige Teilenummern, die Kategoriegrenze, Mengenfilter und die Reihenfolge der drei Kategoriefächer.

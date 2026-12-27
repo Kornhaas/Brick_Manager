@@ -1,6 +1,6 @@
-# Setboxen per API und Codex umräumen
+# Setboxen und Teilefächer per API und Codex verwalten
 
-Eine Boxnummer bezeichnet genau eine physische Setkopie. Suche bei einem Foto mit unleserlicher Boxnummer zuerst nach der Setnummer. Gibt es mehrere Kopien, kläre die Boxnummer vor der Vorschau. Position 1 liegt ganz unten.
+Bei Sets bezeichnet eine Boxnummer genau eine physische Setkopie. Suche bei einem Foto mit unleserlicher Boxnummer zuerst nach der Setnummer. Gibt es mehrere Kopien, kläre die Boxnummer vor der Vorschau. Position 1 liegt ganz unten.
 
 ## Einrichten
 
@@ -21,6 +21,12 @@ Brick Manager stellt die API im Produktionscontainer bereit. Der MCP-Server läu
 
    ```toml
    [mcp_servers.brick-manager.tools.apply_set_locations]
+   approval_mode = "prompt"
+
+   [mcp_servers.brick-manager.tools.apply_shelf_reorganization]
+   approval_mode = "prompt"
+
+   [mcp_servers.brick-manager.tools.queue_box_labels]
    approval_mode = "prompt"
    ```
 
@@ -58,10 +64,73 @@ Die Setboxauskunft zählt pro physischer Kopie auch die Fehlteile ihrer Minifigu
 
 ## Eine Teilebox nachzählen
 
+`get_part_box_info` liest über GET `/api/v1/set-locations/part-boxes/<unit_id>` die
+direkt zugeordneten Teile je Farbe. `reconcile_part_box` prüft bis zu 500 Zählungen
+über POST auf demselben Pfad mit dem Zusatz `/reconcile`.
+
 Verwende die Lager-ID für einen Behälter oder ein einzelnes Fach. Für ältere Bestandszeilen ohne Lager-ID nutze `legacy` anstelle von `<unit_id>` und übergib `location`, `level` und `box` als exakte URL-Parameter. Der MCP-Adapter nimmt die drei Angaben direkt entgegen. Die Abfrage enthält den unmittelbar zugeordneten Bestand. Untergeordnete Fächer sind über `child_units` einzeln abfragbar.
 
 ```json
 {"observations":[{"part_num":"3001","color_id":0,"quantity":5}]}
 ```
 
-Jede Kombination aus Teilenummer und Farbe erhält eine gezählte Stückzahl. Eine unbekannte Farbe wird als `null` angegeben. Bei vollständig bekannten Mengen zeigt `difference` die gezählte Menge abzüglich des gespeicherten Bestands. Enthält eine Kombination Bestandszeilen ohne Mengenangabe, bleibt ihre Gesamtmenge offen. Weitere gespeicherte Kombinationen stehen unter `unobserved`. Beide Abgleiche lesen ausschließlich. Der bestehende Entwicklungsmodus mit HTTP-Schreibschutz sperrt auch lesende POST-Anfragen.
+Jede Kombination aus Teilenummer und Farbe erhält eine gezählte Stückzahl. Eine unbekannte Farbe wird als `null` angegeben. Bei vollständig bekannten Mengen zeigt `difference` die gezählte Menge abzüglich des gespeicherten Bestands. Enthält eine Kombination Bestandszeilen ohne Mengenangabe, bleibt ihre Gesamtmenge offen. Weitere gespeicherte Kombinationen stehen unter `unobserved`. Diese Abfragen lesen ausschließlich. Der bestehende Entwicklungsmodus mit HTTP-Schreibschutz sperrt auch lesende POST-Anfragen.
+
+
+## Teilefach per Foto neu zuordnen
+
+Codex liest nur das gewünschte Fach im Foto. Unlesbare Nummern vor dem Plan klären.
+Das Bild bleibt außerhalb der Brick-Manager-API. Alle vier POST-Aufrufe nutzen den
+bestehenden Bearer-Zugang unter `/api/v1/set-locations/part-boxes/shelf`.
+
+1. `preview_shelf_reorganization` (`/preview`) erhält die **vollständige** Belegung.
+   Beispiel für ein Fach mit genau einer Box
+   `{"location":"2","level":"4","boxes":[{"box":"10","part_num":"2744"}],"queue_labels":true}`.
+   Exakte Zeichenketten verwenden. 1 bis 500 eindeutige Boxen mit je einer eindeutigen
+   Katalognummer sind zulässig. Keine Lager-IDs oder physischen Stapel. Alle Farben
+   eines Teils bleiben zusammen. Andere Fächer werden weder durchsucht noch geleert.
+2. Alle Änderungen und entfallenden Vormerkungen prüfen. Bei `after: null` wird nur
+   die Adresse entfernt. Neue Einträge haben unbekannte Menge und Farbe.
+   Erst nach ausdrücklicher Zustimmung `apply_shelf_reorganization` (`/apply`)
+   mit `plan_id` und `confirmed: true` aufrufen. Bei geänderten Daten oder nach
+   24 Stunden neu planen. Wiederholung liefert denselben Beleg.
+3. Alternativ nur vorhandene Boxen mit `queue_box_labels` (`/labels`) vormerken,
+   etwa `{"location":"2","level":"4","boxes":["10"],"confirmed":true}`.
+   Die Boxenpflege erstellt pro Format einen eigenen Bogen. Vormerkungen ohne
+   festgelegtes Format gelten für die aktuelle Auswahl. Erst nach dem Druck bestätigen.
+
+Der Server benötigt die vorhandene Migration `20261214_set_location_plans.sql`.
+Nach Aktualisierung von Server und lokalem Adapter eine neue MCP-Sitzung öffnen.
+
+
+### Sichtprüfung mit selektivem Nachdruck
+
+`preview_shelf_photo` verwendet POST `/api/v1/set-locations/part-boxes/shelf/photo`.
+Codex wertet Fotos aus. Die API erhält ausschließlich strukturierte Beobachtungen.
+Pro Fach 1 bis 500 Boxen erfassen, rechts unten beginnen und jeweils nach oben,
+dann im nächsten Stapel links unten weiterzählen. Beispiel für ein Teilfoto
+
+```json
+{"location":"2","level":"4","complete":false,"renumber":false,
+ "observations":[{"box":"3","part_num":"2730","label_box":"3","label_part":"2730",
+                  "size":"small","condition":"handwritten"}]}
+```
+
+- `box` und `part_num` sind die gesicherte Zuordnung. `label_box` und `label_part`
+  beschreiben den Aufdruck. Unlesbare Kennungen als `null` übergeben. Inhalte
+  lassen sich aus einem Etikett allein nicht bestätigen. Abweichungen zwischen
+  belegter Box und Foto unter `check_contents` vor Übernahme klären.
+- Nur bei vollständigem Blick auf alle Boxen `complete=true` setzen. Bei Ausschnitten,
+  unklarer Zuordnung oder ungeklärter Nachdruckgröße gibt es keinen ausführbaren Plan.
+  Dann `issues` und `current` prüfen. Nur `renumber=true` nummeriert ab 1 neu.
+- `condition` erlaubt `good`, `handwritten`, `damaged`, `missing`, `incorrect`,
+  `illegible` und `unknown`. Bei `unknown` nachfragen. Intakte, passende Aufdrucke
+  bleiben ohne neuen Auftrag. `reprints` nennt die Gründe je Box und das Format.
+  `size` nach der Boxfront einschätzen. `small` verwendet Avery 3657 (48,5 × 25,4 mm),
+  `large` Avery 3474 (70 × 37 mm). Im Zweifel `unknown` verwenden.
+- Änderungen einschließlich entfallender Fundorte und Druckvormerkungen zeigen.
+  Erst nach Bestätigung mit `apply_shelf_reorganization` übernehmen. Mengen bleiben
+  erhalten. Bereits bestehende Vormerkungen für weiter genutzte Adressen bleiben
+  bestehen, neue Formatwünsche ersetzen die bisherige Größe für dieselbe Box.
+- In der Boxpflege das gewünschte Format wählen, PDF herunterladen und den
+  erfolgreichen Druck bestätigen. Danach die andere Größe bearbeiten.

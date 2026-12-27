@@ -152,3 +152,18 @@ Mengenmodelle in gruppierte Ergebnisseiten. Die Oberfläche besitzt keine
 zweite Schreiblogik: Mengen verwenden den vorhandenen typisierten Batchweg,
 Warehouse-Bestände bleiben getrennt. Vertragsdetails im
 [Softwaredesign](software-design.md#gemeinsame-sammlungsfilter-und-fehlteilprojektion).
+
+## Desktop-Teilesuche
+
+Nach der Authentifizierung kann die Teileabfrage bei lokal unbekannten Nummern
+eine lesende Rebrickable-Anfrage auslösen. Die lokale Datenbank liefert alle
+Antwortfelder. Die [Auflösung der BrickLink-Nummer](software-design.md#bricklink-nummern-im-desktop-katalog)
+schreibt weder Katalogdaten noch Lagerzuordnungen.
+
+Die Desktop-Teileauskunft ermittelt Kategoriefächer lesend aus Katalog und Lagerzuordnungen. Siehe [Fachvorschläge](software-design.md#fachvorschläge-für-den-desktop-client).
+
+## Einlagern aus dem Scanner-Client
+
+Der Scanner liest freie Boxnummern über die Desktop-API. Einlagerung und
+Druckvormerkung speichert der Server gemeinsam in SQLite. Die Boxpflege liest
+dieselbe Druckwarteschlange. [API-Vertrag](software-design.md#boxnummer-und-etikett-beim-einlagern)

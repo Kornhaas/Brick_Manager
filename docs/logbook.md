@@ -1,5 +1,29 @@
 # Projektlogbuch
 
+## 2026-12-27 – Turm- und Boxabgleich mit main zusammengeführt
+
+Die [Lagerplatzschnittstelle](guides/set-location-api.md) führt Turmabgleich
+und Fehlteile je Setbox mit den vorhandenen Funktionen für Fachfotos und
+Druckvormerkungen zusammen. Bestehende Teileboxrouten bleiben erhalten.
+63 gezielte API-Tests mit isolierter SQLite-Datenbank sowie Ruff und die
+Formatprüfung bestanden. Der lokale stdio-Test konnte den mit uv gestarteten
+Prozess wegen fehlender Schreibrechte im Cache nicht starten.
+
+## 2026-12-27 – Boxnummer und Etikett im Scanner-Client
+
+Die [Desktop-API](architecture/software-design.md#boxnummer-und-etikett-beim-einlagern)
+schlägt die kleinste freie Boxnummer im gewählten Fach vor. Beim Speichern
+prüft sie einen übernommenen Vorschlag erneut und speichert eine optionale
+Druckvormerkung im selben Vorgang. In der [Lageranleitung](guides/warehouse.md#etiketten-zum-neudruck-vormerken)
+stehen beide Formate und der Weg zur Druckliste. Eine Datenbankmigration ist
+für die zusätzlichen API-Aufrufe nicht erforderlich.
+
+Auf dem Stand von `main` wurden 51 gezielte Server-Tests mit isolierter
+SQLite-Datenbank und der JavaScript-Test zur Formatauswahl ausgeführt. Der
+Qt-Dialog wurde lokal für Vorschlag, Fachwechsel, manuelle Eingabe,
+Etikettenwahl und Ausfall der Abfrage geprüft. Eine Prüfung am laufenden
+Scanner und am Produktivserver steht aus.
+
 ## 2026-12-14 — Turmabgleich und Inventarauskunft über MCP
 
 Codex kann abgelesene Etiketten einem Turm zuordnen und für eine einzelne Setbox
@@ -34,6 +58,20 @@ Server antwortete beim Lesen des neuen Pfads vor der Bereitstellung mit 404.
 Die Migration lief zweimal auf einer separaten Sicherungskopie mit 478 Setboxen.
 Alle Boxzeilen und die 61 bekannten Fremdschlüsselmeldungen waren anschließend
 identisch, der SQLite-Integritätstest ergab `ok`.
+
+## 2026-12-14 — QR-Etiketten für die Lagerverwaltung
+
+Auf Avery L7131-10 lassen sich die Fächer eines Regals in einem Arbeitsgang
+beschriften. Teileboxen und Türme sind einzeln oder gemeinsam innerhalb ihrer
+Etikettenart wählbar. Der Druck verwendet die vorhandenen Lagerdaten und
+berücksichtigt begonnene Bögen. Die [Lageranleitung](guides/warehouse.md)
+beschreibt die Auswahl und die Druckeinstellungen.
+
+Mit einer isolierten Datenbank wurden alle drei PDF-Downloads in Edge auf
+390 Pixel Breite geprüft, einschließlich Tastaturbedienung und Seitenwechsel
+nach Feld 96. Aus mit 300 dpi gerasterten PDF-Seiten wurden Fach-, Boxplatz-
+und Turmcode einschließlich Umlaut und führender Nullen zurückgelesen.
+Die Druckpositionen wurden digital geprüft. Ein physischer Probedruck steht aus.
 
 ## 2026-11-29 — Schreibgeschützter Katalogabgleich im Creator
 
@@ -2036,3 +2074,42 @@ Ruff/Format ebenfalls. Die [Testanleitung](guides/testing.md) ist aktualisiert.
 Keine Anwendungs-/Schema-/Produktionskonfiguration verändert; weitere
 Architekturreferenzen benötigen deshalb keine Anpassung. Der erneute Linux-
 Workflow ist der abschließende Nachweis der echten Bereinigung.
+
+## 2026-12-20 – BrickLink-Nummern in der Desktop-Teilesuche
+
+Der Katalogaufruf für 18929c02 lieferte im Regressionstest zunächst 404.
+Die API löst diese Nummer offline zu 65096 auf und prüft weitere unbekannte
+Nummern über Rebrickable, damit der Client mit der lokalen Teilenummer weiterarbeitet.
+Softwaredesign, Referenzarchitektur, Konfiguration und Testanleitung ergänzt.
+Auf Basis von main bestanden 57 Tests der Desktop-, Lagerkompatibilitäts- und Standort-API mit
+isolierter Datenbank ohne Coverage-Messung. BasedPyright prüfte Route und Dienst
+ohne Befund. Keine Live-Abfrage bei Rebrickable und kein Deployment.
+
+## 2026-12-22 · Bestätigte Fotobox-Aufnahmen sammeln
+
+Der Client speichert nach „OK, lernen“ die Auswahl samt Bildpaar lokal und
+überträgt sie an den getrennten [Fotodienst](reference/shared-library.md).
+So lassen sich im Sortierablauf reale Beispiele ohne Bestandsänderung sammeln.
+Keine Änderungen an Flask, Datenbankschema oder Manager-API. Die Betriebsdetails
+liegen im Client-Projekt. Auf dem isolierten Release-Stand bestanden 115 Client-
+und 8 Servertests. Ruff und mypy waren fehlerfrei. Auf PlexServer lieferten
+zwei Uploads in einem temporären Container genau einen Datensatz. Am aktiven
+Dienst wurden Authentifizierung und Ablehnung unvollständiger Daten geprüft.
+Client auf ALIENPC gestartet, Kamera 0 dort nicht verfügbar. Kein Test mit
+echtem Teil und kein Modelltraining.
+
+## 2026-12-22 – Fachliste für den Erkennungsclient
+
+Die Desktop-API liefert bis zu drei Kategoriefächer für die manuelle Platzwahl. 23 isolierte Routentests bestanden, einschließlich Rangfolge, Gleichstand und leerer Liste. Die produktive Prüfung erfolgt beim Rollout. Details im [Softwaredesign](architecture/software-design.md).
+
+## 2026-12-27 · Fotoabgleich und Etiketten für Teilefächer
+
+Die Teilebox-API und der MCP-Adapter prüfen vollständige Fächer vor einer
+bestätigten Änderung. Teilfotos ergeben keine ausführbaren Pläne. Ein fehlender
+Fundort entfernt keine Stückzahlen. Die Druckliste trennt kleine und große
+Etiketten im bestehenden Layout. Fotos bleiben beim Client. Die API verarbeitet
+nur strukturierte Angaben. Keine neue Migration oder Abhängigkeit.
+
+58 gezielte Tests einschließlich MCP-Transport, Ablauf, Rollback und PDF-Erzeugung
+sowie der JavaScript-Test zur getrennten Bestätigung bestanden. Ruff geprüft.
+Die Bildauswertung und ein physischer Ausdruck sind nicht automatisiert getestet.
