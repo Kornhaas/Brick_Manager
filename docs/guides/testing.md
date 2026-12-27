@@ -13,7 +13,8 @@ prüft Fachwechsel, Druckvormerkung und die lokale MCP-Verbindung mit Testdaten.
 
 ## Fotoabgleich und gemischte Druckliste
 
-`node --test tests/js/label_marks.cjs` prüft die Auswahl und Bestätigung nach Format.
+`node --test tests/js/label_marks.cjs` prüft die Auswahl und Bestätigung einzelner voller Bögen je Format, die Priorität fester Größen und den Abbruch.
+Die Python-Tests für Etiketten prüfen zusätzlich Mehrfachbelegung, Fach/Box, Bildgröße, Abstände und die PDF-Seitenzahl.
 `brick_manager/tests/test_shelf_reorganization.py` prüft zusätzlich Teilfotos,
 falsche Beschriftungen, Auslagerung, Neunummerierung und beide PDF-Formate.
 

@@ -63,6 +63,12 @@ def test_replace(shelf, client):
         [BODY["boxes"][0]] * 2,
         [dict(box="?", part_num="2744")],
         [dict(box="5", part_num="unknown")],
+        [dict(box="5", part_num=[])],
+        [dict(box="5", part_num=["2744", None])],
+        [dict(box="5", part_num=["2744", "unknown"])],
+        [dict(box="5", part_num=["2744", "2744"])],
+        [dict(box="5", part_num=["2744", "32531"]), BODY["boxes"][0]],
+        [dict(box="10", part_num="32531"), BODY["boxes"][0]],
     ],
 )
 def test_invalid(shelf, boxes):
@@ -77,6 +83,35 @@ def test_stale(shelf):
         shelf("apply", dict(plan_id=plan["plan_id"], confirmed=True)).status_code == 409
     )
     assert not labels.marks()
+
+
+def test_shared_box_preserves_rows_and_queues_once(shelf, client):
+    parts = ["2744", "30179", "32531"]
+    plan = shelf("preview", dict(BODY, boxes=[dict(box="3", part_num=parts)])).json
+    assert {c["part_num"]: c["after"] for c in plan["changes"]} == dict.fromkeys(
+        parts, "3"
+    )
+    for _ in range(2):
+        assert (
+            shelf("apply", dict(plan_id=plan["plan_id"], confirmed=True)).json["queued"]
+            == 1
+        )
+    rows = PartStorage.query.filter_by(**ADDRESS, box="3").all()
+    assert {r.part_num: r.quantity for r in rows} == {
+        "2744": 5,
+        "30179": 2,
+        "32531": None,
+    }
+    marks = labels.marks()
+    assert len(marks) == 1
+    assert {i["part_num"] for i in labels._info(marks[0]["target"])["items"]} == set(
+        parts
+    )
+    result = client.post(
+        "/warehouse/label-marks/sheet",
+        json=dict(marks=marks, label_format="avery_3657"),
+    )
+    assert result.data.startswith(b"%PDF")
 
 
 def test_rollback(shelf, monkeypatch):
@@ -171,6 +206,24 @@ def test_photo_correct_and_incorrect(shelf):
         shelf("apply", dict(plan_id=p["plan_id"], confirmed=True)).json["queued"] == 1
     )
     assert labels.marks()[0]["target"]["box"] == "20"
+
+
+def test_shared_photo_counts_boxes_and_compares_sets(shelf):
+    parts = ["30179", "32531"]
+    item = dict(photo_item("1", parts), label_part=parts[::-1])
+    items = [item, photo_item("20", "2744")]
+    plan = photo(shelf, items, renumber=True).json
+    assert plan["check_contents"] == [dict(box="1", stored=["30179"], observed=parts)]
+    assert [r["box"] for r in plan["reprints"]] == ["2"]
+    assert (
+        shelf("apply", dict(plan_id=plan["plan_id"], confirmed=True)).json["queued"]
+        == 1
+    )
+    again = photo(shelf, [dict(item, label_part="30179"), photo_item("2", "2744")]).json
+    assert again["check_contents"] == []
+    assert again["reprints"] == [
+        dict(box="1", label_format="avery_3657", reasons=["part_number"])
+    ]
 
 
 @pytest.mark.parametrize(

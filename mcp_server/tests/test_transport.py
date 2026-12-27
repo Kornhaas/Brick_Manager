@@ -253,7 +253,15 @@ class TestAdapter(unittest.TestCase):
                                         label_part=None,
                                         size="unknown",
                                         condition="illegible",
-                                    )
+                                    ),
+                                    dict(
+                                        box="3",
+                                        part_num=["2744", "32531"],
+                                        label_box="3",
+                                        label_part=["32531", "2744"],
+                                        size="small",
+                                        condition="good",
+                                    ),
                                 ],
                             ),
                         ),
@@ -263,7 +271,10 @@ class TestAdapter(unittest.TestCase):
                             dict(
                                 location="2",
                                 level="4",
-                                boxes=[dict(box="10", part_num="2744")],
+                                boxes=[
+                                    dict(box="10", part_num="2744"),
+                                    dict(box="11", part_num=["32531", "30179"]),
+                                ],
                                 queue_labels=True,
                             ),
                         ),

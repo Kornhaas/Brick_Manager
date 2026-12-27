@@ -148,8 +148,7 @@ prüft Brick Manager, ob ein übernommener Vorschlag noch frei ist.
 Mit **Kleines Etikett** (Avery 3657) oder **Großes Etikett** (Avery 3474) wird
 die Box beim Speichern unter **Boxpflege → Zum Neudruck vorgemerkt** eingereiht.
 Bei geöffnetem Browser aktualisiert **Neu laden** die Liste. Zum PDF-Download
-das gewünschte Format im Abschnitt **Etikettendruck** auswählen und
-**Vorgemerkte drucken – PDF** verwenden.
+direkt **Groß drucken** oder **Klein drucken** verwenden.
 
 Jede Boxkarte hat eine separate Checkbox **„Etikett neu drucken“**. Die Vormerkung
 bleibt über Seitenwechsel, Browserneustart und Serverneustart erhalten. Sie ändert
@@ -158,11 +157,15 @@ Altfundorte benötigen zuerst eine Schrank-/Fach-/Boxzuordnung. Gleich beschrift
 bestätigte Behälter werden anhand ihrer internen IDs unterschieden.
 
 Der Link **„Vorgemerkte Etiketten gesammelt drucken“** führt zur bestehenden
-Etikettendruckseite. Der PDF-Export übernimmt Vormerkungen für das ausgewählte
-Format und Vormerkungen ohne festes Format (bis zu 1000 je Download).
-Startposition und Druckversatz werden aus den Bogendruck-Einstellungen übernommen.
+Etikettendruckseite. **Groß drucken** und **Klein drucken** erstellen jeweils eine PDF
+mit genau einem vollen Bogen (24 große oder 40 kleine Etiketten).
+Zuerst kommen passende feste Größen in der Reihenfolge der Warteschlange,
+dann Vormerkungen ohne festes Format. Fehlerhafte Einträge bleiben stehen.
+Fehlen Etiketten, zeigt die deaktivierte Schaltfläche die fehlende Anzahl.
+Der Bogen beginnt auf Platz 1 und übernimmt den eingestellten Druckversatz.
+**Ohne Bestätigung zurück** gibt die Auswahl wieder frei und behält alle Aufträge.
 Ein Download entfernt keine Vormerkung und gilt noch nicht als erfolgreicher Druck.
-Erst **„Erfolgreichen Druck bestätigen“** setzt den Druckstatus der ausgewählten
+Erst **„Druck bestätigen“** setzt den Druckstatus der ausgewählten
 Boxen und entfernt genau deren Vormerkungen. Nach Neuladen der Druckseite ist für
 die Bestätigung ein erneuter Download erforderlich.
 

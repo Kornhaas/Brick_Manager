@@ -349,7 +349,12 @@ atomarem Statuswechsel und Entfernen der Vormerkungen. Veraltete Bestätigungen
 liefern 409. Wiederholtes Bestätigen erzeugt keine weiteren Änderungen.
 
 `static/js/label_marks.js` bindet den eigenständigen Vormerkungsbereich auf der
-bestehenden Box-/Etikettenseite an. Alte manuelle Druckauswahlen behalten ihren
+bestehenden Box-/Etikettenseite an. Pro Download wählt der Browser 24 große oder
+40 kleine gültige Vormerkungen ab Position 1 aus. Feste Größen haben Vorrang vor
+freien Größen. Bis zur Bestätigung oder Freigabe der Auswahl bleiben weitere
+Downloads gesperrt. Die Bestätigung sendet dieselben Schlüssel, Generationen und
+Fingerabdrücke wie der PDF-Aufruf. Die API unterstützt weiterhin Teilauswahlen.
+Alte manuelle Druckauswahlen behalten ihren
 bisherigen Vertrag. Bilder werden in einer gebündelten Inventarabfrage je Übersicht
 aufgelöst, damit fehlende Teile-Stammbilder nicht zu einzelnen Abfragen je Lagerzeile
 führen. Exakte Farbe wird bevorzugt; bei unbekannter Farbe bleibt die Ersatzvorschau

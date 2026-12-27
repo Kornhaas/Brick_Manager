@@ -19,6 +19,10 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 | `BRICK_MANAGER_SQLITE_WAL` | WAL für eine lokale beschreibbare SQLite-Datei aktivieren | `false`; im lokalen Volume `true`, im Lesemodus wirkungslos |
 | `BRICK_MANAGER_BACKUP_FOLDER` | Ablage fertig geprüfter SQLite-Sicherungen | `backups` neben der aktiven Datenbank; im Volume-Betrieb `/app/data/backups` als eigener Bind-Mount |
 
+Für [Fachpläne mit mehreren Teilenummern](../guides/set-location-api.md) benötigen
+Server und MCP-Adapter den Listenvertrag. Die Zugangsdaten bleiben unverändert.
+Nach dem Adapterupdate eine neue MCP-Sitzung öffnen.
+
 Die Desktop-API akzeptiert ausschließlich `Authorization: Bearer <key>`. Sie ist für einen vertrauenswürdigen Client im privaten Netz gedacht. Für nicht-lokale Bereitstellung sind HTTPS, Firewall- und Zugriffsschutz erforderlich.
 
 Der Scanner verwendet denselben Schlüssel für den

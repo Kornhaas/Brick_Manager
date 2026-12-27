@@ -266,14 +266,17 @@ def apply_set_locations(plan_id: str, confirmed: StrictBool) -> CallToolResult:
     )
 
 
+PartNumbers = str | Annotated[list[str], Field(min_length=1, max_length=500)]
+
+
 class PhotoBox(BaseModel):
     """Sichere Zielbox und Teilenummer getrennt vom gelesenen Aufdruck. Unklar = null."""
 
     model_config = ConfigDict(extra="forbid")
     box: str | None
-    part_num: str | None
+    part_num: PartNumbers | None
     label_box: str | None
-    label_part: str | None
+    label_part: PartNumbers | None
     condition: Literal[
         "good", "handwritten", "damaged", "missing", "incorrect", "illegible", "unknown"
     ]
@@ -288,7 +291,11 @@ def preview_shelf_photo(
     complete: StrictBool,
     renumber: StrictBool = False,
 ) -> CallToolResult:
-    """Fotos je Fach abgleichen. Boxen rechts unten beginnend stapelweise nach oben, dann links.
+    """Fotos je Fach abgleichen. Links unten beginnen, stapelweise nach oben, dann rechts.
+    Für blaue Sichtlagerboxen auch bei großer Front immer kleine Etiketten wählen.
+    Bei Schubladen vorhandene Nummern behalten.
+    Pro Box eine Beobachtung. Mehrere Nummern als Liste in part_num (Inhalt)
+    und label_part (Aufdruck) angeben. Unvollständige Zuordnung als null melden.
     Sichtbare Etiketten auf Handschrift, Schäden, falsche Angaben und Lesbarkeit prüfen.
     Größe aus Boxfront und Vergleichsboxen schätzen, im Zweifel unknown. Keine Inhalte raten.
     Bei verdeckten Boxen oder Ausschnitten complete=false. Nur auf Wunsch neu nummerieren.
@@ -311,7 +318,7 @@ def preview_shelf_photo(
 class ShelfBox(BaseModel):
     model_config = ConfigDict(extra="forbid")
     box: str
-    part_num: str
+    part_num: PartNumbers
 
 
 @server.tool(annotations=ToolAnnotations(destructiveHint=False, openWorldHint=False))
@@ -322,6 +329,7 @@ def preview_shelf_reorganization(
     queue_labels: StrictBool = False,
 ) -> CallToolResult:
     """Vollständiges Fach ohne Lager-IDs aus Foto prüfen. Nur sichere Box- und Teilenummern,
+    jede Box einmal, mehrere Teilenummern derselben Box als Liste in part_num angeben,
     keine Mengen raten. Bei Lücken nachfragen. Alle Änderungen zeigen, insbesondere
     after=null (Adresse entfällt) und entfernte Druckaufträge. Optional kleine Etiketten.
     """

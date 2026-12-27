@@ -90,6 +90,37 @@ def test_pdf_download_preserves_marks_until_confirmed(
     )
 
 
+@pytest.mark.parametrize("size,capacity", [("avery_3474", 24), ("avery_3657", 40)])
+def test_full_sheet_confirms_only_one_page(
+    client, legacy_shelf, monkeypatch, size, capacity
+):
+    from io import BytesIO
+
+    from pypdf import PdfReader
+    from services import label_queue_service, label_service
+
+    monkeypatch.setattr(label_service, "download_image", lambda url: None)
+    for i in range(capacity + 1):
+        target = dict(location="01", level="4", box=str(100 + i))
+        db.session.add(PartStorage(**target, part_num="legacy-shelf-part"))
+        label_queue_service.stage_label(target, size)
+    db.session.commit()
+    url = "/warehouse/label-marks"
+    queue = client.get(url).json["marks"]
+    sheet = queue[:capacity]
+    response = client.post(
+        url + "/sheet", json=dict(marks=sheet, label_format=size, start_position=1)
+    )
+    assert response.status_code == 200
+    assert len(PdfReader(BytesIO(response.data)).pages) == 1
+    assert client.get(url).json["marks"] == queue
+    assert client.post(url + "/printed", json=dict(marks=sheet)).json == {
+        "confirmed": capacity
+    }
+    assert client.get(url).json["marks"] == queue[capacity:]
+    assert not PartStorage.query.filter_by(**queue[-1]["target"]).one().label_printed
+
+
 def test_stale_or_remarked_box_cannot_be_confirmed(client, legacy_shelf):
     row = PartStorage.query.filter_by(box="6").first()
     old = mark(client, row.id)

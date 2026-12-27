@@ -2127,3 +2127,16 @@ mit echtem SARIF geprüft. 74 Workflow- und PDF-Tests bestanden. pip-audit melde
 für pypdf 7.4.2 keine bekannten Befunde. Für Pillow 13.0.0 ist CVE-2026-137940
 offen. Es liegt noch keine korrigierte Veröffentlichung vor. Die direkte Verwendung
 von ImageMath wurde im Anwendungscode nicht gefunden.
+
+## 2026-12-27 · Fachkorrektur und Druck voller Etikettenbögen
+
+Die [Fachkorrektur](guides/set-location-api.md) berücksichtigt mehrere Teile je
+Box. Die Nummerierung beginnt links unten. Die [Boxpflege](guides/user-guide.md)
+bietet volle Bögen mit 24 großen oder 40 kleinen Etiketten an. Der Druckbereich
+zeigt größere Bilder und Fach/Box, damit die Zuordnung beim Bekleben klar bleibt.
+Es ist keine Schemamigration erforderlich.
+
+Im separaten Arbeitsverzeichnis auf Basis von main bestanden 94 gezielte
+Python-Tests und drei Node-Tests. Ruff, Formatprüfung und BasedPyright für
+die betroffenen Module erfolgreich. Die Prüfung umfasst keine vollständige
+Testsuite und keinen physischen Ausdruck.

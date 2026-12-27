@@ -1,72 +1,128 @@
-/* Explicit warehouse reprints; download never confirms physical printing. */
+/* One full sheet per download. Only explicit confirmation clears requests. */
 document.addEventListener('DOMContentLoaded', () => {
-    const status = document.getElementById('marked-label-status');
-    const list = document.getElementById('marked-label-list');
-    const download = document.getElementById('marked-label-download');
-    const confirm = document.getElementById('marked-label-confirm');
-    const refresh = document.getElementById('marked-label-refresh');
+    const byId = id => document.getElementById(id);
+    const status = byId('marked-label-status');
+    const list = byId('marked-label-list');
+    const confirm = byId('marked-label-confirm');
+    const cancel = byId('marked-label-cancel');
+    const refresh = byId('marked-label-refresh');
     const token = document.querySelector('meta[name="warehouse-csrf"]').content;
-    let marks = []; let downloaded = [];
+    const sizes = [
+        { format: 'avery_3474', name: 'Groß', capacity: 24, button: byId('marked-label-large') },
+        { format: 'avery_3657', name: 'Klein', capacity: 40, button: byId('marked-label-small') }
+    ];
+    let marks = [];
+    let pending = null;
+    let busy = false;
+
     async function api(path, payload) {
-        const response = await fetch(`/warehouse/label-marks${path}`, payload === undefined ? {} : {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify(payload)
+        const response = await fetch('/warehouse/label-marks' + path, payload === undefined ? {} : {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+            body: JSON.stringify(payload)
         });
-        if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Druckanfrage fehlgeschlagen.'); }
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Druckanfrage fehlgeschlagen.');
+        }
         return response;
     }
-    const format = document.getElementById('label-format');
-    const currentFormat = () => format?.value || 'avery_3474';
-    const batch = () => marks.filter(mark => !mark.label_format || mark.label_format === currentFormat());
-    function updateBatch() {
-        const ready = batch();
-        download.disabled = !ready.length || ready.some(mark => mark.error);
-        status.textContent = `${ready.length} von ${marks.length} Vormerkungen für das gewählte Format. Andere Größen separat drucken.`;
+
+    function eligible(format) {
+        return [
+            ...marks.filter(mark => !mark.error && mark.label_format === format),
+            ...marks.filter(mark => !mark.error && !mark.label_format)
+        ];
     }
-    format?.addEventListener('change', () => {
-        downloaded = [];
-        confirm.disabled = true;
-        updateBatch();
-    });
-    async function load() {
-        downloaded = []; confirm.disabled = true;
-        marks = (await (await api('')).json()).marks;
-        if (format && !batch().length && marks.length) {
-            format.value = marks[0].label_format;
-            format.dispatchEvent(new Event('change'));
+
+    function updateButtons() {
+        refresh.disabled = busy || !!pending;
+        list.inert = busy || !!pending;
+        confirm.disabled = busy || !pending;
+        confirm.textContent = pending
+            ? `Druck bestätigen · ${pending.name} (${pending.marks.length})` : 'Druck bestätigen';
+        cancel.hidden = !pending;
+        cancel.disabled = busy;
+        for (const { format, name, capacity, button } of sizes) {
+            const count = eligible(format).length;
+            const missing = capacity - count;
+            button.textContent = missing > 0
+                ? `${name} · ${count}/${capacity} · noch ${missing}`
+                : `${name} drucken (${capacity}) · PDF`;
+            button.disabled = busy || !!pending || missing > 0;
         }
-        list.replaceChildren();
-        for (const mark of marks) {
-            const item = document.createElement('li'); item.className = 'list-group-item d-flex flex-wrap align-items-center gap-2 px-0'; const size = {avery_3657: ' · Klein (3657)', avery_3474: ' · Groß (3474)'}[mark.label_format] || '';
-            item.textContent = mark.label + size + (mark.error ? ` · ${mark.error}` : ''); const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Vormerkung entfernen'; remove.className = 'btn btn-sm btn-outline-secondary';
-            remove.addEventListener('click', async () => {
-                remove.disabled = true;
-                try { await api('/remove', { key: mark.key, generation: mark.generation }); await load(); }
-                catch (error) { status.textContent = error.message; remove.disabled = false; }
-            });
-            item.append(remove); list.append(item);
-        }
-        updateBatch();
     }
-    refresh.addEventListener('click', () => load().catch(error => { status.textContent = error.message; }));
-    download.addEventListener('click', async () => {
-        download.disabled = true; confirm.disabled = true; downloaded = [];
-        const sheetFormat = currentFormat();
-        const selected = batch().map(mark => ({ key: mark.key, generation: mark.generation, fingerprint: mark.fingerprint }));
-        try {
-            const value = id => Number(document.getElementById(id)?.value || 0);
-            const response = await api('/sheet', { marks: selected, label_format: sheetFormat, start_position: value('label-start-position') || 1, horizontal_offset_mm: value('label-horizontal-offset'), vertical_offset_mm: value('label-vertical-offset') });
-            const url = URL.createObjectURL(await response.blob()); const link = document.createElement('a'); link.href = url; link.download = 'marked_brick_labels.pdf'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-            if (currentFormat() !== sheetFormat) return;
-            downloaded = selected; confirm.disabled = false;
-            status.textContent = 'PDF erstellt. Erst nach erfolgreichem Druck bestätigen; Vormerkungen bleiben bis dahin erhalten.';
-        } catch (error) { status.textContent = error.message; }
-        finally { download.disabled = !batch().length || batch().some(mark => mark.error); }
-    });
-    confirm.addEventListener('click', async () => {
-        if (!downloaded.length || !window.confirm(`Sind alle ${downloaded.length} Etiketten der zuletzt erstellten PDF erfolgreich gedruckt?`)) return;
-        confirm.disabled = true;
-        try { await api('/printed', { marks: downloaded }); await load(); }
+
+    async function run(action) {
+        if (busy) return;
+        busy = true;
+        updateButtons();
+        try { await action(); }
         catch (error) { status.textContent = error.message; }
+        finally { busy = false; updateButtons(); }
+    }
+
+    async function load() {
+        marks = [];
+        list.replaceChildren();
+        marks = (await (await api('')).json()).marks;
+        for (const mark of marks) {
+            const item = document.createElement('li');
+            item.className = 'list-group-item d-flex flex-wrap align-items-center gap-2 px-0';
+            const size = {avery_3657: 'Klein (3657)', avery_3474: 'Groß (3474)'}[mark.label_format];
+            item.textContent = mark.label + ' · ' + (size || 'Größe frei') + (mark.error ? ' · ' + mark.error : '');
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Vormerkung entfernen';
+            remove.className = 'btn btn-sm btn-outline-secondary';
+            remove.addEventListener('click', () => run(async () => {
+                await api('/remove', { key: mark.key, generation: mark.generation });
+                await load();
+            }));
+            item.append(remove);
+            list.append(item);
+        }
+        const flexible = marks.filter(mark => !mark.error && !mark.label_format).length;
+        const errors = marks.filter(mark => mark.error).length;
+        status.textContent = `${marks.length} vorgemerkt. ${eligible('avery_3474').length - flexible} groß, ${eligible('avery_3657').length - flexible} klein, ${flexible} mit freier Größe.`
+            + (errors ? ` ${errors} fehlerhafte Vormerkungen werden ausgelassen.` : '');
+    }
+
+    async function download({ format, name, capacity }) {
+        const selected = eligible(format).slice(0, capacity)
+            .map(({ key, generation, fingerprint }) => ({ key, generation, fingerprint }));
+        if (pending || selected.length !== capacity) return;
+        status.textContent = `PDF für ${name} wird erstellt …`;
+        const value = id => Number(byId(id)?.value || 0);
+        const response = await api('/sheet', {
+            marks: selected, label_format: format, start_position: 1,
+            horizontal_offset_mm: value('label-horizontal-offset'),
+            vertical_offset_mm: value('label-vertical-offset')
+        });
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Etiketten_${format}.pdf`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        pending = { marks: selected, name };
+        status.textContent = `Ein Bogen mit ${capacity} Etiketten erstellt. Nach Bestätigung bleiben ${marks.length - capacity} Vormerkungen übrig.`;
+    }
+
+    for (const size of sizes) {
+        size.button.addEventListener('click', () => run(() => download(size)));
+    }
+    confirm.addEventListener('click', () => {
+        if (!pending || !window.confirm(`Ist der Bogen „${pending.name}“ mit allen ${pending.marks.length} Etiketten erfolgreich gedruckt?`)) return;
+        return run(async () => {
+            await api('/printed', { marks: pending.marks });
+            pending = null;
+            await load();
+        });
     });
-    load().catch(error => { status.textContent = error.message; });
+    cancel.addEventListener('click', () => {
+        pending = null;
+        return run(load);
+    });
+    refresh.addEventListener('click', () => run(load));
+    run(load);
 });

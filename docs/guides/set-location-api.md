@@ -86,8 +86,11 @@ bestehenden Bearer-Zugang unter `/api/v1/set-locations/part-boxes/shelf`.
 1. `preview_shelf_reorganization` (`/preview`) erhält die **vollständige** Belegung.
    Beispiel für ein Fach mit genau einer Box
    `{"location":"2","level":"4","boxes":[{"box":"10","part_num":"2744"}],"queue_labels":true}`.
-   Exakte Zeichenketten verwenden. 1 bis 500 eindeutige Boxen mit je einer eindeutigen
-   Katalognummer sind zulässig. Keine Lager-IDs oder physischen Stapel. Alle Farben
+   Pro Fach sind 1 bis 500 eindeutige Boxen erlaubt. `part_num` ist eine exakte
+   Katalognummer oder eine Liste mit 1 bis 500 eindeutigen Nummern, etwa
+   `{"box":"8","part_num":["10884","30239"]}`. Jede Nummer darf nur einer
+   Zielbox zugeordnet sein. Jede Box wird nur einmal vorgemerkt.
+   Keine Lager-IDs oder physischen Stapel. Alle Farben
    eines Teils bleiben zusammen. Andere Fächer werden weder durchsucht noch geleert.
 2. Alle Änderungen und entfallenden Vormerkungen prüfen. Bei `after: null` wird nur
    die Adresse entfernt. Neue Einträge haben unbekannte Menge und Farbe.
@@ -107,8 +110,9 @@ Nach Aktualisierung von Server und lokalem Adapter eine neue MCP-Sitzung öffnen
 
 `preview_shelf_photo` verwendet POST `/api/v1/set-locations/part-boxes/shelf/photo`.
 Codex wertet Fotos aus. Die API erhält ausschließlich strukturierte Beobachtungen.
-Pro Fach 1 bis 500 Boxen erfassen, rechts unten beginnen und jeweils nach oben,
-dann im nächsten Stapel links unten weiterzählen. Beispiel für ein Teilfoto
+Pro Fach 1 bis 500 Boxen erfassen. Links unten beginnen und im Stapel nach oben
+zählen, dann beim nächsten Stapel rechts unten fortfahren. Schubladen behalten
+ihre bestehenden Nummern. Beispiel für ein Teilfoto
 
 ```json
 {"location":"2","level":"4","complete":false,"renumber":false,
@@ -120,6 +124,10 @@ dann im nächsten Stapel links unten weiterzählen. Beispiel für ein Teilfoto
   beschreiben den Aufdruck. Unlesbare Kennungen als `null` übergeben. Inhalte
   lassen sich aus einem Etikett allein nicht bestätigen. Abweichungen zwischen
   belegter Box und Foto unter `check_contents` vor Übernahme klären.
+- Je physischer Box genau eine Beobachtung. Für mehrere Nummern dürfen
+  `part_num` und `label_part` jeweils eine Liste wie in der Fachvorschau enthalten.
+  Die Reihenfolge spielt beim Vergleich keine Rolle. Bei unvollständiger Zuordnung
+  `part_num: null` melden. `check_contents[].observed` übernimmt die Eingabeform von `part_num`.
 - Nur bei vollständigem Blick auf alle Boxen `complete=true` setzen. Bei Ausschnitten,
   unklarer Zuordnung oder ungeklärter Nachdruckgröße gibt es keinen ausführbaren Plan.
   Dann `issues` und `current` prüfen. Nur `renumber=true` nummeriert ab 1 neu.
@@ -128,6 +136,8 @@ dann im nächsten Stapel links unten weiterzählen. Beispiel für ein Teilfoto
   bleiben ohne neuen Auftrag. `reprints` nennt die Gründe je Box und das Format.
   `size` nach der Boxfront einschätzen. `small` verwendet Avery 3657 (48,5 × 25,4 mm),
   `large` Avery 3474 (70 × 37 mm). Im Zweifel `unknown` verwenden.
+- Für blaue Sichtlagerboxen auch bei großer Front `small` wählen. In die
+  Etikettenhalter passen nur die kleinen Aufkleber.
 - Änderungen einschließlich entfallender Fundorte und Druckvormerkungen zeigen.
   Erst nach Bestätigung mit `apply_shelf_reorganization` übernehmen. Mengen bleiben
   erhalten. Bereits bestehende Vormerkungen für weiter genutzte Adressen bleiben

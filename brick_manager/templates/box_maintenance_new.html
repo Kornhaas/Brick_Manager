@@ -12,15 +12,17 @@
         <section id="marked-labels" class="card shadow-sm mb-4" aria-labelledby="marked-label-title">
             <div class="card-body">
                 <h2 class="h4 mb-1" id="marked-label-title">Zum Neudruck vorgemerkt</h2>
-                <p class="text-muted mb-2">Vormerkungen bleiben bis zur erfolgreichen Druckbestätigung erhalten.</p>
+                <p class="text-muted mb-2">Eine PDF enthält genau einen vollen Bogen. Feste Größen haben Vorrang. Freie Plätze werden mit Vormerkungen ohne feste Größe gefüllt.</p>
                 <p id="marked-label-status" class="mb-2" role="status" aria-live="polite">Vormerkungen werden geladen …</p>
-                <ul id="marked-label-list" class="list-group list-group-flush mb-3"></ul>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" id="marked-label-refresh" class="btn btn-outline-secondary">Neu laden</button>
-                    <button type="button" id="marked-label-download" class="btn btn-primary" disabled>Vorgemerkte drucken · PDF</button>
+                    <button type="button" id="marked-label-large" class="btn btn-primary" disabled>Groß drucken · PDF</button>
+                    <button type="button" id="marked-label-small" class="btn btn-primary" disabled>Klein drucken · PDF</button>
                     <button type="button" id="marked-label-confirm" class="btn btn-success" disabled>Druck bestätigen</button>
+                    <button type="button" id="marked-label-cancel" class="btn btn-outline-secondary" hidden>Ohne Bestätigung zurück</button>
+                    <button type="button" id="marked-label-refresh" class="btn btn-outline-secondary">Neu laden</button>
                 </div>
-                <p class="form-text mb-0 mt-2">Format, Startposition und Druckversatz werden aus dem Etikettendruck unten übernommen.</p>
+                <p class="form-text mt-2">Einen ganzen Bogen einlegen. Der Druck beginnt auf Platz 1 mit dem unten eingestellten Druckversatz. Erst nach erfolgreichem Druck bestätigen.</p>
+                <ul id="marked-label-list" class="list-group list-group-flush mb-0"></ul>
             </div>
         </section>
 
@@ -282,6 +284,6 @@
     </div>
 {% endblock %}
 {% block page_scripts %}
-<script src="{{ url_for('static', filename='js/label_marks.js', v='2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/label_marks.js', v='3') }}" defer></script>
 <script src="{{ url_for('static', filename='js/box_maintenance_new.js') }}"></script>
 {% endblock %}

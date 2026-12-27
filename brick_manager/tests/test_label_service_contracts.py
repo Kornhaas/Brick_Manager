@@ -178,7 +178,10 @@ def test_label_category_summarizes_mixed_boxes():
 
 @pytest.mark.parametrize("item_count", [1, 6, 7])
 @pytest.mark.parametrize("image_size", [(100, 200), (400, 50)])
-def test_avery_label_layout_keeps_content_clear_of_cut_edges(item_count, image_size):
+@pytest.mark.parametrize("compact", [False, True])
+def test_avery_label_layout_keeps_content_clear_of_cut_edges(
+    item_count, image_size, compact
+):
     class PdfRecorder:
         def __init__(self):
             self.font_size = None
@@ -217,37 +220,50 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(item_count, image_s
     name = "Large articulated construction vehicle upper chassis assembly"
     item_image = Image.new("RGB", image_size)
     with patch("services.label_service.download_image", return_value=item_image):
-        label_service._draw_avery_3474_label(
+        draw = (
+            label_service._draw_avery_3657_label
+            if compact
+            else label_service._draw_avery_3474_label
+        )
+        draw(
             pdf,
             {
                 "box": "7",
+                "level": "3",
                 "items": [
                     {
                         "name": name,
-                        "part_num": "3001",
+                        "part_num": str(3001 + i),
                         "category": "Bricks",
                         "img_url": "part-image",
                     }
-                ]
-                * item_count,
+                    for i in range(item_count)
+                ],
             },
             0,
             0,
         )
 
     category = "Bricks (+1)" if item_count > 6 else "Bricks"
-    name_lines = [
-        entry for entry in pdf.text if entry[0] not in {"3001", category, "7"}
-    ]
-    assert len(name_lines) == 2 * min(item_count, 6)
-    assert all(entry[3] >= 6 for entry in name_lines)
-    assert category in [entry[0] for entry in pdf.text]
+    texts = [entry[0] for entry in pdf.text]
+    assert category in texts and "3/7" in texts
+    assert all(str(3001 + i) in texts for i in range(min(item_count, 6)))
+    if item_count == 1:
+        assert 4 <= len(texts) <= 6
+        assert texts[-3:] == ["3001", "3/7", category]
+        assert all(a[2] > b[2] for a, b in zip(pdf.text, pdf.text[1:], strict=False))
+        left, bottom, right, top = pdf.images[0]
+        assert max(right - left, top - bottom) >= 20 * label_service.mm
     assert len(pdf.images) == min(item_count, 6)
+    assert next(t[3] for t in pdf.text if t[0] == "3/7") <= 9
+    assert pdf.text[0][2] > next(t[2] for t in pdf.text if t[0] == "3001")
+    assert pdf.text[-1][0] == category
+    x_min, y_min, x_max, y_max = (2.5, 2.5, 46, 22.9) if compact else (5, 8, 65, 29)
     for left, bottom, right, top in pdf.bounds:
-        assert left >= 5 * label_service.mm - 0.01
-        assert bottom >= 8 * label_service.mm - 0.01
-        assert right <= 65 * label_service.mm + 0.01
-        assert top <= 29 * label_service.mm + 0.01
+        assert left >= x_min * label_service.mm - 0.01
+        assert bottom >= y_min * label_service.mm - 0.01
+        assert right <= x_max * label_service.mm + 0.01
+        assert top <= y_max * label_service.mm + 0.01
     for text, x, y, size in pdf.text:
         width = stringWidth(text, "Helvetica", size)
         ascent, descent = getAscentDescent("Helvetica", size)
@@ -301,6 +317,21 @@ def test_avery_3657_cut_lines_are_generated():
             [{"location": "A", "level": "1", "box": "7", "items": []}],
             horizontal_offset_mm=10.1,
         )
+
+
+def test_compact_shared_label_lists_distinct_numbers_once():
+    pdf = Mock()
+    items = [{"part_num": n} for n in ("10884", "30239", "10884")]
+    label_service._draw_avery_3657_label(
+        pdf, {"level": "2", "box": "8", "items": items}, 0, 0
+    )
+    assert [call.args[2] for call in pdf.drawCentredString.call_args_list] == [
+        "10884",
+        "30239",
+        "2/8",
+        label_service._label_category(items),
+    ]
+    pdf.circle.assert_not_called()
 
 
 def test_avery_3657_pdf_draws_the_first_part_image():

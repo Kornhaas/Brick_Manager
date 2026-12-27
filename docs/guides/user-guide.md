@@ -172,10 +172,25 @@ Die [Lageranleitung](warehouse.md) beschreibt den passenden Einstieg je Aufgabe.
 Die Boxpflege bietet zwei A4-Formate: Avery 3474 mit 24 Etiketten zu 70 × 37 mm
 und Avery Zweckform 3657 mit 40 Etiketten zu 48,5 × 25,4 mm. Das Format vor
 dem Herunterladen auswählen; Startposition, freie Plätze, Sammelauswahl und die
-Kalibrierlinien passen sich daran an. Die kompakte Variante zeigt ein Bild des
-ersten Inhalts, dessen Teilenummer, eine Inhaltszusammenfassung und die Boxnummer.
-Bei mehreren Inhalten weist `(+n)` auf weitere Positionen hin. Immer in 100 % /
+Kalibrierlinien passen sich daran an. Für blaue Sichtlagerboxen immer 3657 wählen.
+Die PDF-Vorlage zeigt **Fach/Box** in Dunkelblau, etwa **3/1**.
+Ohne Fach erscheint die Boxnummer allein. Bei einem Teil steht das große Bild
+links. Rechts folgen von oben nach unten Teilename, fett gesetzte Teilenummer,
+kleinere Fach-/Boxangabe und Kategorie. Bei mehreren Teilen stehen bis zu sechs
+Spalten mit Titel, Nummer und Bild über der gemeinsamen Fußzeile. Lange Titel
+werden bei Platzmangel gekürzt. Die kleine Vorlage
+fasst gleiche Teilenummern zusammen. `(+n)` weist auf weitere Positionen hin.
+Immer in 100 % /
 tatsächlicher Größe und ohne automatische Seitenskalierung drucken.
+
+Unter **Zum Neudruck vorgemerkt** erzeugt **Groß drucken** genau einen Bogen mit
+24 Etiketten und **Klein drucken** einen mit 40. Reichen die Aufträge noch nicht,
+zeigt der Knopf, wie viele fehlen. Zuerst werden Aufträge mit fester Größe
+berücksichtigt, dann solche mit freier Größe. Immer einen ganzen Bogen einlegen.
+Der Druck beginnt auf Platz 1, der Druckversatz bleibt wirksam.
+**Druck bestätigen** entfernt nur die Aufträge dieses Bogens. Danach kann der
+nächste volle Bogen erstellt werden. Bei einem Fehldruck **Ohne Bestätigung zurück**
+wählen. Die manuelle Etikettenauswahl unten erlaubt weiterhin andere Startpositionen.
 
 Die Boxpflege bündelt den Etikettendruck und vorgemerkte Neudrucke in gleich
 breiten Karten. Die Tabelle bleibt innerhalb der zentrierten Arbeitsfläche

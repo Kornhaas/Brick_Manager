@@ -45,6 +45,10 @@ Ressourcen und Komponenten gemäß [UI-Konzept](ui-design-system.md).
 
 Der Desktop-Client und der Zugang für Lagerplätze verwenden getrennte Bearer-Keys unter `/api/v1`. Der lokale MCP-Adapter nutzt den Lagerplatz-Blueprint auch für die Inventarauskunft pro Box. Die darin registrierten Teileboxrouten erben dessen Zugriffskontrolle. Die Absicherung der UI-Routen erfolgt beim Deployment über die Netzwerk- und Zugriffsregeln. [Lagerplatz-API und MCP](../guides/set-location-api.md)
 
+Bei der Fachkorrektur übermittelt der MCP-Adapter einen Eintrag je Box. Der Dienst
+`shelf_reorganization` prüft die Zuordnung je Teilenummer und plant Druckaufträge je Box.
+Die Lagerzeilen behalten ihre individuellen Mengen und Farben.
+
 ## Persistenz und Ownership
 
 Die dateibasierte [Quellen- und Wissensbibliothek](../reference/shared-library.md) wird mit dem

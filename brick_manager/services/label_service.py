@@ -18,11 +18,11 @@ from pathlib import Path
 
 import requests
 from config import Config
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase.pdfmetrics import getAscent, getDescent, stringWidth
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 from werkzeug.utils import secure_filename
 
@@ -108,18 +108,23 @@ def download_image(img_url):
 
 
 def _draw_fitted_text(
-    pdf, text, x_position, y_position, max_width, max_size=9, min_size=5
+    pdf,
+    text,
+    x_position,
+    y_position,
+    max_width,
+    max_size=9,
+    min_size=5,
+    font="Helvetica",
 ):
     """Draw one line, shrinking and truncating it to the available width."""
     value = str(text or "")
     font_size = max_size
-    while (
-        font_size > min_size and stringWidth(value, "Helvetica", font_size) > max_width
-    ):
+    while font_size > min_size and stringWidth(value, font, font_size) > max_width:
         font_size -= 0.5
-    while value and stringWidth(value, "Helvetica", font_size) > max_width:
+    while value and stringWidth(value, font, font_size) > max_width:
         value = value[:-2].rstrip() + "…"
-    pdf.setFont("Helvetica", font_size)
+    pdf.setFont(font, font_size)
     pdf.drawCentredString(x_position, y_position, value)
 
 
@@ -205,160 +210,157 @@ def _label_category(items):
     return f"Mixed ({len(categories)} categories)"
 
 
-def _draw_avery_3474_label(pdf, box_info, x_position, y_position):
-    """Draw one 70 x 37 mm storage-box label into an existing PDF canvas."""
-    padding = 5 * mm
-    vertical_padding = 8 * mm
-    items = box_info.get("items", [])
-    visible_items = items[:6]
-    item_width = (AVERY_3474_LABEL_WIDTH - 2 * padding) / max(len(visible_items), 1)
-    image_height = 7.5 * mm
-    image_y = y_position + 14.5 * mm
+def _address(box_info):
+    level = str(box_info.get("level") or "").strip()
+    box = str(box_info.get("box") or "?")
+    return f"{level}/{box}" if level else box
 
-    for index, item in enumerate(visible_items):
-        center_x = x_position + padding + item_width * (index + 0.5)
-        name_lines, name_size = _wrap_label_name(
-            item.get("name", ""),
-            item_width - 1 * mm,
-        )
-        name_y = (
-            y_position
-            + AVERY_3474_LABEL_HEIGHT
-            - vertical_padding
-            - getAscent("Helvetica", name_size)
-        )
-        for line_index, line in enumerate(name_lines):
-            pdf.setFont("Helvetica", name_size)
-            pdf.drawCentredString(center_x, name_y - line_index * 3.2 * mm, line)
-        # Use the source URL directly here. Calling the app's own cache URL while
-        # generating a response can deadlock a single-worker deployment.
-        item_image = download_image(item.get("img_url"))
-        if item_image:
-            image, draw_width, draw_height = _prepare_pdf_image(
-                item_image, item_width * 0.9, image_height
-            )
-            pdf.drawImage(
-                ImageReader(image),
-                center_x - draw_width / 2,
-                image_y + (image_height - draw_height) / 2,
-                width=draw_width,
-                height=draw_height,
-                mask="auto",
-                preserveAspectRatio=True,
-            )
-        _draw_fitted_text(
-            pdf,
-            item.get("part_num", "Unknown"),
-            center_x,
-            y_position + 12.25 * mm,
-            item_width - 1 * mm,
-            max_size=8,
-        )
 
-    category = _label_category(items)
-    if len(items) > len(visible_items):
-        category += f" (+{len(items) - len(visible_items)})"
-    circle_radius = 3 * mm
-    # Keep the circle's stroke inside the same safe area as the text and images.
-    circle_x = x_position + AVERY_3474_LABEL_WIDTH - padding - circle_radius - 0.25 * mm
-    circle_y = y_position + vertical_padding + circle_radius + 0.25 * mm
-    category_left = x_position + padding
-    category_right = circle_x - circle_radius - 2 * mm
-    pdf.setFillColorRGB(0, 0.55, 0.85)
+def _draw_part_image(pdf, item, x, y, width, height):
+    source = download_image(item.get("img_url"))
+    if source is None:
+        return False
+    # Ignore transparent and near-white catalog margins when fitting the part.
+    rgba = source.convert("RGBA")
+    white = Image.new("RGB", rgba.size, "white")
+    background = white.copy()
+    white.paste(rgba, mask=rgba.getchannel("A"))
+    bounds = (
+        ImageChops.difference(white, background)
+        .convert("L")
+        .point([0] * 9 + [255] * 247)
+        .getbbox()
+    )
+    if bounds:
+        rgba = rgba.crop(bounds)
+    image, w, h = _prepare_pdf_image(rgba, width, height)
+    pdf.drawImage(
+        ImageReader(image),
+        x + (width - w) / 2,
+        y + (height - h) / 2,
+        width=w,
+        height=h,
+        mask="auto",
+        preserveAspectRatio=True,
+    )
+    return True
+
+
+def _draw_address(pdf, box_info, center, baseline, width, size):
+    pdf.setFillColorRGB(0.04, 0.19, 0.36)
     _draw_fitted_text(
         pdf,
-        category,
-        (category_left + category_right) / 2,
-        y_position + vertical_padding + 1 * mm,
-        category_right - category_left,
-        max_size=9,
+        _address(box_info),
+        center,
+        baseline,
+        width,
+        max_size=size,
+        font="Helvetica-Bold",
     )
     pdf.setFillColorRGB(0, 0, 0)
 
-    pdf.setFillColorRGB(1, 0.85, 0.45)
-    pdf.circle(circle_x, circle_y, circle_radius, fill=1, stroke=1)
-    pdf.setFillColorRGB(0, 0, 0)
+
+def _draw_box_contents(pdf, box_info, x, y, width, height, *, compact):
+    items = box_info.get("items", [])
+    if compact:
+        # Keep the first image for each distinct part across color rows.
+        distinct = {}
+        for item in items:
+            distinct.setdefault(item.get("part_num"), item)
+        items = list(distinct.values())
+    category = _label_category(items)
+    if len(items) <= 1:
+        item = items[0] if items else {}
+        image_width = width * 0.54
+        illustrated = _draw_part_image(pdf, item, x, y, image_width, height)
+        text_width = width - image_width - mm if illustrated else width
+        center = x + width - text_width / 2
+        lines, size = _wrap_label_name(
+            item.get("name", ""), text_width, max_lines=3, max_size=8, min_size=6
+        )
+        for i, line in enumerate(lines):
+            pdf.setFont("Helvetica", size)
+            pdf.drawCentredString(center, y + height - (2.3 + i * 2.8) * mm, line)
+        _draw_fitted_text(
+            pdf,
+            item.get("part_num", ""),
+            center,
+            y + 9 * mm,
+            text_width,
+            max_size=10,
+            font="Helvetica-Bold",
+        )
+        _draw_address(pdf, box_info, center, y + 4.7 * mm, text_width, 9)
+        _draw_fitted_text(pdf, category, center, y + 0.7 * mm, text_width, max_size=7)
+        return
+
+    visible = items[:6]
+    if len(items) > len(visible):
+        category += f" (+{len(items) - len(visible)})"
+    column = width / len(visible)
+    for i, item in enumerate(visible):
+        left = x + i * column
+        center = left + column / 2
+        lines, size = _wrap_label_name(
+            item.get("name", ""), column - mm, max_lines=2, max_size=7, min_size=5
+        )
+        for j, line in enumerate(lines):
+            pdf.setFont("Helvetica", size)
+            pdf.drawCentredString(center, y + height - (2 + j * 2.4) * mm, line)
+        _draw_fitted_text(
+            pdf,
+            item.get("part_num", ""),
+            center,
+            y + height - 7.6 * mm,
+            column - 0.5 * mm,
+            max_size=9,
+            min_size=4,
+            font="Helvetica-Bold",
+        )
+        _draw_part_image(
+            pdf,
+            item,
+            left + 0.4 * mm,
+            y + 3.8 * mm,
+            column - 0.8 * mm,
+            height - 12.4 * mm,
+        )
+    address_width = 12 * mm
+    _draw_address(
+        pdf, box_info, x + width - address_width / 2, y + mm, address_width, 9
+    )
     _draw_fitted_text(
         pdf,
-        box_info.get("box", "?"),
-        circle_x,
-        circle_y - (getAscent("Helvetica", 10) + getDescent("Helvetica", 10)) / 2,
-        5 * mm,
-        max_size=10,
+        category,
+        x + (width - address_width) / 2,
+        y + mm,
+        width - address_width - mm,
+        max_size=8,
+    )
+
+
+def _draw_avery_3474_label(pdf, box_info, x_position, y_position):
+    """Keep 5 mm side and 8 mm vertical safety margins on the edge-to-edge sheet."""
+    _draw_box_contents(
+        pdf,
+        box_info,
+        x_position + 5 * mm,
+        y_position + 8 * mm,
+        AVERY_3474_LABEL_WIDTH - 10 * mm,
+        AVERY_3474_LABEL_HEIGHT - 16 * mm,
+        compact=False,
     )
 
 
 def _draw_avery_3657_label(pdf, box_info, x_position, y_position):
-    """Draw the compact 48.5 x 25.4 mm Avery Zweckform 3657 label."""
-    padding = 2.5 * mm
-    items = box_info.get("items", [])
-    circle_radius = 3.5 * mm
-    circle_x = x_position + AVERY_3657_LABEL_WIDTH - padding - circle_radius
-    circle_y = y_position + AVERY_3657_LABEL_HEIGHT / 2
-    text_right = circle_x - circle_radius - 1.5 * mm
-    image_size = 12 * mm
-    image_x = x_position + padding
-    image_y = y_position + (AVERY_3657_LABEL_HEIGHT - image_size) / 2
-    text_left = image_x + image_size + 1.5 * mm
-    text_width = text_right - text_left
-
-    first_item = items[0] if items else {}
-    item_image = download_image(first_item.get("img_url"))
-    if item_image:
-        image, draw_width, draw_height = _prepare_pdf_image(
-            item_image, image_size, image_size
-        )
-        pdf.drawImage(
-            ImageReader(image),
-            image_x + (image_size - draw_width) / 2,
-            image_y + (image_size - draw_height) / 2,
-            width=draw_width,
-            height=draw_height,
-            mask="auto",
-            preserveAspectRatio=True,
-        )
-    name_lines, name_size = _wrap_label_name(
-        first_item.get("name", "Empty box"),
-        text_width,
-        max_lines=1,
-        max_size=7,
-        min_size=5,
-    )
-    if name_lines:
-        pdf.setFont("Helvetica", name_size)
-        pdf.drawString(text_left, y_position + 17.5 * mm, name_lines[0])
-    _draw_fitted_text(
+    _draw_box_contents(
         pdf,
-        first_item.get("part_num", ""),
-        text_left + text_width / 2,
-        y_position + 11.5 * mm,
-        text_width,
-        max_size=7,
-        min_size=5,
-    )
-    summary = _label_category(items)
-    if len(items) > 1:
-        summary += f" (+{len(items) - 1})"
-    _draw_fitted_text(
-        pdf,
-        summary,
-        text_left + text_width / 2,
-        y_position + 5 * mm,
-        text_width,
-        max_size=6,
-        min_size=4,
-    )
-    pdf.setFillColorRGB(1, 0.85, 0.45)
-    pdf.circle(circle_x, circle_y, circle_radius, fill=1, stroke=1)
-    pdf.setFillColorRGB(0, 0, 0)
-    _draw_fitted_text(
-        pdf,
-        box_info.get("box", "?"),
-        circle_x,
-        circle_y - (getAscent("Helvetica", 10) + getDescent("Helvetica", 10)) / 2,
-        6 * mm,
-        max_size=10,
-        min_size=6,
+        box_info,
+        x_position + 2.5 * mm,
+        y_position + 2.5 * mm,
+        AVERY_3657_LABEL_WIDTH - 5 * mm,
+        AVERY_3657_LABEL_HEIGHT - 5 * mm,
+        compact=True,
     )
 
 
