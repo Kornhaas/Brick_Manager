@@ -2,6 +2,8 @@
 
 from flask import Blueprint, current_app, jsonify, request
 from services import set_location_batch_service as locations
+from services import tower_reconciliation_service
+from services.set_box_info_service import set_box_info
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import BadRequest
 
@@ -78,3 +80,20 @@ def preview_set_locations():
 def apply_set_locations():
     body = _payload("plan_id", "confirmed")
     return jsonify(locations.apply(body["plan_id"], body["confirmed"]))
+
+
+@set_location_api_bp.post("/reconcile")
+def reconcile_set_tower():
+    if request.args:
+        raise BadRequest("Unexpected query parameters")
+    body = _payload("tower", "observations")
+    return jsonify(
+        tower_reconciliation_service.reconcile(body["tower"], body["observations"])
+    )
+
+
+@set_location_api_bp.get("/boxes/<int:box_id>")
+def get_set_box_info(box_id):
+    if request.args:
+        raise BadRequest("Unexpected query parameters")
+    return jsonify(set_box_info(box_id))

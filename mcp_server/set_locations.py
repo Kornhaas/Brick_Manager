@@ -30,6 +30,15 @@ class LocationChange(BaseModel):
     set_num: str | None = None
 
 
+class SetBoxObservation(BaseModel):
+    """Gelesenes Etikett an einer Position. Unlesbare Kennungen weglassen."""
+
+    model_config = ConfigDict(extra="forbid")
+    position: Coordinate
+    box_id: BoxId | None = None
+    set_num: str | None = None
+
+
 class PartObservation(BaseModel):
     """Gezählte Stückzahl eines Teils in genau einer Farbe."""
 
@@ -157,6 +166,33 @@ def list_set_locations(
     return request_api(
         "GET", params={k: v for k, v in filters.items() if v is not None}
     )
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def reconcile_set_tower(
+    tower: Coordinate,
+    observations: Annotated[list[SetBoxObservation], Field(max_length=500)],
+) -> CallToolResult:
+    """Vergleicht gelesene Etiketten mit dem Turm. Position 1 ist unten.
+
+    Für eine Belegungsprüfung ohne Etiketten eine leere Liste übergeben.
+    Mehrere Boxen auf einem Platz einzeln melden. Mehrdeutige Treffer
+    und Konflikte mit den betroffenen Boxnummern ausgeben.
+    """
+    return request_api(
+        "POST",
+        "/reconcile",
+        payload={
+            "tower": tower,
+            "observations": [obs.model_dump(exclude_none=True) for obs in observations],
+        },
+    )
+
+
+@server.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+def get_set_box_info(box_id: BoxId) -> CallToolResult:
+    """Liest Lagerplatz, Setstatus und die fehlenden Haupt- und Ersatzteile einer Setbox."""
+    return request_api("GET", f"/boxes/{box_id}")
 
 
 def part_box_address(

@@ -43,7 +43,7 @@ Ressourcen und Komponenten gemäß [UI-Konzept](ui-design-system.md).
 | Präsentation | `brick_manager/templates/`, `brick_manager/static/` | Gemeinsamer Jinja-Rahmen `base.html`, UI-Makros und zentrale Design-Komponenten; Fachansichten mit CSS und Vanilla JavaScript |
 | Tests | `brick_manager/tests/`, `tests/js/` | Flask-/SQLite-Verträge und isolierte JavaScript-Checks |
 
-`app.py` registriert 19 Blueprints. Der Desktop-Client und der Zugang für Set-Lagerplätze verwenden getrennte Bearer-Keys unter `/api/v1`. Der lokale MCP-Adapter ruft ausschließlich den Lagerplatz-Blueprint auf. Die UI-Routen sind nicht automatisch durch diese Keys geschützt; ein öffentliches Deployment braucht eine passende Netzwerk- und Zugriffsabsicherung. [Lagerplatz-API und MCP](../guides/set-location-api.md)
+Der Desktop-Client und der Zugang für Lagerplätze verwenden getrennte Bearer-Keys unter `/api/v1`. Der lokale MCP-Adapter nutzt den Lagerplatz-Blueprint auch für die Inventarauskunft pro Box. Die darin registrierten Teileboxrouten erben dessen Zugriffskontrolle. Die Absicherung der UI-Routen erfolgt beim Deployment über die Netzwerk- und Zugriffsregeln. [Lagerplatz-API und MCP](../guides/set-location-api.md)
 
 ## Persistenz und Ownership
 

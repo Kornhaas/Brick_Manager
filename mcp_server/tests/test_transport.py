@@ -150,6 +150,8 @@ class TestAdapter(unittest.TestCase):
                         set(tools),
                         {
                             "list_set_locations",
+                            "reconcile_set_tower",
+                            "get_set_box_info",
                             "get_part_box_info",
                             "reconcile_part_box",
                             "preview_set_locations",
@@ -162,6 +164,8 @@ class TestAdapter(unittest.TestCase):
                     )
                     for read_tool in (
                         "list_set_locations",
+                        "reconcile_set_tower",
+                        "get_set_box_info",
                         "get_part_box_info",
                         "reconcile_part_box",
                     ):
@@ -230,6 +234,7 @@ class TestAdapter(unittest.TestCase):
                     self.assertEqual(
                         len(api.calls), 5, "Redirect must never be followed."
                     )
+                    self.check_set_box_tools(call, api)
                     self.check_part_box_tools(call, api)
                     for name, suffix, args in [
                         (
@@ -291,6 +296,36 @@ class TestAdapter(unittest.TestCase):
                         process.kill()
                     api.shutdown()
                     thread.join(timeout=3)
+
+    def check_set_box_tools(self, call, api):
+        prefix = "/api/v1/set-locations"
+        observations = [
+            {"position": 4, "box_id": 479},
+            {"position": 4, "box_id": 480, "set_num": "60333-1"},
+            {"position": 5},
+        ]
+        shared = {"position": 4, "box_ids": [479, 480]}
+        api.box_responses[prefix + "/reconcile"] = {"shared_positions": [shared]}
+        result = call("reconcile_set_tower", tower=28, observations=observations)
+        self.assertFalse(result["isError"])
+        self.assertEqual(result["structuredContent"]["shared_positions"], [shared])
+        self.assertEqual(
+            api.calls[-1],
+            (
+                "POST",
+                prefix + "/reconcile",
+                "Bearer test-only-token",
+                {"tower": 28, "observations": observations},
+            ),
+        )
+        missing = {
+            "main": {"quantity": 2, "items": [{"part_num": "3001"}]},
+            "spare": {"quantity": 1, "items": [{"part_num": "3001"}]},
+        }
+        api.box_responses[prefix + "/boxes/7"] = {"box_id": 7, "missing_parts": missing}
+        result = call("get_set_box_info", box_id=7)
+        self.assertEqual(result["structuredContent"]["missing_parts"], missing)
+        self.assertEqual(api.calls[-1][:2], ("GET", prefix + "/boxes/7"))
 
     def check_part_box_tools(self, call, api):
         prefix = "/api/v1/set-locations/part-boxes"
