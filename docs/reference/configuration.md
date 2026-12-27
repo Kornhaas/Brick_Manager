@@ -21,6 +21,10 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 
 Die Desktop-API akzeptiert ausschließlich `Authorization: Bearer <key>`. Sie ist für einen vertrauenswürdigen Client im privaten Netz gedacht. Für nicht-lokale Bereitstellung sind HTTPS, Firewall- und Zugriffsschutz erforderlich.
 
+Der Scanner verwendet denselben Schlüssel für den
+[Boxnummernvorschlag und die Druckvormerkung](../architecture/software-design.md#boxnummer-und-etikett-beim-einlagern).
+Beide Funktionen benötigen den zugehörigen Serverstand.
+
 ## Laufzeitpfade
 
 | Umgebung | Datenbank | Weitere Laufzeitdaten |

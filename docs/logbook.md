@@ -1,5 +1,20 @@
 # Projektlogbuch
 
+## 2026-12-27 – Boxnummer und Etikett im Scanner-Client
+
+Die [Desktop-API](architecture/software-design.md#boxnummer-und-etikett-beim-einlagern)
+schlägt die kleinste freie Boxnummer im gewählten Fach vor. Beim Speichern
+prüft sie einen übernommenen Vorschlag erneut und speichert eine optionale
+Druckvormerkung im selben Vorgang. In der [Lageranleitung](guides/warehouse.md#etiketten-zum-neudruck-vormerken)
+stehen beide Formate und der Weg zur Druckliste. Eine Datenbankmigration ist
+für die zusätzlichen API-Aufrufe nicht erforderlich.
+
+Auf dem Stand von `main` wurden 51 gezielte Server-Tests mit isolierter
+SQLite-Datenbank und der JavaScript-Test zur Formatauswahl ausgeführt. Der
+Qt-Dialog wurde lokal für Vorschlag, Fachwechsel, manuelle Eingabe,
+Etikettenwahl und Ausfall der Abfrage geprüft. Eine Prüfung am laufenden
+Scanner und am Produktivserver steht aus.
+
 ## 2026-12-14 — Setboxen mit Codex umräumen
 
 Die Lagerplatz-API sucht Boxen und bereitet bestätigbare Umzüge vor. Vor und bei

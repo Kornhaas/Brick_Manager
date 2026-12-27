@@ -705,6 +705,13 @@ Controller sind enthalten, alle enthaltenen Pythondateien kompilieren und keine
 Datenbank oder `.env` liegt im Paket. Der lokale Paketbuild prüft keinen
 Multiarch-Container und löst keine CI-Veröffentlichung aus.
 
+## Einlagern aus dem Scanner-Client
+
+`poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py brick_manager/tests/test_client_api_error_contracts.py brick_manager/tests/test_label_reprint_queue.py`
+prüft unter anderem die Nummernsuche über Legacy- und gestapelte physische
+Boxen, eine inzwischen belegte Nummer und die wiederholbare Druckvormerkung
+in beiden Formaten mit isolierter SQLite-Datenbank.
+
 ## BrickLink-Zuordnung
 
 `poetry run pytest --no-cov -q brick_manager/tests/test_client_api.py -k bricklink`

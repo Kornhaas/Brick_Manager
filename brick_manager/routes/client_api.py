@@ -3,10 +3,14 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from flask import Blueprint, current_app, jsonify, request
 from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
 from services.bricklink_lookup import LookupUnavailable, resolve_bricklink
 from services.category_shelves import category_shelves
+from services.label_queue_service import stage_label
+from services.scanner_storage import next_box_number, occupied_box_numbers
 from services.storage_service import content_dict, legacy_guard
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -160,8 +164,57 @@ def update_user_part_quantity(user_part_id: int):
     )
 
 
+@client_api_bp.get("/storage/next-box")
+def suggest_next_box():
+    location = request.args.get("location", "").strip()
+    level = request.args.get("level", "").strip()
+    if not location or not level or len(location) > 200 or len(level) > 200:
+        return jsonify({"error": "Regal und Fach sind erforderlich."}), 400
+    response = jsonify({"box": next_box_number(location, level)})
+    response.cache_control.no_store = True
+    return response
+
+
+@client_api_bp.put("/parts/<part_num>/storage/assignment")
+def assign_scanner_storage(part_num: str):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+    label_format = payload.get("label_format")
+    if label_format not in (None, "avery_3474", "avery_3657"):
+        return jsonify({"error": "Ungültiges Etikettenformat."}), 400
+    require_free = payload.get("require_free", False)
+    if not isinstance(require_free, bool):
+        return jsonify({"error": "require_free must be a boolean"}), 400
+    address = {key: payload.get(key) for key in ("location", "level", "box")}
+    if not all(isinstance(value, str) and value.strip() for value in address.values()):
+        return jsonify({"error": "Regal, Fach und Box sind erforderlich."}), 400
+    if require_free:
+        box = cast(str, address["box"]).strip()
+        if not (
+            box.isascii()
+            and box.isdecimal()
+            and len(box) <= 10
+            and 1 <= int(box) <= 2_147_483_647
+        ):
+            return jsonify({"error": "Ungültige vorgeschlagene Boxnummer."}), 400
+    try:
+        db.session.execute(db.text("BEGIN IMMEDIATE"))
+        result = update_part_storage(
+            part_num, label_format=label_format, require_free=require_free
+        )
+    except SQLAlchemyError:
+        current_app.logger.exception("Scanner storage assignment failed")
+        return jsonify({"error": "Unable to update storage"}), 500
+    finally:
+        db.session.rollback()
+    return result
+
+
 @client_api_bp.put("/parts/<part_num>/storage")
-def update_part_storage(part_num: str):
+def update_part_storage(
+    part_num: str, *, label_format: str | None = None, require_free: bool = False
+):
     """Create or update the selected storage location for a catalog part."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
@@ -194,12 +247,21 @@ def update_part_storage(part_num: str):
         storage = legacy_guard(part_num=part_num, color_id=color_id, exact_color=True)
     except Conflict as error:
         return jsonify({"error": error.description, "warehouse_url": "/warehouse"}), 409
+    address = {key: values[key] for key in ("location", "level", "box")}
+    if require_free and int(address["box"] or "0") in occupied_box_numbers(
+        address["location"],
+        address["level"],
+        exclude_storage_id=storage.id if storage is not None else None,
+    ):
+        return jsonify({"error": "Boxnummer inzwischen belegt."}), 409
     if storage is None:
         storage = PartStorage(part_num=part_num, color_id=color_id)
         db.session.add(storage)
 
     for field, value in values.items():
         setattr(storage, field, value)
+    if label_format is not None:
+        stage_label(address, label_format)
     if not _commit_or_respond():
         return jsonify({"error": "Unable to update storage"}), 500
 

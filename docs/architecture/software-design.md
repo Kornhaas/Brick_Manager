@@ -589,6 +589,24 @@ App-Initialisierung und Schedulerkonfiguration wurden dabei nicht umgebaut.
 Weitere bestätigte Altlasten und ihre noch nicht umgesetzten Prüfungen stehen im
 [Verbesserungsplan](../plans/architecture-usability-improvements.md).
 
+## Boxnummer und Etikett beim Einlagern
+
+`GET /api/v1/storage/next-box?location=4&level=2` liefert beispielsweise
+`{"box":"3"}`. Der Server sucht die kleinste freie positive Nummer in dem
+beschrifteten Fach. Er berücksichtigt bestehende Legacy-Adressen und aktive
+physische Behälter, einschließlich gestapelter Boxen. Der Vorschlag wird
+beim Lesen nicht reserviert.
+
+`PUT /api/v1/parts/{part_num}/storage/assignment` übernimmt die bisherigen
+Lagerortfelder und optional `require_free` und `label_format`. Mit
+`require_free: true` prüft der Server die Nummer unter einer SQLite-Schreibsperre
+erneut und meldet eine inzwischen belegte Nummer mit HTTP 409. Eine optionale
+Vormerkung (`avery_3657` oder `avery_3474`) wird gemeinsam mit dem Fundort
+gespeichert. Wiederholte Speicherung derselben Box im selben Format erzeugt
+keine doppelte Vormerkung. Der bisherige PUT bleibt für manuelle Änderungen
+ohne Druckvormerkung verfügbar. Strukturierte und mehrdeutige Fundorte werden
+weiterhin über die Lagerverwaltung bearbeitet.
+
 ## BrickLink-Nummern im Desktop-Katalog
 
 `GET /api/v1/parts/{part_num}` sucht zuerst exakt im lokalen Rebrickable-Katalog.

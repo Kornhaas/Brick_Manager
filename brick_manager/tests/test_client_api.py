@@ -10,6 +10,9 @@ from models import (
     RebrickableParts,
     RebrickableSets,
     RebrickableThemes,
+    StorageLocation,
+    StoragePlacement,
+    StorageUnit,
     User_Parts,
     User_Set,
     db,
@@ -75,6 +78,97 @@ def part_records(app):
 def test_client_api_requires_bearer_key(client):
     response = client.get("/api/v1/parts/3001")
     assert response.status_code == 401
+
+
+def test_scanner_suggests_first_gap_across_legacy_and_stacked_boxes(
+    client, part_records
+):
+    legacy = part_records["storage"]
+    legacy.location, legacy.level, legacy.box = "4", "2", "01"
+    rack = StorageLocation(kind="rack", label="4")
+    db.session.add(rack)
+    db.session.flush()
+    shelf = StorageLocation(kind="shelf", label="2", parent_id=rack.id)
+    base = StorageUnit(label="2")
+    stacked = StorageUnit(label="4")
+    db.session.add_all([shelf, base, stacked])
+    db.session.flush()
+    db.session.add_all(
+        [
+            StoragePlacement(unit_id=base.id, shelf_id=shelf.id),
+            StoragePlacement(
+                unit_id=stacked.id, support_unit_id=base.id, relation_kind="stacked"
+            ),
+        ]
+    )
+    db.session.commit()
+
+    url = "/api/v1/storage/next-box"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=HEADERS).status_code == 400
+    assert client.get(f"{url}?location=4&level=1", headers=HEADERS).json == {"box": "1"}
+    response = client.get(f"{url}?location=4&level=2", headers=HEADERS)
+    assert response.json == {"box": "3"}
+    assert response.cache_control.no_store
+
+    # Filling the gap must also skip the stacked box on the next lookup.
+    legacy.box = "3"
+    db.session.add(
+        PartStorage(part_num=legacy.part_num, location="4", level="2", box="1")
+    )
+    db.session.commit()
+    assert client.get(f"{url}?location=4&level=2", headers=HEADERS).json == {"box": "5"}
+
+
+@pytest.mark.parametrize("label_format", ["avery_3657", "avery_3474"])
+def test_scanner_assignment_marks_selected_format_and_is_retryable(
+    client, part_records, label_format
+):
+    from services.label_queue_service import marks
+
+    url = "/api/v1/parts/3001/storage/assignment"
+    payload = dict(
+        color_id=5,
+        location="4",
+        level="2",
+        box="1",
+        notes="",
+        require_free=True,
+        label_format=label_format,
+    )
+    assert client.put(url, json=payload).status_code == 401
+    assert client.put(url, headers=HEADERS, json=payload).status_code == 200
+    [mark] = marks()
+    assert mark["target"] == {"location": "4", "level": "2", "box": "1"}
+    assert mark["label_format"] == label_format
+    assert mark["error"] is None
+    assert client.put(url, headers=HEADERS, json=payload).status_code == 200
+    assert marks() == [mark]
+    assert not part_records["storage"].label_printed
+
+
+def test_scanner_assignment_rejects_stale_suggestion_without_saving(
+    client, part_records
+):
+    from services.label_queue_service import marks
+
+    db.session.add(PartStorage(part_num="3001", location="4", level="2", box="01"))
+    db.session.commit()
+    response = client.put(
+        "/api/v1/parts/3001/storage/assignment",
+        headers=HEADERS,
+        json=dict(
+            color_id=5,
+            location="4",
+            level="2",
+            box="1",
+            require_free=True,
+            label_format="avery_3657",
+        ),
+    )
+    assert response.status_code == 409
+    assert part_records["storage"].box == "B-07"
+    assert not marks()
 
 
 def test_client_api_rejects_wrong_key(client):
