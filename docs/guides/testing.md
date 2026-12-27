@@ -719,3 +719,12 @@ prüft den Offline-Fall 18929c02, lokale Priorität, Authentifizierung, eindeuti
 und unsichere Treffer sowie API-Ausfälle mit simulierten HTTP-Antworten.
 
 Der Routentest `test_category_shelves_rank_distinct_other_parts` prüft die leere Liste, eindeutige Teilenummern, die Kategoriegrenze, Mengenfilter und die Reihenfolge der drei Kategoriefächer.
+
+
+## Trivy-Protokoll
+
+`poetry run pytest brick_manager/tests/test_release_gate.py` prüft die Bindung an
+das gebaute Image, die verpflichtende Prüfung und die Ausgabe mit und ohne
+Korrekturversion. Einen vorhandenen Bericht mit
+`python scripts/trivy_report.py trivy-results.sarif` auswerten. Der Scanner
+entscheidet über den Erfolg des Jobs, die Anzeige wertet nur dessen Bericht aus.

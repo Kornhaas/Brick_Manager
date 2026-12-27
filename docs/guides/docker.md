@@ -205,7 +205,13 @@ docker build --pull --no-cache-filter runtime -t brick-manager:review .
 ```
 
 Trivy behandelt alle Schweregrade einschließlich noch nicht behebbarer Befunde
-als Workflowfehler. Der SARIF-Bericht wird auch im Fehlerfall hochgeladen.
+als Workflowfehler. Der Scan prüft das gerade veröffentlichte Image anhand
+seines Digests. Auch nach einem Fehler zeigt der folgende Schritt die Paketbefunde
+aus dem SARIF-Bericht mit Schweregrad, Kennung, Paket, installierter Version und
+verfügbarer Korrektur. `no fix listed` bedeutet, dass Trivy keine korrigierte
+Version angibt. Andere Treffer erscheinen ohne Fundtext, damit Geheimnisse nicht
+im Jobprotokoll stehen. GitHub erhält weiterhin den vollständigen SARIF-Bericht.
+Bei fehlender Datei die Fehlermeldung im vorangegangenen Scan-Schritt prüfen.
 Der Scan findet derzeit **nach** dem Registry-Push statt: Er verhindert eine
 erfolgreiche Pipeline/Bereitstellungsmitteilung, aber nicht die vorangehende
 Image-Veröffentlichung. Ein Scan vor der Veröffentlichung ist ein weiterer
