@@ -235,3 +235,15 @@ aus dem Brick-Control-Center-Verzeichnis ergänzen. Nur den Dienst
 `bricks-manager` aktualisieren und Health sowie einen PDF-Download prüfen.
 Für eine Rückkehr zum vorherigen Layout nur das letzte Override weglassen.
 Die Druckwarteschlange bleibt im Datenbankvolume erhalten.
+
+### Farbige Teileboxetiketten auf PlexServer
+
+Das Image `brick-manager-instructions:farbetiketten-5e5ea68` baut auf
+`brick-manager-instructions:nextbox-874c088` auf und übernimmt die vier
+Etikettenmodule aus Commit `5e5ea68` unter Beibehaltung der lokalen
+Scanner-Erweiterung. Das Compose-Projekt verwendet die bisherige Dateiliste
+mit `farbetiketten-5e5ea68/local.yml` als letztem Override im
+Brick-Control-Center-Verzeichnis. Zur Kontrolle nach der Umschaltung einen
+kleinen Bogen über die Boxpflege herunterladen und die vollständige Adresse
+prüfen. Für einen Rollback das vorherige Profil aus `previous-profile.yml`
+wiederherstellen und den Dienst mit der vorherigen Compose-Dateiliste starten.
