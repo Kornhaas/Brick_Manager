@@ -171,3 +171,7 @@ Die Desktop-Teileauskunft ermittelt Kategoriefächer lesend aus Katalog und Lage
 Der Scanner liest freie Boxnummern über die Desktop-API. Einlagerung und
 Druckvormerkung speichert der Server gemeinsam in SQLite. Die Boxpflege liest
 dieselbe Druckwarteschlange. [API-Vertrag](software-design.md#boxnummer-und-etikett-beim-einlagern)
+
+Die Teiledetail-API liefert dem Scanner die lokal importierte Teilefamilie.
+Der Client wählt den Lagervorschlag und speichert die Entscheidung zur
+separaten Lagerung je Variante auf diesem Rechner. [Softwaredesign](software-design.md#teilefamilien-im-scanner)

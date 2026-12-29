@@ -175,3 +175,12 @@ herunterladen. Fehlgeschlagene Downloads erhalten alle Häkchen. Einzelne
 Vormerkungen können ohne Druckbestätigung entfernt werden, auch wenn ihr
 ursprünglicher Fundort inzwischen nicht mehr existiert. Die bisherigen manuellen
 Druckauswahlen bleiben nutzbar und bestätigen keine separate Vormerkung.
+
+### Gemeinsame Variantenbox im Scanner
+
+Der Scanner verwendet für Erkennungen mit Suffix die vorhandene numerische
+Basisnummer. Formvarianten mit anderen Nummern können ebenfalls eine gemeinsame
+Box haben. Der Ergebnisbereich zeigt die Lagernummer und die zugehörige Adresse.
+Mit **Variante separat lagern** lässt sich je Variante auf eine eigene Box
+umschalten, mit **Wieder mit Teil … lagern** zurück. Erst das Speichern im
+Lagerortdialog schreibt die Adresse und merkt das gewählte Etikett vor.

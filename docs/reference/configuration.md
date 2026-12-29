@@ -172,3 +172,7 @@ Verbindungs- und Lesetimeout. Ohne Token oder mit dem Vorgabewert `test-token`
 funktionieren lokale Treffer und hinterlegte Offline-Zuordnungen weiterhin.
 
 Die authentifizierte Desktop-Teileauskunft liefert Fachvorschläge über den vorhandenen Client-Schlüssel. Weitere Einstellungen sind dafür nicht erforderlich.
+
+Für Teilefamilien nutzt die Desktop-API den vorhandenen Katalogimport,
+den vorhandenen Client-Schlüssel und dieselbe Scanner-Zuweisung.
+[API-Felder für Teilefamilien](../architecture/software-design.md#teilefamilien-im-scanner)

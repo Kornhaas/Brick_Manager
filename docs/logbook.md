@@ -2168,3 +2168,16 @@ und ein Deployment waren nicht Teil der Prüfung.
 Im Gesamtlauf bestanden 1115 Tests, einer wurde übersprungen. Drei
 Release-Tests scheiterten beim Lesen der Workflow-Datei mit der Windows-
 Standardkodierung. Alle drei bestanden im separaten UTF-8-Lauf.
+
+## 2026-12-29 – Gemeinsame Boxen für Nummernvarianten und verwandte Formen
+
+Der Scanner verwendet die numerische Basis als gemeinsame Lagernummer und kann
+verwandte Form- und Alternativteile in einer eindeutigen Familienbox anzeigen.
+Die getrennte Lagerung ist explizit wählbar. Im lokalen Katalog haben 62712
+und 92013 denselben Katalogbezug zu 57910, mit 67696 als Alternative. Eine
+direkte Nachfolgerichtung ist darin nicht hinterlegt. Geprüft mit lesendem
+SQLite-Abgleich, 29 isolierten Server-Vertragstests und 154 Clienttests
+(Qt offscreen, ohne lokale AlienPC-Kopien). Der Server-Gesamtlauf hatte
+1117 bestandene Tests und einen Skip. Drei Release-Tests mit Windows-
+Dekodierfehler bestanden beim erneuten Lauf mit UTF-8. Kein Deployment und kein
+Produktivschreibzugriff. [Bedienung](guides/warehouse.md#gemeinsame-variantenbox-im-scanner)

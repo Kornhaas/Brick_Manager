@@ -638,3 +638,17 @@ Rot, Hellgrün oder Orange. Fehlen Inventarbilder, dient das Stammbild als
 Ersatz. Diese Auswahl betrifft die Darstellung. Die Farbe der Bestandszeile
 bleibt erhalten. Die gemeinsame Adressformatierung für PDF und Einzelbild
 steht in `label_service.py`.
+
+### Teilefamilien im Scanner
+
+Die Teiledetailantwort enthält `storage_family` mit Teilenummer, Name,
+Lagerbelegung (`stored`) und Katalogwurzel (`root`). Eine rekursive Abfrage
+verfolgt A- und M-Beziehungen in beiden Richtungen. Gemeinsame Vorfahren
+verbinden Geschwister. Die Beziehung beschreibt eine Teilefamilie und enthält
+keine zeitliche Nachfolgerichtung. Der Client trennt Lagernummer und erkannte
+Identität. Die Wahl der separaten Lagerung liegt in seinen lokalen Einstellungen.
+
+Das optionale Feld `register_variant_name` der Scanner-Zuweisung legt beim
+ausdrücklichen separaten Speichern eine fehlende Variantenkennung mit der
+Kategorie ihrer vorhandenen numerischen Basis an. Variantenanlage, Boxzuweisung
+und optionale Druckvormerkung gehören zur selben Transaktion.

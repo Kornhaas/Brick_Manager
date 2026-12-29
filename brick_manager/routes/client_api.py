@@ -10,7 +10,12 @@ from models import PartStorage, RebrickableParts, User_Parts, User_Set, db
 from services.bricklink_lookup import LookupUnavailable, resolve_bricklink
 from services.category_shelves import category_shelves
 from services.label_queue_service import stage_label
-from services.scanner_storage import next_box_number, occupied_box_numbers
+from services.scanner_storage import (
+    next_box_number,
+    occupied_box_numbers,
+    register_scanner_variant,
+    storage_family,
+)
 from services.storage_service import content_dict, legacy_guard
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
@@ -50,6 +55,7 @@ def get_part(part_num: str):
             "name": part.name,
             "part_cat_id": part.part_cat_id,
             "category_name": part.category.name if part.category else None,
+            "storage_family": storage_family(part.part_num),
             "category_shelves": category_shelves(part) if part.category else [],
             "part_material": part.part_material,
             "part_img_url": part.part_img_url,
@@ -200,6 +206,8 @@ def assign_scanner_storage(part_num: str):
             return jsonify({"error": "Ungültige vorgeschlagene Boxnummer."}), 400
     try:
         db.session.execute(db.text("BEGIN IMMEDIATE"))
+        if "register_variant_name" in payload:
+            register_scanner_variant(part_num, payload["register_variant_name"])
         result = update_part_storage(
             part_num, label_format=label_format, require_free=require_free
         )

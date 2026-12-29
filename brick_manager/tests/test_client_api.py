@@ -7,6 +7,7 @@ from models import (
     PartStorage,
     RebrickableColors,
     RebrickablePartCategories,
+    RebrickablePartRelationships,
     RebrickableParts,
     RebrickableSets,
     RebrickableThemes,
@@ -381,3 +382,48 @@ def test_category_shelves_rank_distinct_other_parts(client, part_records):
         {"location": "1", "level": "2", "part_count": 1},
         {"location": "2", "level": "2", "part_count": 1},
     ]
+
+
+def test_related_boxes_include_siblings_and_alternates_only(client, part_records):
+    root, old, newer, alt, printed = "57910", "62712", "92013", "67696", "3001"
+    for number in (root, old, newer, alt):
+        db.session.add(
+            RebrickableParts(
+                part_num=number,
+                name=number,
+                part_cat_id=part_records["part"].part_cat_id,
+            )
+        )
+    db.session.flush()
+    for kind, child in (("M", old), ("M", newer), ("A", alt), ("P", printed)):
+        db.session.add(
+            RebrickablePartRelationships(
+                rel_type=kind, parent_part_num=root, child_part_num=child
+            )
+        )
+    db.session.add(PartStorage(part_num=newer, location="8", level="3", box="51"))
+    db.session.commit()
+    family = client.get(f"/api/v1/parts/{old}", headers=HEADERS).json["storage_family"]
+    assert {row["part_num"] for row in family} == {root, old, newer, alt}
+    assert [row["part_num"] for row in family if row["stored"]] == [newer]
+    assert [row["part_num"] for row in family if row["root"]] == [root]
+
+
+def test_register_separate_variant_is_atomic(client, part_records):
+    url = "/api/v1/parts/3001pb016/storage/assignment"
+    payload = dict(
+        register_variant_name="Example variant",
+        location="4",
+        level="8",
+        box="5",
+        require_free=True,
+    )
+    db.session.add(PartStorage(part_num="3001", location="4", level="8", box="5"))
+    db.session.commit()
+    assert client.put(url, headers=HEADERS, json=payload).status_code == 409
+    assert db.session.get(RebrickableParts, "3001pb016") is None
+    payload["box"] = "6"
+    for _ in range(2):
+        assert client.put(url, headers=HEADERS, json=payload).status_code == 200
+    assert db.session.get(RebrickableParts, "3001pb016").name == "Example variant"
+    assert PartStorage.query.filter_by(part_num="3001pb016").one().box == "6"
