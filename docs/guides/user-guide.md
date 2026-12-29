@@ -173,10 +173,13 @@ Die Boxpflege bietet zwei A4-Formate: Avery 3474 mit 24 Etiketten zu 70 × 37 mm
 und Avery Zweckform 3657 mit 40 Etiketten zu 48,5 × 25,4 mm. Das Format vor
 dem Herunterladen auswählen; Startposition, freie Plätze, Sammelauswahl und die
 Kalibrierlinien passen sich daran an. Für blaue Sichtlagerboxen immer 3657 wählen.
-Die PDF-Vorlage zeigt **Fach/Box** in Dunkelblau, etwa **3/1**.
-Ohne Fach erscheint die Boxnummer allein. Bei einem Teil steht das große Bild
+Die Lageradresse erscheint in Blau als **Schrank/Fach/Box**, etwa **1/12/47**.
+Die Kategorie ist grün. Für schwarze Teile und Boxen ohne erfasste Farbe
+bevorzugt der Druck ein farbiges Katalogbild derselben Teilenummer, damit
+die Konturen auf Papier erkennbar sind. Für andere Lagerfarben hat das
+farblich passende Bild Vorrang. Bei einem Teil steht das große Bild
 links. Rechts folgen von oben nach unten Teilename, fett gesetzte Teilenummer,
-kleinere Fach-/Boxangabe und Kategorie. Bei mehreren Teilen stehen bis zu sechs
+kleinere Lageradresse und Kategorie. Bei mehreren Teilen stehen bis zu sechs
 Spalten mit Titel, Nummer und Bild über der gemeinsamen Fußzeile. Lange Titel
 werden bei Platzmangel gekürzt. Die kleine Vorlage
 fasst gleiche Teilenummern zusammen. `(+n)` weist auf weitere Positionen hin.

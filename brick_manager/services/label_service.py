@@ -44,6 +44,8 @@ AVERY_3657_LEFT_MARGIN = 8 * mm
 AVERY_3657_TOP_MARGIN = 21.5 * mm
 LABEL_IMAGE_DPI = 300
 PDF_POINTS_PER_INCH = 72
+CATEGORY_COLOR = (27, 105, 61)
+ADDRESS_COLOR = (19, 84, 157)
 
 LABEL_FORMATS = {
     "avery_3474": {
@@ -211,8 +213,11 @@ def _label_category(items):
 
 
 def _address(box_info):
+    rack = str(box_info.get("location") or "").strip()
     level = str(box_info.get("level") or "").strip()
     box = str(box_info.get("box") or "?")
+    if rack:
+        return f"{rack}/{level or '?'}/{box}"
     return f"{level}/{box}" if level else box
 
 
@@ -247,7 +252,7 @@ def _draw_part_image(pdf, item, x, y, width, height):
 
 
 def _draw_address(pdf, box_info, center, baseline, width, size):
-    pdf.setFillColorRGB(0.04, 0.19, 0.36)
+    pdf.setFillColorRGB(*(channel / 255 for channel in ADDRESS_COLOR))
     _draw_fitted_text(
         pdf,
         _address(box_info),
@@ -257,6 +262,12 @@ def _draw_address(pdf, box_info, center, baseline, width, size):
         max_size=size,
         font="Helvetica-Bold",
     )
+    pdf.setFillColorRGB(0, 0, 0)
+
+
+def _draw_category(pdf, category, center, baseline, width, max_size=7):
+    pdf.setFillColorRGB(*(channel / 255 for channel in CATEGORY_COLOR))
+    _draw_fitted_text(pdf, category, center, baseline, width, max_size=max_size)
     pdf.setFillColorRGB(0, 0, 0)
 
 
@@ -291,7 +302,7 @@ def _draw_box_contents(pdf, box_info, x, y, width, height, *, compact):
             font="Helvetica-Bold",
         )
         _draw_address(pdf, box_info, center, y + 4.7 * mm, text_width, 9)
-        _draw_fitted_text(pdf, category, center, y + 0.7 * mm, text_width, max_size=7)
+        _draw_category(pdf, category, center, y + 0.7 * mm, text_width)
         return
 
     visible = items[:6]
@@ -325,11 +336,14 @@ def _draw_box_contents(pdf, box_info, x, y, width, height, *, compact):
             column - 0.8 * mm,
             height - 12.4 * mm,
         )
-    address_width = 12 * mm
+    address_width = min(
+        width * 0.55,
+        max(12 * mm, stringWidth(_address(box_info), "Helvetica-Bold", 9) + mm),
+    )
     _draw_address(
         pdf, box_info, x + width - address_width / 2, y + mm, address_width, 9
     )
-    _draw_fitted_text(
+    _draw_category(
         pdf,
         category,
         x + (width - address_width) / 2,
@@ -746,9 +760,7 @@ def create_box_label_image(box_info):
             "Processing item %d/%d: %s", idx + 1, num_items, item.get("part_num")
         )
 
-        # Use cache_image to get the image URL
-        cached_image_url = cache_image(item.get("img_url"))
-        item_image = download_image(cached_image_url)
+        item_image = download_image(item.get("img_url"))
 
         # Calculate x position for this item
         x_start = idx * (width // num_items)
@@ -788,11 +800,11 @@ def create_box_label_image(box_info):
             (x_category_offset, height - 50),  # Position near the bottom
             first_item_category,
             font=font3,
-            fill="blue",
+            fill=CATEGORY_COLOR,
         )
 
     # Add the box number in bold in the bottom-right corner
-    box_number_text = f"{box_info.get('box', 'unknown')}"
+    box_number_text = _address(box_info)
     box_number_width = draw.textbbox((0, 0), box_number_text, font=font3)[2]
     box_x = width - box_number_width - 10  # Bottom-right corner with padding
     box_y = height - 30
@@ -803,7 +815,7 @@ def create_box_label_image(box_info):
             (box_x + offset[0], box_y + offset[1]),
             box_number_text,
             font=font3,
-            fill="red",
+            fill=ADDRESS_COLOR,
         )
 
     temp_image_path = _label_output_path(box_info, "png")

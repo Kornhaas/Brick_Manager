@@ -630,3 +630,11 @@ HTTP-Fehler außer 404 liefert die Katalogsuche 503 mit `Part lookup unavailable
 ## Fachvorschläge für den Desktop-Client
 
 Die Teileauskunft liefert unter `category_shelves` bis zu drei klassische Regal-/Fach-Kombinationen mit anderen Teilen derselben Kategorie. Je Fach zählt jede andere Teilenummer einmal. Einträge mit Menge null Stück oder fehlender Adresse werden ausgelassen. Bei Gleichstand entscheidet die textuelle Sortierung nach Regal und Fach. Eine unbekannte Menge ist zulässig. Die Fachliste ist eine Orientierung bei der Platzwahl.
+
+Beim Erzeugen eines Teileboxetiketts wählen Boxpflege und Lagerverwaltung das
+Bild aus den Inventarbildern derselben Teilenummer. Eine bekannte Lagerfarbe
+außer Schwarz hat Vorrang. Andernfalls bevorzugt die Bildauswahl für den Druck
+Rot, Hellgrün oder Orange. Fehlen Inventarbilder, dient das Stammbild als
+Ersatz. Diese Auswahl betrifft die Darstellung. Die Farbe der Bestandszeile
+bleibt erhalten. Die gemeinsame Adressformatierung für PDF und Einzelbild
+steht in `label_service.py`.

@@ -186,6 +186,8 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(
         def __init__(self):
             self.font_size = None
             self.text = []
+            self.color = (0, 0, 0)
+            self.text_colors = {}
             self.images = []
             self.bounds = []
 
@@ -193,6 +195,7 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(
             self.font_size = font_size
 
         def drawCentredString(self, x, y, text):
+            self.text_colors[text] = self.color
             self.text.append((text, x, y, self.font_size))
             width = stringWidth(text, "Helvetica", self.font_size)
             ascent, descent = getAscentDescent("Helvetica", self.font_size)
@@ -207,8 +210,8 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(
             width = stringWidth(text, "Helvetica", self.font_size)
             self.drawCentredString(x - width / 2, y, text)
 
-        def setFillColorRGB(self, *_args):
-            pass
+        def setFillColorRGB(self, *channels):
+            self.color = tuple(round(channel * 255) for channel in channels)
 
         def circle(self, x, y, radius, **_kwargs):
             outer_radius = radius + 0.5
@@ -228,8 +231,9 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(
         draw(
             pdf,
             {
-                "box": "7",
-                "level": "3",
+                "box": "47",
+                "level": "12",
+                "location": "1",
                 "items": [
                     {
                         "name": name,
@@ -246,16 +250,18 @@ def test_avery_label_layout_keeps_content_clear_of_cut_edges(
 
     category = "Bricks (+1)" if item_count > 6 else "Bricks"
     texts = [entry[0] for entry in pdf.text]
-    assert category in texts and "3/7" in texts
+    assert pdf.text_colors["1/12/47"] == label_service.ADDRESS_COLOR
+    assert pdf.text_colors[category] == label_service.CATEGORY_COLOR
+    assert pdf.text_colors["3001"] == (0, 0, 0)
     assert all(str(3001 + i) in texts for i in range(min(item_count, 6)))
     if item_count == 1:
         assert 4 <= len(texts) <= 6
-        assert texts[-3:] == ["3001", "3/7", category]
+        assert texts[-3:] == ["3001", "1/12/47", category]
         assert all(a[2] > b[2] for a, b in zip(pdf.text, pdf.text[1:], strict=False))
         left, bottom, right, top = pdf.images[0]
         assert max(right - left, top - bottom) >= 20 * label_service.mm
     assert len(pdf.images) == min(item_count, 6)
-    assert next(t[3] for t in pdf.text if t[0] == "3/7") <= 9
+    assert next(t[3] for t in pdf.text if t[0] == "1/12/47") <= 9
     assert pdf.text[0][2] > next(t[2] for t in pdf.text if t[0] == "3001")
     assert pdf.text[-1][0] == category
     x_min, y_min, x_max, y_max = (2.5, 2.5, 46, 22.9) if compact else (5, 8, 65, 29)

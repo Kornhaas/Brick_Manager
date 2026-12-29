@@ -28,7 +28,7 @@ from models import (
     StorageUnit,
     db,
 )
-from sqlalchemy import func, or_
+from sqlalchemy import case, func, or_
 from werkzeug.exceptions import BadRequest, Conflict, NotFound
 
 
@@ -634,10 +634,22 @@ def unit_address(identifier):
     }
 
 
-def catalog_images(part_nums):
+def catalog_images(part_nums, *, for_labels=False):
     """Batch inventory-image fallback; exact color first, then any known image."""
     if not part_nums:
         return {}
+    color = RebrickableInventoryParts.color_id
+    ordering = [RebrickableInventoryParts.part_num]
+    if for_labels:
+        # Red, bright green and orange show edges well on white label stock.
+        ordering.append(
+            case(
+                (color.in_((4, 10, 25)), 0),
+                (color.in_((1, 2, 14, 27)), 1),
+                (color == 0, 3),
+                else_=2,
+            )
+        )
     rows = (
         db.session.query(
             RebrickableInventoryParts.part_num,
@@ -652,9 +664,7 @@ def catalog_images(part_nums):
         .group_by(
             RebrickableInventoryParts.part_num, RebrickableInventoryParts.color_id
         )
-        .order_by(
-            RebrickableInventoryParts.part_num, RebrickableInventoryParts.color_id
-        )
+        .order_by(*ordering, color)
         .all()
     )
     images = {}
@@ -662,6 +672,19 @@ def catalog_images(part_nums):
         images[(part_num, color_id)] = url
         images.setdefault(part_num, url)
     return images
+
+
+def label_image_url(images, part_num, color_id, part):
+    """Illustrate black or unsorted parts with a more legible catalog color."""
+    return (
+        (images.get((part_num, color_id)) if color_id not in (0, None) else None)
+        or images.get(part_num)
+        or (
+            part.part_img_url
+            if part and part.part_img_url not in ("", "None")
+            else None
+        )
+    )
 
 
 def content_dict(content, images=None):
@@ -1504,7 +1527,7 @@ def unit_label_info(identifier):
         .order_by(PartStorage.part_num)
         .all()
     )
-    images = catalog_images({row.part_num for row in contents})
+    images = catalog_images({row.part_num for row in contents}, for_labels=True)
     for content in contents:
         part = db.session.get(RebrickableParts, content.part_num)
         items.append(
@@ -1514,7 +1537,9 @@ def unit_label_info(identifier):
                 "category": part.category.name
                 if part and part.category
                 else "Unbekannt",
-                "img_url": content_dict(content, images)["part_img_url"],
+                "img_url": label_image_url(
+                    images, content.part_num, content.color_id, part
+                ),
             }
         )
     return {

@@ -42,7 +42,9 @@ def stage_label(target, label_format):
     key = _key(target)
     row = ConfigSettings.query.filter_by(key=key).first()
     if row is None:
-        row = ConfigSettings(key=key, encrypted=False)
+        row = ConfigSettings()
+        row.key = key
+        row.encrypted = False
         db.session.add(row)
     elif json.loads(row.value).get("label_format") == label_format:
         return
@@ -80,7 +82,9 @@ def _info(target):
     )
     if not rows:
         raise Conflict("Vorgemerkte Box wurde geändert. Vormerkung im Lager prüfen.")
-    images = storage_service.catalog_images({row.part_num for row in rows})
+    images = storage_service.catalog_images(
+        {row.part_num for row in rows}, for_labels=True
+    )
     items = {}
     for row in rows:
         part = row.rebrickable_part
@@ -88,7 +92,9 @@ def _info(target):
             "part_num": row.part_num,
             "name": part.name if part else "Katalogdaten fehlen",
             "category": part.category.name if part and part.category else "Unbekannt",
-            "img_url": storage_service.content_dict(row, images)["part_img_url"],
+            "img_url": storage_service.label_image_url(
+                images, row.part_num, row.color_id, part
+            ),
         }
     return {
         **target,

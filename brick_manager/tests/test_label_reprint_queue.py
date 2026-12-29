@@ -241,6 +241,38 @@ def test_inventory_images_fill_missing_master_images(client, legacy_shelf):
     )
 
 
+def test_print_prefers_colorful_catalog_image_even_for_black_parts(app, legacy_shelf):
+    from models import RebrickableColors, RebrickableInventories, RebrickableParts
+    from routes.box_maintenance import _box_label_info
+    from services.label_queue_service import _info
+
+    part = db.session.get(RebrickableParts, "legacy-shelf-part")
+    db.session.add(RebrickableInventories(id=991, version=1, set_num="test-label"))
+    for color, name, rgb in [
+        (0, "Black", "000000"),
+        (1, "Blue", "0055BF"),
+        (4, "Red", "C91A09"),
+    ]:
+        db.session.add(RebrickableColors(id=color, name=name, rgb=rgb, is_trans=False))
+        db.session.add(
+            RebrickableInventoryParts(
+                inventory_id=991,
+                part_num=part.part_num,
+                color_id=color,
+                quantity=1,
+                is_spare=False,
+                img_url=f"https://example.test/{name}.png",
+            )
+        )
+    row = PartStorage.query.filter_by(box="9").one()
+    target = dict(location="01", level="4", box="9")
+    for stored_color, picture in [(None, "Red"), (0, "Red"), (1, "Blue")]:
+        row.color_id = stored_color
+        db.session.flush()
+        for info in (_box_label_info(**target), _info(target)):
+            assert info["items"][0]["img_url"] == f"https://example.test/{picture}.png"
+
+
 def test_stale_mark_can_be_removed_without_affecting_other_settings(
     client, legacy_shelf
 ):

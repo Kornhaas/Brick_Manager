@@ -2151,3 +2151,20 @@ Testbogen des Servers mit 40 kleinen Etiketten wurden zehn Boxen geprüft.
 Die PDF enthält alle zugehörigen Teilenummern, auch bei einem Teil ohne
 eigenes Bild. Die Vormerkungen blieben nach dem Download erhalten.
 Kein physischer Druck und keine Druckbestätigung.
+
+### 2026-12-29 – Besser erkennbare Teileboxetiketten
+
+Die Vorlage druckt die Kategorie grün und die Adresse in der Reihenfolge
+Schrank/Fach/Box blau. Die Bildauswahl bevorzugt für schwarze und farblich
+unsortierte Teile ein farbiges Bild derselben Teilenummer. Boxpflege,
+Neudruckliste und Behälteretiketten verwenden diese Auswahl. Die
+[Benutzeranleitung](guides/user-guide.md#boxetiketten-drucken) und das
+[Softwaredesign](architecture/software-design.md) beschreiben den Ablauf.
+86 gezielte Tests bestanden. Ruff und die Typprüfung für die betroffenen
+Produktionsmodule waren erfolgreich. Ein gerenderter Avery-3657-Bogen mit
+6003 in Rot und 32177 in Orange diente der Sichtprüfung. Ein Papierausdruck
+und ein Deployment waren nicht Teil der Prüfung.
+
+Im Gesamtlauf bestanden 1115 Tests, einer wurde übersprungen. Drei
+Release-Tests scheiterten beim Lesen der Workflow-Datei mit der Windows-
+Standardkodierung. Alle drei bestanden im separaten UTF-8-Lauf.

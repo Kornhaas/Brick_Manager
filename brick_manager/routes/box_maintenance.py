@@ -21,6 +21,7 @@ from flask import (
     session,
 )
 from models import PartStorage, RebrickableInventoryParts, RebrickableParts, db
+from services import storage_service
 from services.cache_service import cache_image
 from services.label_service import (
     LABEL_FORMATS,
@@ -29,6 +30,7 @@ from services.label_service import (
     create_label_cut_lines_pdf,
     create_label_sheet_pdf,
 )
+from sqlalchemy import func
 from werkzeug.exceptions import BadRequest, NotFound
 
 # pylint: disable=C0301,W0718,W0719
@@ -70,14 +72,19 @@ def _parse_box_references(data):
 def _box_label_info(location, level, box):
     """Load the catalog information needed to render one physical box label."""
     contents = (
-        db.session.query(PartStorage.part_num, RebrickableParts)
+        db.session.query(
+            PartStorage.part_num,
+            RebrickableParts,
+            func.min(PartStorage.color_id),
+            func.max(PartStorage.color_id),
+        )
         .outerjoin(RebrickableParts, RebrickableParts.part_num == PartStorage.part_num)
         .filter(
             PartStorage.location == location,
             PartStorage.level == level,
             PartStorage.box == box,
         )
-        .distinct()
+        .group_by(PartStorage.part_num, RebrickableParts.part_num)
         .order_by(PartStorage.part_num)
         .all()
     )
@@ -87,28 +94,24 @@ def _box_label_info(location, level, box):
         )
 
     items = []
-    for part_num, part in contents:
+    images = storage_service.catalog_images(
+        {row[0] for row in contents}, for_labels=True
+    )
+    for part_num, part, first_color, last_color in contents:
         if part is None:
             current_app.logger.warning(
                 "Catalog data unavailable for stored part %s", part_num
             )
-        inventory_part = RebrickableInventoryParts.query.filter(
-            RebrickableInventoryParts.part_num == part_num,
-            RebrickableInventoryParts.img_url.isnot(None),
-            RebrickableInventoryParts.img_url != "",
-            RebrickableInventoryParts.img_url != "None",
-        ).first()
         items.append(
             {
                 "part_num": part_num,
                 "name": part.name if part else "Catalog data unavailable",
                 "category": part.category.name if part and part.category else "Unknown",
-                "img_url": (
-                    inventory_part.img_url
-                    if inventory_part and inventory_part.img_url
-                    else part.part_img_url
-                    if part
-                    else None
+                "img_url": storage_service.label_image_url(
+                    images,
+                    part_num,
+                    first_color if first_color == last_color else None,
+                    part,
                 ),
             }
         )
@@ -564,47 +567,7 @@ def generate_box_label():
         if not (location and level and box):
             raise BadRequest("All fields are required.")
 
-        contents = (
-            db.session.query(RebrickableParts)
-            .join(PartStorage, RebrickableParts.part_num == PartStorage.part_num)
-            .filter(
-                PartStorage.location == location,
-                PartStorage.level == level,
-                PartStorage.box == box,
-            )
-            .all()
-        )
-
-        if not contents:
-            raise NotFound("No items found in the specified box.")
-
-        box_info = {"location": location, "level": level, "box": box, "items": []}
-
-        # Apply the same improved image logic for label generation
-        for part in contents:
-            # First try to get image URL from RebrickableInventoryParts
-            inventory_part = RebrickableInventoryParts.query.filter(
-                RebrickableInventoryParts.part_num == part.part_num,
-                RebrickableInventoryParts.img_url.isnot(None),
-                RebrickableInventoryParts.img_url != "",
-                RebrickableInventoryParts.img_url != "None",
-            ).first()
-
-            # Use inventory image if available, otherwise fall back to generic part image
-            if inventory_part and inventory_part.img_url:
-                img_url = inventory_part.img_url
-            else:
-                img_url = part.part_img_url
-
-            box_info["items"].append(
-                {
-                    "part_num": part.part_num,
-                    "name": part.name,
-                    "category": part.category.name if part.category else "Unknown",
-                    "img_url": img_url,
-                }
-            )
-
+        box_info = _box_label_info(location, level, box)
         label_path = create_box_label_jpg(box_info)
 
         if not os.path.exists(label_path):
