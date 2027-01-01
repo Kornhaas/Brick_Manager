@@ -732,3 +732,7 @@ das gebaute Image, die verpflichtende Prüfung und die Ausgabe mit und ohne
 Korrekturversion. Einen vorhandenen Bericht mit
 `python scripts/trivy_report.py trivy-results.sarif` auswerten. Der Scanner
 entscheidet über den Erfolg des Jobs, die Anzeige wertet nur dessen Bericht aus.
+
+Die Container-Starttests prüfen denselben Build-Digest wie der Security-Scan.
+Der Coverage-Upload verarbeitet das Testartefakt in einem separaten Job mit
+OIDC-Berechtigung.

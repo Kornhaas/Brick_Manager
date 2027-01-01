@@ -6,7 +6,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from models import CatalogGeneration, db
-from sqlalchemy import Boolean, Float, Integer, String, create_engine
+from sqlalchemy import Boolean, Float, Integer, String, create_engine, select
+from sqlalchemy import column as sql_column
+from sqlalchemy import table as sql_table
 
 
 class ImportAlreadyRunning(RuntimeError):
@@ -117,7 +119,18 @@ def publish_staged_catalog(engine, models):
                 and staged.execute(table.select().limit(1)).first() is None
             ):
                 raise ValueError("Prepared catalog is incomplete")
-    quote = db.engine.dialect.identifier_preparer.quote
+    # Explicit schemas let SQLite distinguish both generations of every table.
+    # Core renders and quotes all model-derived identifiers.
+    live = {
+        t: sql_table(t.name, *(sql_column(c.name) for c in t.columns), schema="main")
+        for t in db.metadata.sorted_tables
+    }
+    prepared = {
+        t: sql_table(
+            t.name, *(sql_column(c.name) for c in t.columns), schema="prepared_catalog"
+        )
+        for t in tables
+    }
     with db.engine.connect() as connection:
         connection.exec_driver_sql(
             "ATTACH DATABASE ? AS prepared_catalog", (engine.url.database,)
@@ -137,36 +150,47 @@ def publish_staged_catalog(engine, models):
                             target = foreign_key.column.table
                             if target not in tables:
                                 continue
-                            source_schema = (
-                                "prepared_catalog" if table in tables else "main"
+                            source = prepared.get(table, live[table]).alias("src")
+                            old = live[target].alias("old")
+                            new = prepared[target]
+                            already_present = (
+                                select(1)
+                                .select_from(new)
+                                .where(
+                                    *(
+                                        new.c[c.name] == old.c[c.name]
+                                        for c in target.primary_key
+                                    )
+                                )
+                                .correlate(old)
+                                .exists()
                             )
-                            name = quote(target.name)
-                            columns = ",".join(
-                                quote(col.name) for col in target.columns
+                            referenced = (
+                                select(*old.c)
+                                .select_from(
+                                    old.join(
+                                        source,
+                                        source.c[foreign_key.parent.name]
+                                        == old.c[foreign_key.column.name],
+                                    )
+                                )
+                                .where(~already_present)
                             )
-                            old_columns = ",".join(
-                                "old." + quote(col.name) for col in target.columns
+                            insert_referenced = (
+                                new.insert()
+                                .prefix_with("OR IGNORE")
+                                .from_select(new.c.keys(), referenced)
                             )
-                            keys = " AND ".join(
-                                "new." + quote(col.name) + "=old." + quote(col.name)
-                                for col in target.primary_key
-                            )
-                            sql = (
-                                f"INSERT OR IGNORE INTO prepared_catalog.{name} ({columns}) "
-                                f"SELECT {old_columns} FROM main.{name} old "
-                                f"JOIN {source_schema}.{quote(table.name)} src ON "
-                                f"src.{quote(foreign_key.parent.name)}=old.{quote(foreign_key.column.name)} "
-                                f"WHERE NOT EXISTS (SELECT 1 FROM prepared_catalog.{name} new WHERE {keys})"
-                            )
-                            added += connection.exec_driver_sql(sql).rowcount
+                            added += connection.execute(insert_referenced).rowcount
                     if added == 0:
                         break
                 for table in reversed(tables):
-                    connection.exec_driver_sql(f"DELETE FROM main.{quote(table.name)}")
+                    connection.execute(live[table].delete())
                 for table in tables:
-                    columns = ",".join(quote(col.name) for col in table.columns)
-                    connection.exec_driver_sql(
-                        f"INSERT INTO main.{quote(table.name)} ({columns}) SELECT {columns} FROM prepared_catalog.{quote(table.name)}"
+                    connection.execute(
+                        live[table]
+                        .insert()
+                        .from_select(live[table].c.keys(), select(*prepared[table].c))
                     )
                 connection.commit()
             except BaseException:

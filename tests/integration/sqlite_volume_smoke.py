@@ -7,11 +7,12 @@ Run with Python 3 and a Docker daemon; no host Python packages are required.
 import hashlib
 import json
 import os
-import subprocess
+import shutil
+import subprocess  # nosec B404
 import tempfile
 import time
-import urllib.error
-import urllib.request
+from contextlib import closing
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from uuid import uuid4
 
@@ -23,24 +24,32 @@ IMAGE = os.environ.get(
 
 
 def docker(*arguments, check=True):
-    result = subprocess.run(
-        ["docker", *arguments], capture_output=True, text=True, timeout=120
+    executable = shutil.which("docker")
+    if executable is None:
+        raise FileNotFoundError("The Docker CLI is required for the volume smoke test")
+    # Resolved CLI and separate arguments, no shell.
+    result = subprocess.run(  # nosec B603
+        [str(Path(executable).resolve(strict=True)), *arguments],
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     if check and result.returncode:
         raise AssertionError(result.stderr + result.stdout)
     return result
 
 
-def http(url, *, timeout=5, data=None):
+def http(port, route, *, timeout=5, data=None):
     payload = json.dumps(data).encode() if data is not None else None
-    request = urllib.request.Request(
-        url, data=payload, headers={"Content-Type": "application/json"}
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+    with closing(HTTPConnection("127.0.0.1", port, timeout=timeout)) as client:
+        client.request(
+            "POST" if data is not None else "GET",
+            route,
+            body=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        with client.getresponse() as response:
             return response.status, response.read().decode("utf-8")
-    except urllib.error.HTTPError as error:
-        return error.code, error.read().decode("utf-8")
 
 
 def restore_fixture_ownership(path):
@@ -207,20 +216,21 @@ e.dispose()
             )
 
             def wait(name):
-                port = docker("port", name, "5000/tcp").stdout.strip().split(":")[-1]
-                origin = "http://127.0.0.1:" + port
+                port = int(
+                    docker("port", name, "5000/tcp").stdout.strip().split(":")[-1]
+                )
                 for _ in range(45):
                     try:
-                        if http(origin + "/health", timeout=3)[0] == 200:
-                            return origin
-                    except (OSError, urllib.error.URLError):
+                        if http(port, "/health", timeout=3)[0] == 200:
+                            return port
+                    except (OSError, HTTPException):
                         pass
                     time.sleep(1)
                 raise AssertionError(
                     docker("logs", name).stdout + docker("logs", name).stderr
                 )
 
-            prod_origin = wait(production)
+            prod_port = wait(production)
             readonly_database = [
                 "--mount",
                 f"type=volume,source={volume},target=/app/data/instance,readonly",
@@ -253,13 +263,14 @@ e.dispose()
                 "--host=0.0.0.0",
                 "--port=5000",
             )
-            dev_origin = wait(development)
+            dev_port = wait(development)
             for route in ("/dashboard", "/set_maintain", "/set_maintain/17/details"):
-                status, body = http(dev_origin + route, timeout=15)
+                status, body = http(dev_port, route, timeout=15)
                 assert status == 200, (route, body[:300])
                 assert "schreibgeschützt" in body
             status, _body = http(
-                dev_origin + "/set_maintain/17/details",
+                dev_port,
+                "/set_maintain/17/details",
                 data={"status": "assembled"},
                 timeout=5,
             )
@@ -267,7 +278,7 @@ e.dispose()
             check_code = "import sqlite3,json; c=sqlite3.connect('file:/app/data/instance/brick_manager.db?mode=ro',uri=True); print(json.dumps([c.execute('select status from user_sets where id=17').fetchone()[0],c.execute('select count(*) from collection_snapshots').fetchone()[0],c.execute('pragma journal_mode').fetchone()[0]]))"
             result = docker("exec", production, "python", "-c", check_code)
             assert json.loads(result.stdout) == ["unknown", 0, "wal"]
-            assert http(prod_origin + "/health", timeout=5)[0] == 200
+            assert http(prod_port, "/health", timeout=5)[0] == 200
             assert hashlib.sha256(path.read_bytes()).digest() == before
             print(
                 "PASS: empty-volume refusal, guarded seed + backup, duplicate refusal, production WAL, concurrent read-only development, POST block, no snapshot write, unchanged source"

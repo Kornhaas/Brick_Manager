@@ -4,7 +4,7 @@ import json
 import os
 import queue
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import tempfile
 import threading
 import unittest
@@ -91,9 +91,13 @@ class TestAdapter(unittest.TestCase):
                 BRICK_MANAGER_URL=f"http://127.0.0.1:{api.server_port}",
             )
             env.pop("BRICK_MANAGER_SET_LOCATION_API_KEY", None)
-            with subprocess.Popen(
+            uv = shutil.which("uv")
+            if uv is None:
+                self.fail("uv is required by the MCP transport test")
+            # Resolved uv and fixed arguments, no shell.
+            with subprocess.Popen(  # nosec B603
                 [
-                    shutil.which("uv") or "uv",
+                    str(Path(uv).resolve(strict=True)),
                     "run",
                     "--locked",
                     "--script",

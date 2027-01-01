@@ -7,7 +7,7 @@ Die zur Laufzeit verwendete Konfiguration liegt in `brick_manager/config.py`; `.
 | Variable | Zweck | Verhalten ohne Wert |
 | --- | --- | --- |
 | `SECRET_KEY` | Signiert Flask-Sitzungen | Entwicklungswert aus `Config`; in Produktion zwingend ersetzen |
-| `REBRICKABLE_TOKEN` | Rebrickable-API-Zugang | Entwicklungswert; für echte Synchronisierung einen echten Token setzen |
+| `REBRICKABLE_TOKEN` | Rebrickable-API-Zugang | leer; für die Synchronisierung einen API-Token setzen |
 | `BRICK_MANAGER_CLIENT_API_KEY` | Bearer-Key für die Teilefunktionen der Desktop-API | leer; die Desktop-API antwortet dann mit `503` |
 | `BRICK_MANAGER_SET_LOCATION_API_KEY` | Eigener Bearer-Key für `/api/v1/set-locations` | Bei fehlendem Lagerplatzschlüssel ist dieser Zugang deaktiviert. Identische Schlüssel für beide APIs sperren beide Zugänge. |
 | `BRICK_MANAGER_URL`, `BRICK_MANAGER_SET_LOCATION_KEY_FILE` | Serveradresse und lokale Schlüsseldatei des MCP-Adapters | Für Codex bei der Registrierung setzen. Alternativ kann der Adapter den Schlüssel aus `BRICK_MANAGER_SET_LOCATION_API_KEY` lesen. |
@@ -168,7 +168,7 @@ sind Teil dieser Änderung.
 Mit gültigem `REBRICKABLE_TOKEN` sendet der Server lokal unbekannte Teilenummern
 zur [Zuordnung](../architecture/software-design.md#bricklink-nummern-im-desktop-katalog)
 an Rebrickable. Pro Suche erfolgt höchstens eine Anfrage mit drei Sekunden
-Verbindungs- und Lesetimeout. Ohne Token oder mit dem Vorgabewert `test-token`
+Verbindungs- und Lesetimeout. Ohne Token oder mit dem früheren Platzhalter `test-token`
 funktionieren lokale Treffer und hinterlegte Offline-Zuordnungen weiterhin.
 
 Die authentifizierte Desktop-Teileauskunft liefert Fachvorschläge über den vorhandenen Client-Schlüssel. Weitere Einstellungen sind dafür nicht erforderlich.

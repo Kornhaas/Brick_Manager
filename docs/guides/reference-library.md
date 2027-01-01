@@ -2,7 +2,7 @@
 
 ## MyBricks4U-Download (experimentell)
 
-`python scripts/download_mybricks4u.py ZIELORDNER` sammelt über die Sitemap verlinkte
+`poetry run python scripts/download_mybricks4u.py ZIELORDNER` sammelt über die Sitemap verlinkte
 LXF-, IO-, LDR- und MPD-Dateien in einem separaten Ordner. `--catalog-only` erstellt
 nur ein Manifest; `--delay` erhöht den Abstand zwischen Abrufen (mindestens drei
 Sekunden). Das Manifest enthält Quellen, Prüfsummen und Fehler. Die robots.txt wird
