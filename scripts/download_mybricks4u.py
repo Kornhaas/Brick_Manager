@@ -12,9 +12,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
-import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+
+from defusedxml.ElementTree import fromstring
 
 ROOT = "https://www.mybricks4u.com"
 AGENT = "BrickManagerModelArchive/1.0"
@@ -95,7 +96,7 @@ def main():
     robots.parse(
         fetch.get(ROOT + "/robots.txt", 1_000_000).decode("utf-8").splitlines()
     )
-    sitemap = ET.fromstring(fetch.get(ROOT + "/sitemap.xml", 10_000_000))
+    sitemap = fromstring(fetch.get(ROOT + "/sitemap.xml", 10_000_000), forbid_dtd=True)
     pages = [
         node.text for node in sitemap.iter() if node.tag.endswith("}loc") and node.text
     ]

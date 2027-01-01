@@ -7,6 +7,7 @@ import urllib.request
 from contextlib import contextmanager
 
 import pytest
+from defusedxml.common import DTDForbidden
 
 from scripts import download_mybricks4u as archive
 
@@ -58,6 +59,19 @@ def test_fetch_preserves_timeout_and_response_limit(monkeypatch):
     with pytest.raises(ValueError, match="Größenlimit"):
         fetch.get(archive.ROOT + "/model.io", 4)
     assert calls == [(archive.ROOT + "/model.io", 30)]
+
+
+def test_archive_requires_a_sitemap_without_document_type(tmp_path, monkeypatch):
+    def fetch(self, url, limit):
+        if url.endswith("/robots.txt"):
+            return b"User-agent: *\nAllow: /\n"
+        assert url.endswith("/sitemap.xml")
+        return b"<!DOCTYPE urlset><urlset/>"
+
+    monkeypatch.setattr(archive.Fetcher, "get", fetch)
+    monkeypatch.setattr(sys, "argv", ["archive", str(tmp_path)])
+    with pytest.raises(DTDForbidden):
+        archive.main()
 
 
 def test_archive_writes_complete_files_and_reuses_them(tmp_path, monkeypatch):

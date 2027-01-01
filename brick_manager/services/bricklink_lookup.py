@@ -6,6 +6,9 @@ import requests
 
 from services.rebrickable_service import RebrickableService
 
+_LEGACY_PLACEHOLDER = (
+    "test-token"  # Earlier deployments used this instead of an API key.
+)
 # https://www.bricklink.com/v2/catalog/catalogitem.page?P=18929c02
 _OFFLINE_ALIASES = {"18929c02": "65096"}
 
@@ -20,7 +23,7 @@ def resolve_bricklink(number: str, token: str | None) -> str | None:
         return _OFFLINE_ALIASES[number]
     if (
         not token
-        or token == "test-token"
+        or token == _LEGACY_PLACEHOLDER
         or not re.fullmatch(r"[a-zA-Z0-9._-]{1,64}", number)
     ):
         return None

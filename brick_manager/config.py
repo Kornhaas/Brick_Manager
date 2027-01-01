@@ -64,7 +64,7 @@ class Config:  # pylint: disable=R0903
     )
     SQLITE_WAL = os.getenv("BRICK_MANAGER_SQLITE_WAL", "false").lower() == "true"
     BACKUP_FOLDER = os.getenv("BRICK_MANAGER_BACKUP_FOLDER") or None
-    REBRICKABLE_TOKEN = os.getenv("REBRICKABLE_TOKEN", "test-token")
+    REBRICKABLE_TOKEN = os.getenv("REBRICKABLE_TOKEN", "")
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
     BRICK_MANAGER_CLIENT_API_KEY = os.getenv("BRICK_MANAGER_CLIENT_API_KEY", "")
     BRICK_MANAGER_SET_LOCATION_API_KEY = os.getenv(

@@ -19,6 +19,7 @@ apscheduler = "^3.10.4"
 pandas = "^2.3.3"
 cryptography = "^50.0.1"
 python-dotenv = "^1.2.4"
+defusedxml = ">=0.7.1,<1"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.1.1"

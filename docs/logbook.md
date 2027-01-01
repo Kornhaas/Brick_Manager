@@ -2181,3 +2181,28 @@ SQLite-Abgleich, 29 isolierten Server-Vertragstests und 154 Clienttests
 1117 bestandene Tests und einen Skip. Drei Release-Tests mit Windows-
 Dekodierfehler bestanden beim erneuten Lauf mit UTF-8. Kein Deployment und kein
 Produktivschreibzugriff. [Bedienung](guides/warehouse.md#gemeinsame-variantenbox-im-scanner)
+
+## 2027-01-01 · GitHub-Sicherheitsprüfung und CI
+
+Der Abgleich mit GitHub ergab 13 Bandit-Meldungen und einen Trivy-Befund auf
+`main`. Der Sitemap-Import verwendet jetzt defusedxml und lehnt DTDs ab.
+SQLAlchemy erzeugt die Bezeichner für die Katalogübernahme und den
+Inhaltsvergleich bei der Volumenkopie. Der lokale HTTP-Test verwendet eine
+direkte Loopback-Verbindung. Zwei Integrationstests brauchen externe Programme.
+Dort ist der aufgelöste Programmpfad mit separaten Argumenten dokumentiert.
+Die Konfiguration verwendet einen leeren Standardwert für Rebrickable.
+
+Actions für Containerbau, Artefakte und SARIF wurden aktualisiert. Die
+Docker-Tests verwenden den gebauten Digest. Der Coverage-Upload erhält seine
+OIDC-Berechtigung in einem eigenen Job. Die vier Release-Gate-Tests und
+Actionlint liefen lokal erfolgreich. Die fokussierten Tests für die Änderungen
+an den Python-Modulen und die lokale Prüfung der gemeldeten Bandit-Regeln
+waren erfolgreich. Der Testbetrieb verwendet ausschließlich Testdaten.
+
+`make audit` meldete Pillow 13.0.0 (CVE-2026-137940). Am 1. Januar war auf
+PyPI noch keine korrigierte stabile Version verfügbar. Der Hersteller plant
+13.1.0 für den 2. Januar. Der Trivy-Befund bleibt bis zu einer geprüften
+Aktualisierung sichtbar.
+
+Die vollständige lokale Serversuite ergab 1074 bestandene Tests und einen
+plattformabhängigen Skip bei 81,21 Prozent Abdeckung.

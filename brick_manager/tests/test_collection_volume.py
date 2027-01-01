@@ -35,6 +35,9 @@ def test_seed_keeps_source_all_tables_and_verified_backup(tmp_path):
     origin.mkdir()
     source = origin / "brick_manager.db"
     seed_source(source)
+    with sqlite3.connect(source) as c:
+        c.execute('CREATE TABLE "custom ""table"" name"(value TEXT)')
+        c.execute('INSERT INTO "custom ""table"" name" VALUES (?)', ("example",))
     before = hashes(origin)
     target = tmp_path / "volume/brick_manager.db"
     backups = tmp_path / "synchronized-backups"
@@ -47,6 +50,9 @@ def test_seed_keeps_source_all_tables_and_verified_backup(tmp_path):
             assert c.execute("SELECT * FROM user_sets").fetchall() == [
                 (17, "unknown", 1, "Turm 01 / Position 01 von unten")
             ]
+            assert c.execute(
+                'SELECT value FROM "custom ""table"" name"'
+            ).fetchall() == [("example",)]
             assert c.execute("SELECT * FROM private_data").fetchall() == [
                 ("preserve this value",)
             ]

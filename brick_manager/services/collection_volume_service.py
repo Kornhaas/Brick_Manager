@@ -12,6 +12,9 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
+from sqlalchemy import literal_column, select, table
+from sqlalchemy.dialects import sqlite
+
 MARKER = "collection-volume.json"
 
 
@@ -92,17 +95,19 @@ def _contents(path):
             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
         ).fetchall()
         result = {}
-        for (table,) in tables:
-            escaped = '"' + table.replace('"', '""') + '"'
+        for (name,) in tables:
             digest = hashlib.sha256()
             count = 0
-            cursor = connection.execute("SELECT * FROM " + escaped)
+            statement = select(literal_column("*")).select_from(table(name))
+            cursor = connection.execute(
+                str(statement.compile(dialect=sqlite.dialect()))
+            )
             for row in cursor:
                 # Stable scalar encoding for SQLite values, including binary fields.
                 digest.update(repr(row).encode("utf-8"))
                 digest.update(b"\n")
                 count += 1
-            result[table] = (count, digest.hexdigest())
+            result[name] = (count, digest.hexdigest())
         return result
 
 
